@@ -46,6 +46,7 @@ These are not loaded automatically. Open the relevant file when the task calls f
 | [docs/dataset.md](docs/dataset.md) | You touch the data: schema, joins, value formats, caveats, query recipes. |
 | [docs/insights.md](docs/insights.md) | You need numbers or user problems for product decisions, copy, or the pitch. |
 | [docs/product.md](docs/product.md) | Always, before product work. Defines the idea, the demo script, scope and decisions. |
+| [docs/mcp-tools.md](docs/mcp-tools.md) | You call the Nova Recruiter MCP: all 165 tools, what each reads, writes or sends, the search criteria shape, costs and gotchas. |
 | [docs/agent-workflow.md](docs/agent-workflow.md) | You are planning how to split work, run parallel sessions, call the Claude API, or verify a change. |
 
 ## Commands

@@ -66,7 +66,7 @@ Access steps from the slides (a human does these; the account runs on staging an
 4. At the Stripe checkout use the test card `4242 4242 4242 4242`, any future expiry date and any CVC.
 5. Copy the MCP Server URL, add it to Claude as a custom connector, sign in and click "Allow".
 
-How to wire it into Claude Code is in [agent-workflow.md](agent-workflow.md#nova-recruiter-mcp). Status: **not set up yet**, and we have not seen which tools the MCP exposes.
+How to wire it into Claude Code is in [agent-workflow.md](agent-workflow.md#nova-recruiter-mcp). Status: **connected** (Fri 11 Dec); its tools are catalogued in [mcp-tools.md](mcp-tools.md).
 
 ### 3. Claude API credits
 

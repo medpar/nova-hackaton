@@ -87,7 +87,7 @@ Use the IDs exactly as written, with no date suffix. Budget: $100 of credits per
 
 ## Nova Recruiter MCP
 
-Status: not connected yet. A human creates the staging account and does the test-mode checkout ([hackathon-brief.md](hackathon-brief.md#2-nova-recruiter-the-api)). Then, with the MCP Server URL from Settings › MCP:
+Status: connected in Alonso's Claude Code on Fri 11 Dec. What it can do, with request shapes and gotchas, is in [mcp-tools.md](mcp-tools.md). To connect another machine: a human creates the staging account and does the test-mode checkout ([hackathon-brief.md](hackathon-brief.md#2-nova-recruiter-the-api)). Then, with the MCP Server URL from Settings › MCP:
 
 ```bash
 claude mcp add --transport http nova-recruiter <MCP Server URL>
