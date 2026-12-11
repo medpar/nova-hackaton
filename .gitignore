@@ -1,0 +1,29 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Private hackathon material: the credits PDF contains a participant-only claim link
+Claude API Credits*.pdf
+
+# Redundant copy of kit_hackathon_networking/
+kit_hackathon_networking.zip
+
+# OS and editor noise
+.DS_Store
+~$*
+.idea/
+.vscode/
+
+# Dependencies, builds and caches
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+__pycache__/
+*.pyc
+.venv/
+venv/
