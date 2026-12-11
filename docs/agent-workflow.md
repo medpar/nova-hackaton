@@ -87,15 +87,32 @@ Use the IDs exactly as written, with no date suffix. Budget: $100 of credits per
 
 ## Nova Recruiter MCP
 
-Status: connected in Alonso's Claude Code on Fri 11 Dec. What it can do, with request shapes and gotchas, is in [mcp-tools.md](mcp-tools.md). To connect another machine: a human creates the staging account and does the test-mode checkout ([hackathon-brief.md](hackathon-brief.md#2-nova-recruiter-the-api)). Then, with the MCP Server URL from Settings › MCP:
+Status: connected in Alonso's Claude Code on Fri 11 Dec. What it can do, with request shapes and gotchas, is in [mcp-tools.md](mcp-tools.md).
+
+The server is listed in the repo's [`.mcp.json`](../.mcp.json) as `nova-recruiter`, so Claude Code offers it to everyone who opens this folder:
+
+| | |
+|---|---|
+| Name | `nova-recruiter` |
+| Transport | HTTP |
+| URL | `https://staging-parallax.preview.novatalent.com/recruiter/mcp` |
+| Auth | OAuth (the server answers 401 with a Bearer challenge until you sign in) |
+
+The URL carries no token, which is why it is safe to commit. Each person signs in with their own Nova Recruiter staging account, which a human creates first, including the test-mode checkout ([hackathon-brief.md](hackathon-brief.md#2-nova-recruiter-the-api)).
+
+To connect from Claude Code:
+
+1. Open Claude Code in this folder and approve the `nova-recruiter` project server when asked.
+2. Run `/mcp`, pick `nova-recruiter`, sign in in the browser and click "Allow".
+3. Check with `claude mcp get nova-recruiter`. It should report the server as connected.
+
+If you are not using the repo's `.mcp.json`, add it for yourself only:
 
 ```bash
-claude mcp add --transport http nova-recruiter <MCP Server URL>
+claude mcp add --transport http nova-recruiter https://staging-parallax.preview.novatalent.com/recruiter/mcp
 ```
 
-Run `/mcp` inside Claude Code to sign in and approve access. Add `--scope project` if we want the server listed in a shared `.mcp.json`; the URL must not contain a token if that file is committed.
-
-Once connected, the first job is to list the tools it exposes and write them into this section (names, inputs, limits), because the product design depends on what it can search. To use it from our own product at runtime, the Claude API's MCP connector can attach a remote MCP server to a request; whether it works with Nova's sign-in is untested.
+To use it from our own product at runtime, the Claude API's MCP connector can attach a remote MCP server to a request; whether it works with Nova's sign-in is untested.
 
 ## Using the dataset with agents
 

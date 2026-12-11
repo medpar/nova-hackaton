@@ -32,6 +32,7 @@ What that means for day-to-day decisions:
 | `docs/` | Project knowledge for agents and humans. Index below. |
 | `kit_hackathon_networking/` | The organisers' dataset: 5 tables as `json/`, `csv/` and one Excel file, plus `LEEME.md` and `prompt_entrevista.txt`. Spanish. Treat as read-only. |
 | `scripts/kit.py` | Stdlib-only helper to query the dataset (stats, one person, warm paths, interview prompt). |
+| `.mcp.json` | Shared MCP config: `nova-recruiter` (Nova Recruiter staging, OAuth). Connection steps in [docs/agent-workflow.md](docs/agent-workflow.md#nova-recruiter-mcp). |
 | `Nova_Hackathon_The_Challenge.pdf` | The official challenge slides. Summarised in `docs/hackathon-brief.md`. |
 
 Application code does not exist yet. When the stack is chosen, add its layout here and its commands under "Commands".

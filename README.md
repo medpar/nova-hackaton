@@ -20,6 +20,7 @@ Mario (lead) and Alonso.
 | [docs/agent-workflow.md](docs/agent-workflow.md) | How we work with coding agents and the Claude API. |
 | `kit_hackathon_networking/` | The dataset kit provided by Nova (anonymised profiles, fictional names and companies). |
 | `scripts/kit.py` | Dataset query helper. |
+| [.mcp.json](.mcp.json) | Shared MCP servers for Claude Code: the Nova Recruiter MCP. Setup in [docs/agent-workflow.md](docs/agent-workflow.md#nova-recruiter-mcp). |
 
 ## Try the dataset helper
 
