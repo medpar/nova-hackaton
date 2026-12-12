@@ -73,23 +73,23 @@
   "rehearsedAnswers": [
     {
       "stageId": "current_situation",
-      "answer": "I'm a technical founder in Madrid, in my twenties with five years in software. My startup builds B2B software with AI agents, and I code the product myself with a small team. We have our first paying customers and haven't raised yet."
+      "answer": "Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded."
     },
     {
       "stageId": "need_and_goals",
-      "answer": "Two things right now. First, turning our first paying customers into a repeatable B2B sales motion instead of me selling everything myself. Second, over the next six months I need to prepare to raise our first seed round in Spain."
+      "answer": "Two things: scaling past founder sales. First seed round in Spain."
     },
     {
       "stageId": "people_to_meet",
-      "answer": "I'd love to meet a founder who actually scaled and sold a B2B software company and can tell me how they made sales repeatable. I'd also love a frank conversation with a founder who closed a seed round in Spain recently."
+      "answer": "Two founders: one scaled and sold. One just raised a seed in Spain."
     },
     {
       "stageId": "target_companies",
-      "answer": "Mostly B2B software companies that successfully went from founder-led sales to a real sales team, so I can see how they structured that jump. And on the funding side, an insider view into seed funds actively investing in Spain right now."
+      "answer": "Two kinds: B2B companies past founder sales. Seed funds investing in Spain."
     },
     {
       "stageId": "what_you_give",
-      "answer": "Honestly, I'm still pretty early, so I don't feel like I have a big playbook to share yet. I can sit down with someone to review an AI agent architecture or an early MVP, since I design and ship that every day."
+      "answer": "Not much, I'm still early. (Tessa pushes back) Well, I can review AI agents or MVPs."
     }
   ],
   "links": [
@@ -126,62 +126,62 @@
     },
     {
       "role": "user",
-      "text": "I'm a technical founder in Madrid, in my twenties with five years in software. My startup builds B2B software with AI agents, and I code the product myself with a small team. We have our first paying customers and haven't raised yet.",
+      "text": "Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded.",
       "at": 9000
     },
     {
       "role": "agent",
-      "text": "Not many startups make money before raising. So what's the main thing you need a hand with right now?",
+      "text": "First paying customers without funding is a nice spot to be in. So what's the main thing you need a hand with right now?",
       "at": 18000
     },
     {
       "role": "user",
-      "text": "Two things right now. First, turning our first paying customers into a repeatable B2B sales motion instead of me selling everything myself. Second, over the next six months I need to prepare to raise our first seed round in Spain.",
+      "text": "Two things: scaling past founder sales. First seed round in Spain.",
       "at": 27000
     },
     {
       "role": "agent",
-      "text": "Handling every sale yourself eats your whole week. Who do you wish you could sit down with for that?",
+      "text": "Letting go of founder sales is a hard handoff. So who do you wish you could sit down with for that?",
       "at": 36000
     },
     {
       "role": "user",
-      "text": "I'd love to meet a founder who actually scaled and sold a B2B software company and can tell me how they made sales repeatable. I'd also love a frank conversation with a founder who closed a seed round in Spain recently.",
+      "text": "Two founders: one scaled and sold. One just raised a seed in Spain.",
       "at": 45000
     },
     {
       "role": "agent",
-      "text": "Yeah, fundraising advice goes stale fast. And what kind of companies or teams are you most curious about?",
+      "text": "Someone who's done it and someone fresh from it. And what kind of companies or teams are you most curious about?",
       "at": 54000
     },
     {
       "role": "user",
-      "text": "Mostly B2B software companies that successfully went from founder-led sales to a real sales team, so I can see how they structured that jump. And on the funding side, an insider view into seed funds actively investing in Spain right now.",
+      "text": "Two kinds: B2B companies past founder sales. Seed funds investing in Spain.",
       "at": 63000
     },
     {
       "role": "agent",
-      "text": "That shift trips up a lot of founders. Okay, so what's something you'd be happy helping someone else with?",
+      "text": "Those two sides make sense together. So what's something you'd be happy helping someone else with?",
       "at": 72000
     },
     {
       "role": "user",
-      "text": "Honestly, I'm still pretty early, so I don't feel like I have a big playbook to share yet. I can sit down with someone to review an AI agent architecture or an early MVP, since I design and ship that every day.",
+      "text": "Not much, I'm still early.",
       "at": 81000
     },
     {
       "role": "agent",
-      "text": "Most people don't want a playbook anyway. Could you also share some advice or introduce builders in Madrid?",
+      "text": "Early still counts here. Sixty-two of the two hundred members want a mentor. Could you walk someone through building B2B software with AI agents?",
       "at": 90000
     },
     {
       "role": "user",
-      "text": "Actually, I can give an experienced product person a frank view on what makes a young technical founder join, where technical founders look for partners, and what building with AI agents takes today. I can also introduce builders from Madrid's AI and hackathon community.",
+      "text": "Well, I can review AI agents or MVPs.",
       "at": 99000
     },
     {
       "role": "agent",
-      "text": "We've got plenty to work with. Your profile's ready now, and we're putting your circle together.",
+      "text": "Reviewing agents and MVPs is a real offer. We've got plenty to work with. Your profile's ready now, and we're putting your circle together.",
       "at": 108000
     }
   ],

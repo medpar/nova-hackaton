@@ -9,9 +9,9 @@ The narrative, the slide text and this script were written with Gemini Neon (ext
 ## On stage
 
 - Tab 1: `http://localhost:3000/deck` (or `https://orbit-networking.vercel.app/deck` once deployed). `F` for full screen, arrow keys or a clicker to move, `1` to `5` to jump.
-- Tab 2: `http://localhost:3000/present?open=1`, after `npm run demo -- reset`. It shows Nova House as a still; the next click opens `/interview` with the name prefilled, and when the interview ends the app goes straight to the 3D house (`/house-3d`), which plays the arrival by itself and stops on the exchanges; Space moves on to the guest and the mediator. The stage view (`/present`) is no longer opened by the interview: open it by hand if you want it. In the stage view, the arrow keys or the clicker move one frame at a time and the buttons at the bottom right jump to a part.
-- Tab 3, for questions: `http://localhost:3000/present?full=1` (every frame: placement, the house, all five links, the full Nova Recruiter search, the meeting) and `/house-3d` for the 3D tour.
-- Rehearse with a stopwatch. The plan is 4:46, which leaves 14 seconds of margin, and it only holds if each interview answer stays near 10 to 15 seconds.
+- Tab 2: `http://localhost:3000/interview`, after `npm run demo -- reset`, with the name prefilled. When the interview ends the app shows the placement steps and goes to `/house`: the arrival at Nova House plays by itself (about 17 seconds) and becomes the member's app (Circle, Members, Calendar, Meeting; "Find a guest" on the open seat). **The stage view `/present`, `/circle` and `/house-3d` no longer exist (12 Dec, late): the spoken blocks below that point at `/present` frames still need rewriting around the app.**
+- For questions: stay in `/house`. Circle › "Whole circle" shows every link, Members has each profile, and the open seat opens the Nova Recruiter search.
+- Rehearse with a stopwatch. The plan is 4:46, which leaves 14 seconds of margin, and it only holds if each interview answer stays one breath (about 5 seconds). Mario's answers were cut from 136 to 62 words on 12 Dec (Gemini Neon XHigh); a typed run against the live English agent asked the five questions plus the push-back and nothing else (an estimated 1:30 spoken, to confirm with a stopwatch). The time saved is margin.
 
 ## Narrative
 
@@ -34,16 +34,16 @@ The narrative, the slide text and this script were written with Gemini Neon (ext
 | 3. Slide 3: Product and Orbit | 0:29 | 15 | Mario | 33 |
 | 4. Demo (a): Nova House | 0:44 | 16 | Alonso | 32 |
 | 5. Demo (b): Call connects | 1:00 | 5 | Alonso | 11 |
-| 6. Demo (b): Live call with Tessa | 1:05 | 105 | Mario (+ Tessa) | 136 |
+| 6. Demo (b): Live call with Tessa | 1:05 | 105 | Mario (+ Tessa) | 62 |
 | 7. Demo (b to c): Processing wait | 2:50 | 15 | Alonso | 31 |
 | 8. Demo (c): The table and Mario's three links | 3:05 | 30 | Mario | 49 |
 | 9. Demo (d, e): Nova Recruiter guest and Claude mediating | 3:35 | 27 | Alonso | 51 |
 | 10. Slide 4: Business | 4:02 | 24 | Alonso | 53 |
 | 11. Slide 5: Next steps and close | 4:26 | 20 | Mario | 44 |
-| **Total** | **0:00 to 4:46** | **286 (4:46)** | **Mario + Alonso** | **506** |
+| **Total** | **0:00 to 4:46** | **286 (4:46)** | **Mario + Alonso** | **432** |
 
 - **Section totals:** Slides 1 to 3 = 44s; Live demo = 198s (3:18, including 1:45 for the Tessa call); Slides 4 and 5 = 44s; Full pitch = 4:46.
-- **Speaker split:** Mario 328 of 506 words; Alonso 178 of 506 words (over one third of all spoken words).
+- **Speaker split:** Mario 254 of 432 words; Alonso 178 of 432 words.
 - **Exact opening hook:** "You need them. They don't need you."
 - **Exact final sentence:** "Orbit forms circles where nobody asks a favour."
 - **Voice-call fallback line:** "Venue audio dropped Tessa, so I am clicking Replay a saved interview and running Claude's live matching from here."
@@ -73,26 +73,26 @@ This is Nova House with all 200 members. Claude judged 952 links with reasons ac
 `[On /interview, click "Start the interview". Stop speaking before Tessa starts.]`
 Now Mario joins as member 201 with Tessa, our voice interviewer.
 
-**1:05 to 2:50 (105s) | Mario and Tessa | 136 Mario words (+ ~47s Tessa turns and pauses)**
+**1:05 to 2:50 (105s) | Mario and Tessa | 62 Mario words (+ about 150 Tessa words and turn pauses)**
 `[Tessa's animated orb, live captions, and "Your profile" panel on screen. Nobody talks over the call. Fallback if audio fails after 10s: click "Replay a saved interview".]`
 
 `[Tessa Q1: asks what Mario is working on]`
-Mario (30 words): Technical founder in Madrid, twenties, five years in software. I code B2B software using AI agents with a small team. We have our first paying customers and haven't raised yet.
+Mario (13 words): Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded.
 
 `[Tessa Q2: asks what he needs help with]`
-Mario (29 words): Two things. Turning our first paying customers into repeatable B2B sales instead of selling everything myself, and preparing our first seed round in Spain over the next six months.
+Mario (11 words): Two things: scaling past founder sales. First seed round in Spain.
 
 `[Tessa Q3: asks who he would want to meet for that]`
-Mario (25 words): I'd love to meet a founder who scaled and sold a B2B software company, and a founder who recently closed a seed round in Spain.
+Mario (13 words): Two founders: one scaled and sold. One just raised a seed in Spain.
 
 `[Tessa Q4: asks what companies or teams he is curious about]`
-Mario (22 words): B2B software companies that moved from founder-led sales to a real sales team, and seed funds actively investing in Spain right now.
+Mario (12 words): Two kinds: B2B companies past founder sales. Seed funds investing in Spain.
 
 `[Tessa Q5: asks what he could help someone else with]`
-Mario (11 words): Honestly, I'm still early. I don't have a big playbook yet.
+Mario (5 words): Not much, I'm still early.
 
 `[Tessa pushes back using a number from the 200 members and asks for a concrete skill]`
-Mario (19 words): Fair point. I can sit down with a founder and review their AI agent architecture or an early MVP.
+Mario (8 words): Well, I can review AI agents or MVPs.
 
 `[Tessa wraps the call. App transitions automatically to the processing screen.]`
 
@@ -147,8 +147,8 @@ They wait for the next batch or seed new open circles that pull matched guests t
 
 ## Risks
 
-1. **Tessa's live call runs past 3:00 or stalls on stage audio:** rehearse Mario's 10 to 15 second answers, click `Replay a saved interview` if audio stalls for 10 seconds, and enforce the 3:00 cut (one link, then the guest and the meeting).
-2. **The 3D house does not load after the interview:** the page offers the 2D house; `/present` (still images, nothing 3D) tells the same story and is the fallback.
+1. **Tessa's live call runs past 3:00 or stalls on stage audio:** rehearse Mario's one-breath answers, click `Replay a saved interview` if audio stalls for 10 seconds, and enforce the 3:00 cut (one link, then the guest and the meeting).
+2. **The 3D house does not load after the interview:** `/house` draws the circle in 2D by itself and every other section works the same; Skip in the corner ends a slow arrival.
 3. **Opening slides steal time from the live demo:** keep one entrance per slide with zero mid-slide clicks and cross into Tab 2 by 0:45.
 4. **Simulated survey answers sound like validated demand:** say "simulated" aloud on Slide 1 (the slides no longer carry a simulated-data footnote, so the spoken word is the only caveat), and state clearly on Slide 5 that there are no real users yet.
 5. **Nova jurors hear Orbit as a replacement for Gravity:** state explicitly on Slides 3 and 4 that Orbit sits beside Gravity as a group format for specific needs while Gravity keeps weekly 1-on-1 discovery.

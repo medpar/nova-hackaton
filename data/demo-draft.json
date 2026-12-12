@@ -49,77 +49,77 @@
   "rehearsedAnswers": [
     {
       "stageId": "current_situation",
-      "answer": "I'm a technical founder in Madrid, in my twenties with five years in software. My startup builds B2B software with AI agents, and I code the product myself with a small team. We have our first paying customers and haven't raised yet."
+      "answer": "Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded."
     },
     {
       "stageId": "need_and_goals",
-      "answer": "Two things right now. First, turning our first paying customers into a repeatable B2B sales motion instead of me selling everything myself. Second, over the next six months I need to prepare to raise our first seed round in Spain."
+      "answer": "Two things: scaling past founder sales. First seed round in Spain."
     },
     {
       "stageId": "people_to_meet",
-      "answer": "I'd love to meet a founder who actually scaled and sold a B2B software company and can tell me how they made sales repeatable. I'd also love a frank conversation with a founder who closed a seed round in Spain recently."
+      "answer": "Two founders: one scaled and sold. One just raised a seed in Spain."
     },
     {
       "stageId": "target_companies",
-      "answer": "Mostly B2B software companies that successfully went from founder-led sales to a real sales team, so I can see how they structured that jump. And on the funding side, an insider view into seed funds actively investing in Spain right now."
+      "answer": "Two kinds: B2B companies past founder sales. Seed funds investing in Spain."
     },
     {
       "stageId": "what_you_give",
-      "answer": "Honestly, I'm still pretty early, so I don't feel like I have a big playbook to share yet. I can sit down with someone to review an AI agent architecture or an early MVP, since I design and ship that every day."
+      "answer": "Not much, I'm still early. (Tessa pushes back) Well, I can review AI agents or MVPs."
     }
   ],
   "transcript": [
     {
       "role": "agent",
-      "text": "Hi, I'm Tessa from Orbit. This takes about two minutes so we can find your circle. To start, what does your work look like right now?"
+      "text": "Hi, I'm Tessa from Orbit. This is just a few quick questions. To start off, what are you working on these days?"
     },
     {
       "role": "user",
-      "text": "I'm a technical founder in Madrid, in my twenties with five years in software. My startup builds B2B software with AI agents, and I code the product myself with a small team. We have our first paying customers and haven't raised yet."
+      "text": "Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded."
     },
     {
       "role": "agent",
-      "text": "Got it, already live with paying customers. What's the biggest professional challenge on your plate at the moment?"
+      "text": "First paying customers without funding is a nice spot to be in. So what's the main thing you need a hand with right now?"
     },
     {
       "role": "user",
-      "text": "Two things right now. First, turning our first paying customers into a repeatable B2B sales motion instead of me selling everything myself. Second, over the next six months I need to prepare to raise our first seed round in Spain."
+      "text": "Two things: scaling past founder sales. First seed round in Spain."
     },
     {
       "role": "agent",
-      "text": "Those are two very clear priorities. Who's the exact kind of person you'd love to meet to help with that?"
+      "text": "Letting go of founder sales is a hard handoff. So who do you wish you could sit down with for that?"
     },
     {
       "role": "user",
-      "text": "I'd love to meet a founder who actually scaled and sold a B2B software company and can tell me how they made sales repeatable. I'd also love a frank conversation with a founder who closed a seed round in Spain recently."
+      "text": "Two founders: one scaled and sold. One just raised a seed in Spain."
     },
     {
       "role": "agent",
-      "text": "That kind of firsthand view helps. What kind of company or team would you love an insider view into?"
+      "text": "Someone who's done it and someone fresh from it. And what kind of companies or teams are you most curious about?"
     },
     {
       "role": "user",
-      "text": "Mostly B2B software companies that successfully went from founder-led sales to a real sales team, so I can see how they structured that jump. And on the funding side, an insider view into seed funds actively investing in Spain right now."
+      "text": "Two kinds: B2B companies past founder sales. Seed funds investing in Spain."
     },
     {
       "role": "agent",
-      "text": "Got it, that narrows it down well. Now flipping it around, what's something from your own experience you could help someone else with?"
+      "text": "Those two sides make sense together. So what's something you'd be happy helping someone else with?"
     },
     {
       "role": "user",
-      "text": "Honestly, I'm still pretty early, so I don't feel like I have a big playbook to share yet. I can sit down with someone to review an AI agent architecture or an early MVP, since I design and ship that every day."
+      "text": "Not much, I'm still early."
     },
     {
       "role": "agent",
-      "text": "Don't sell yourself short on that. Could you also advise another early founder from your perspective, or introduce builders from your network in Madrid?"
+      "text": "Early still counts here. Sixty-two of the two hundred members want a mentor. Could you walk someone through building B2B software with AI agents?"
     },
     {
       "role": "user",
-      "text": "Actually, I can give an experienced product person a frank view on what makes a young technical founder join, where technical founders look for partners, and what building with AI agents takes today. I can also introduce builders from Madrid's AI and hackathon community."
+      "text": "Well, I can review AI agents or MVPs."
     },
     {
       "role": "agent",
-      "text": "Perfect, we have everything we need. Your Orbit card is ready, and we're forming your circle right now. See you inside."
+      "text": "Reviewing agents and MVPs is a real offer. We've got plenty to work with. Your profile's ready now, and we're putting your circle together."
     }
   ],
   "links": [

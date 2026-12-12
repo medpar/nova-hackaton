@@ -63,8 +63,7 @@ The same app is deployed at https://orbit-networking.vercel.app. It is in Englis
 |---|---|
 | `/` | Landing page. |
 | `/interview` | The interview call. "Play the saved interview" runs the stage fallback without a microphone or network. |
-| `/circle` | The circle you were placed in: who gives what to whom, briefs, meeting invite, guest for the open seat. |
-| `/house` | Nova House as a 2D floor: one room per circle, guests in the lobby. |
+| `/house` | Orbit for a member. The first visit after the interview plays the arrival at Nova House in 3D; then it is the app: your circle (who you help, who helps you, the open seat and its Nova Recruiter guest), members and chat, calendar, and the circle's meeting. |
 | `/admin` | Interviews, interview format, voice agent, demo run, members, circles, matching rules, Nova Recruiter, keys and models. |
 
 Check the demo path (with the dev server running):

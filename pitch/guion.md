@@ -1,6 +1,6 @@
 # Guion · 5 minutos
 
-Antes de empezar: `npm run demo -- reset`. Pestaña 1: `localhost:3000/deck` (pulsa `F`). Pestaña 2: `localhost:3000/present?open=1`. Empieza en la pestaña 1.
+Antes de empezar: `npm run demo -- reset`. Pestaña 1: `localhost:3000/deck` (pulsa `F`). Pestaña 2: `localhost:3000/interview` (`/present` ya no existe: tras la entrevista la app va sola a `/house`, con la llegada a Nova House y luego el panel del miembro; los pasos de abajo que hablan de `/present` están pendientes de reescribir). Empieza en la pestaña 1.
 
 ---
 
@@ -25,20 +25,22 @@ Al acabar: `→`. Se abre la entrevista con "Mario" ya escrito.
 
 **1:05 – 2:50 · Entrevista con Tessa · Mario contesta**
 
+Frases cortas, una por respiración. Para recordarlas: Madrid → dos cosas → dos fundadores → dos tipos (siempre ventas y luego seed en España) → "todavía pronto" → agentes.
+
 Nadie habla por encima. Si el audio falla 10 segundos: clic en "Replay a saved interview".
 
 1. Tessa pregunta a qué se dedica:
-   > Technical founder in Madrid, twenties, five years in software. I code B2B software using AI agents with a small team. We have our first paying customers and haven't raised yet.
+   > Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded.
 2. Qué ayuda necesita:
-   > Two things. Turning our first paying customers into repeatable B2B sales instead of selling everything myself, and preparing our first seed round in Spain over the next six months.
+   > Two things: scaling past founder sales. First seed round in Spain.
 3. A quién querría conocer:
-   > I'd love to meet a founder who scaled and sold a B2B software company, and a founder who recently closed a seed round in Spain.
+   > Two founders: one scaled and sold. One just raised a seed in Spain.
 4. Qué empresas o equipos le interesan:
-   > B2B software companies that moved from founder-led sales to a real sales team, and seed funds actively investing in Spain right now.
+   > Two kinds: B2B companies past founder sales. Seed funds investing in Spain.
 5. En qué podría ayudar él:
-   > Honestly, I'm still early. I don't have a big playbook yet.
+   > Not much, I'm still early.
 6. Tessa insiste y pide algo concreto:
-   > Fair point. I can sit down with a founder and review their AI agent architecture or an early MVP.
+   > Well, I can review AI agents or MVPs.
 
 Tessa cierra la llamada y sale la pantalla de procesamiento.
 
