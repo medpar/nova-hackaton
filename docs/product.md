@@ -44,13 +44,15 @@ Five minutes, live, by us with the dataset. No audience participation.
 
 | # | Time | What the audience sees | Dataset rows / people involved | Status |
 |---|---|---|---|---|
-| 1 | 0:00–0:40 | The problem: one-way asks. Slide quote plus R188. | R188, R127 | Landing page shows the quotes; slide not made |
+| 1 | 0:00–0:40 | The problem: one-way asks. Slide quote plus R188. | R188, R127 | Slides 1 to 3 at `/deck` (problem, user R127, product) |
 | 2 | 0:40–1:10 | Nova House in 3D with 200 avatars already inside, in complete and incomplete groups, with counters. | All 200 | 2D floor at `/house` built; 3D is Alonso's |
 | 3 | 1:10–2:40 | Mario does the screening live: the agent asks the survey's questions with a follow-up and surfaces what he can give; his row and card fill in on screen. | Mario as R201 | Built. Typed path verified live; voice needs a rehearsal with a microphone |
 | 4 | 2:40–3:20 | Placement: Mario's character walks into a group; arrows show who gives what to whom, with the reason for each link. | Pinned room C38: R040, R176, R016, R017 | Built (`/circle`) |
 | 5 | 3:20–3:50 | Room view: Claude's summary, the 30-minute meeting invite, each member's brief, and the mock-up of Claude mediating the meeting. | Same | Built; meeting mock-up is a labelled dialog |
 | 6 | 3:50–4:30 | The lobby: guests from Nova Recruiter, each with a line to a room. One line leads to the speaker's room; we open that guest and their invitation draft. | C38 + saved search 3703 | Built for C38 (guest Luis Z.); other open rooms have no guest yet |
-| 7 | 4:30–5:00 | Business and close. | — | Not built |
+| 7 | 4:30–5:00 | Business and close. | — | Slides 4 and 5 at `/deck` |
+
+The word-for-word script for both speakers, with the current timings (4:46 in total), questions the jury may ask and the risks, is `pitch/script.md`. Where its timings differ from this table, the script wins. The deck is five slides at `/deck`, exported to `pitch/orbit-deck.pdf` with `npm run deck -- pdf`.
 
 Fallback if the live demo breaks: typed input instead of voice, a saved transcript behind a button, cached placements, and the 1-minute video.
 
@@ -134,6 +136,7 @@ Newest first. One line each: date, the decision, the reason.
 
 | When | Decision | Why |
 |---|---|---|
+| Sat 12 Dec | Pitch deck: five slides (problem, user, product, business, next steps) built as the `/deck` route and exported to `pitch/orbit-deck.pdf`. Opening line: "You need them. They don't need you." The slide text and the script were written with Gemini Neon. | Same design system and real data as the product, one browser on stage, and the PDF is the hand-in. Slide text lives in `data/deck.json`. |
 | Sat 12 Dec | The lobby is prefilled with the demo name ("Mario") on the deployed site too. A visitor who keeps it runs the demo profile; typing another name runs a real interview. | Mario asked for it: one click less on stage. |
 | Sat 12 Dec | The interviewer says far less: most turns are only the next question, at most twelve words, about 60 spoken words for the five demo questions (was about 150). Normal turn-taking instead of patient; the long silence limits stay. | Mario's review: the demo has to be fast and the reactions sounded like filler. Script by Gemini; a typed run against the live agent came to 59 words. |
 | Sat 12 Dec | Voices: Courtney (English) and Carola (Spanish from Spain), both recorded in a casual conversational style, at stability 0.4 and speed 1.05. Chosen from the library's descriptions and usage, not by ear; Admin › Voice agent switches them. | Mario's review: the previous voices did not sound real enough. |
@@ -168,6 +171,7 @@ Newest first. One line each: date, the decision, the reason.
 
 Builderbase asks, optionally, how Claude Code shaped our workflow, agents or tooling and which parts we wrote with it. Jot notes here as we go.
 
+- Sat 12 Dec (night): Claude Code built the pitch deck as a route in the app (`/deck`, five slides drawn with the landing page's diagram style and real screenshots taken by a headless Chrome script) and exported the PDF. Gemini Neon wrote the narrative, the slide text and the two-speaker script over three rounds; Claude Code checked every number against the dataset.
 - Sat 12 Dec (night): a third pass on Mario's review renamed the card to "profile" in the interface, redrew its facts, retuned the orb, shortened the hero headline and put the ElevenLabs key on Vercel so voice works on the deployed site.
 - Sat 12 Dec (evening): a second Claude Code pass took Mario's review (landing, call, voice), added the Spanish version (Gemini for the interface and the interview script, Claude Haiku to translate the 200 cards and 54 rooms), made the app stateless enough for Vercel and deployed it with the Vercel CLI.
 - Sat 12 Dec: Claude Code built the app in one long session: precompute scripts (cards, judged links, solver), the ElevenLabs agent, the interview room with a WebGL orb, the result page, the 2D house, the admin, the Nova Recruiter MCP client, and a smoke script that proves the demo path. Interface copy and the interview format were written by Gemini through the `agy` CLI and merged by Claude Code. Design review rounds with Mario happened in the same session.

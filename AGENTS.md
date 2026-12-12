@@ -34,12 +34,13 @@ What that means for day-to-day decisions:
 | `scripts/kit.py` | Stdlib-only helper to query the dataset (stats, one person, warm paths, interview prompt). |
 | `.mcp.json` | Shared MCP config: `nova-recruiter` (Nova Recruiter staging, OAuth). Connection steps in [docs/agent-workflow.md](docs/agent-workflow.md#nova-recruiter-mcp). |
 | `Nova_Hackathon_The_Challenge.pdf` | The official challenge slides. Summarised in `docs/hackathon-brief.md`. |
-| `src/app/` | Next.js App Router pages: `/` landing, `/interview`, `/circle`, `/house` (2D floor), `/admin`, and `api/*` routes. |
+| `src/app/` | Next.js App Router pages: `/` landing, `/interview`, `/circle`, `/house` (2D floor), `/admin`, `/deck` (the pitch slides), and `api/*` routes. |
 | `src/lib/` | Server logic: `claude.ts` (all Claude calls), `cards.ts`, `matching.ts` (solver), `interview.ts`, `eleven.ts` (voice agent), `nova.ts` (Nova Recruiter MCP client), `store.ts` (reads and writes `data/`). |
 | `src/components/` | UI. `orb.tsx` (WebGL orb), `circle-diagram.tsx`, `interview-room.tsx`, `landing-diagrams.tsx`, `admin/`. |
 | `data/` | Derived data built from the kit by the scripts: member cards, judged links, circles, stats, the interview format, the demo run, guests, saved Nova Recruiter results, and `copy.json` (all interface text). Committed. |
 | `data/es/`, `data/copy.es.json`, `data/agent.es.json` | The Spanish version: cards, rooms, guest, interview script, demo run, interface text and the Spanish voice agent. The English files decide who is where; these only lend their text. |
 | `data/local/` | Runtime state: interviews, settings and keys set in Admin, Nova OAuth tokens. Git-ignored, never commit. |
+| `pitch/` | The hand-in deck `orbit-deck.pdf` (exported from `/deck`) and `script.md`, the timed script for both speakers. Slide text is in `data/deck.json`, slide code in `src/components/deck/`, screenshots in `public/deck/`. |
 | `scripts/*.ts` | `precompute` (kit → cards, links, circles), `agent` (ElevenLabs agent), `demo` (stage run), `guest` (Nova Recruiter guest for an open circle), `smoke` (demo path check). |
 
 ## Docs: read the one that matches the task
@@ -74,6 +75,8 @@ npm run translate                   # rebuild data/es/ (cards, rooms, guests in 
 vercel deploy --prod                # publish to https://orbit-networking.vercel.app (only when a human asks)
 npm run demo -- reset               # forget the demo member so the stage run starts clean
 npm run guest -- query C38          # write the Nova Recruiter search for a circle's open need
+npm run deck -- pdf                 # export the five slides at /deck to pitch/orbit-deck.pdf (dev server running, Chrome installed)
+npm run deck -- shots               # retake the deck's product screenshots (replays the saved interview, then resets the demo)
 ```
 
 Interface text lives in `data/copy.json` (English) and `data/copy.es.json` (Spanish) and was written with Gemini (`agy` CLI); edit it there, not in components. Every new string needs both. Claude tasks default to `claude-haiku-5-5` to protect the credits; change the model per task in Admin › Settings.
