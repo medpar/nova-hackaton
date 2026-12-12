@@ -24,7 +24,8 @@ const DECK_CSS = `
 @keyframes deck-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 `;
 
-/** /deck presents the five slides; /deck?print=1 lays them out as pages for the PDF (npm run deck). */
+/** /deck presents the five slides; /deck?print=1 lays them out as pages for the PDF (npm run deck).
+ *  ?next=b shows another next-steps variant from data/deck.json in place of the chosen one. */
 export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
   const q = await searchParams;
   const print = q.print !== undefined;
@@ -46,6 +47,8 @@ export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
     guest: { id: "guest", name: guest?.profile.name ?? "Guest" },
   };
   const total = 5;
+  const wanted = typeof q.next === "string" ? q.next : copy.next.choice;
+  const next = copy.next.variants.find((v) => v.key === wanted) ?? copy.next.variants[0];
 
   return (
     <>
@@ -55,7 +58,7 @@ export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
         <UserSlide copy={copy.user} person={{ id: voice?.id ?? copy.user.member_id, name: voice?.name ?? "" }} n={2} total={total} />
         <ProductSlide copy={copy.product} room={room} n={3} total={total} print={print} />
         <BusinessSlide copy={copy.business} n={4} total={total} />
-        <NextSlide copy={copy.next} n={5} total={total} />
+        <NextSlide copy={next} n={5} total={total} />
       </Deck>
     </>
   );

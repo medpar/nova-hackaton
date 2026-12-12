@@ -14,22 +14,32 @@
     ]
   },
   "user": {
-    "headline": "Community members who avoid cold asks",
-    "quote": "I don’t know what to say or who to write to without being a pest.",
-    "attribution": "Xosé Manuel R., process engineer, Vigo",
-    "needs_title": "What he needs",
-    "needs_line": "A frank talk with an offshore wind production manager.",
-    "gives_title": "What he can give",
-    "gives_line": "30 years of shop-floor die casting know-how.",
-    "member_id": "R127"
+    "headline": "Professionals who can help, yet hate asking",
+    "quote": "Asking for favours. As a journalist I called people constantly for work. Asking for myself feels deeply awkward.",
+    "attribution": "Rafael C., backend Java developer, Madrid",
+    "needs_title": "He needs",
+    "needs_line": "A mock system design interview with blunt insider feedback.",
+    "gives_title": "He can give",
+    "gives_line": "Mentoring career changers moving into backend software after 30.",
+    "member_id": "R004"
   },
   "product": {
-    "headline": "Orbit turns one-way asks into closed circles",
-    "name_line": "Gravity pairs two. Beside it, Orbit forms circles of 3 to 5.",
-    "mechanism_line": "Like paired kidney exchange: everyone gives and receives, so nobody asks a favour.",
+    "headline": "Networking where nobody asks a favour",
+    "line": "Beside Nova’s weekly Gravity pairs, Orbit forms circles where everyone gives and receives.",
+    "steps": [
+      {
+        "title": "Voice interview"
+      },
+      {
+        "title": "Claude judges fit"
+      },
+      {
+        "title": "Close the loop"
+      }
+    ],
     "arrows": {
-      "natalia_to_mario": "Spanish seed round",
-      "mario_to_graham": "AI agent review"
+      "natalia_to_mario": "Inside a seed startup",
+      "mario_to_graham": "AI prototype review"
     },
     "guest_label": "Nova Recruiter guest",
     "button": "Open live demo",
@@ -39,40 +49,109 @@
     "headline": "Communities pay, not members",
     "figure": {
       "value": "100 of 200",
-      "label": "would not pay personally"
+      "label": "would not pay at all"
     },
-    "rows": [
+    "flow": [
       {
-        "title": "How it grows",
-        "line": "Open seats draw guests from Nova Recruiter."
+        "title": "Communities pay"
       },
       {
-        "title": "Why now",
-        "line": "Models can now interview and judge fit. AI messages broke cold asks."
+        "title": "Members get help"
+      },
+      {
+        "title": "Open seats recruit"
+      },
+      {
+        "title": "Guests grow communities"
       }
     ],
-    "orbits_title": "Who pays (proposal)",
-    "orbits": [
-      {
-        "name": "Nova",
-        "note": "first, beside Gravity"
-      },
-      {
-        "name": "Alumni networks"
-      },
-      {
-        "name": "Companies"
-      }
-    ]
+    "loop_label": "Proposed business loop",
+    "why_now_title": "Why now",
+    "why_now": "AI can now interview by voice and judge fit, while AI spam broke cold asks."
   },
   "next": {
-    "headline": "Next: pilot one Nova cohort",
-    "caption": "Tessa: live voice interview",
-    "steps": [
-      "Interview real users with Tessa",
-      "Run the 27 remaining guest searches",
-      "Send invitations and mediate live meetings"
-    ],
-    "closing_line": "Gravity pairs two people. Orbit forms circles where nobody asks a favour."
+    "choice": "a",
+    "variants": [
+      {
+        "key": "a",
+        "angle": "Nova pilot beside Gravity",
+        "headline": "Next: pilot one Nova cohort",
+        "steps": [
+          {
+            "title": "Interview real Nova members",
+            "line": "No real users yet. Run Tessa with one live cohort."
+          },
+          {
+            "title": "Search 27 seats and send invites",
+            "line": "27 open seats remain unsearched. Every invite stays a draft."
+          },
+          {
+            "title": "Mediate live calls and measure outcomes",
+            "line": "Replace the meeting mock-up and count real needs met."
+          }
+        ],
+        "caption": "Tessa: live voice interview"
+      },
+      {
+        "key": "b",
+        "angle": "Finish the product loop",
+        "headline": "Next: close the product gaps",
+        "steps": [
+          {
+            "title": "Run the 27 unsearched guest queries",
+            "line": "27 of 28 open seats still need Nova Recruiter searches."
+          },
+          {
+            "title": "Turn draft invites into real outreach",
+            "line": "Invitations stay unsent drafts today. Add review and sending."
+          },
+          {
+            "title": "Replace the meeting mock-up",
+            "line": "No real users yet. Build real mediation and test."
+          }
+        ],
+        "caption": "Live voice intake with Tessa"
+      },
+      {
+        "key": "c",
+        "angle": "Test three risky assumptions",
+        "headline": "Next: test three real hypotheses",
+        "steps": [
+          {
+            "title": "Prove Tessa surfaces real offers",
+            "line": "No real users yet. Test voice intake on live members."
+          },
+          {
+            "title": "Measure real guest invite acceptance",
+            "line": "Search 27 unsearched seats and test sending real invites."
+          },
+          {
+            "title": "Track needs met in live calls",
+            "line": "Replace the meeting mock-up and measure circle follow-through."
+          }
+        ],
+        "caption": "Tessa live interview, ready now"
+      },
+      {
+        "key": "d",
+        "angle": "Scale to full Nova network",
+        "headline": "Next: scale from 200 to 25,000+",
+        "steps": [
+          {
+            "title": "Add retrieval before Claude judging",
+            "line": "No real users yet. Shortlist offers before Claude judges."
+          },
+          {
+            "title": "Automate Recruiter searches and invites",
+            "line": "27 seats stay unsearched and invites remain unsent drafts."
+          },
+          {
+            "title": "Ship live mediation and rolling placement",
+            "line": "Replace the meeting mock-up and seat the 22 unplaced."
+          }
+        ],
+        "caption": "Tessa: working voice intake today"
+      }
+    ]
   }
 }

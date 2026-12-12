@@ -121,7 +121,7 @@ async function shots() {
     // The call: replay the saved interview and catch it near the end, with the profile filled in.
     await page.go("/interview");
     await page.click("Replay");
-    await page.until("document.body.innerText.includes('review an AI agent architecture')", 150000);
+    await page.until("document.body.innerText.includes('review AI prototypes')", 150000);
     await sleep(3500);
     await page.shot(`${out}/call.png`);
   } finally {
@@ -130,13 +130,14 @@ async function shots() {
   }
 }
 
-/** One PNG per slide as it will print, to review the deck: node scripts/deck.mjs preview [base url] */
+/** One PNG per slide as it will print, to review the deck: node scripts/deck.mjs preview [base url]
+ *  DECK_NEXT=b previews another next-steps variant from data/deck.json. */
 async function preview() {
   const out = process.env.DECK_PREVIEW ?? path.join(os.tmpdir(), "orbit-deck-preview");
   const page = await browser();
   try {
     await page.size(1920, 1080, 1);
-    await page.go("/deck?print=1", 2500);
+    await page.go(`/deck?print=1${process.env.DECK_NEXT ? `&next=${process.env.DECK_NEXT}` : ""}`, 2500);
     await page.js("document.fonts.ready.then(() => true)");
     const count = await page.js("document.querySelectorAll('[data-slide]').length");
     for (let i = 0; i < count; i++) await page.shot(path.join(out, `slide-${i + 1}.png`), { x: 0, y: i * 1080, width: 1920, height: 1080 });

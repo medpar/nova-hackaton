@@ -1,82 +1,123 @@
 # Guion · 5 minutos
 
-Antes de empezar: `npm run demo -- reset`. Pestaña 1: `localhost:3000/deck` (pulsa `F`). Pestaña 2: `localhost:3000/interview` (`/present` ya no existe: tras la entrevista la app va sola a `/house`, con la llegada a Nova House y luego el panel del miembro; los pasos de abajo que hablan de `/present` están pendientes de reescribir). Empieza en la pestaña 1.
+Antes de empezar: `npm run demo -- reset`. Pestaña 1 (`Cmd+1`): `localhost:3000/deck` (pulsa `F`). Pestaña 2 (`Cmd+2`): `localhost:3000/interview`, con "Mario" ya escrito. Tras la entrevista la app va sola a `/house`: la llegada a Nova House y luego el panel del miembro. Empieza en la pestaña 1 (en la Diapositiva 3 no hagas clic en `Open live demo`; cambia a la pestaña 2 con `Cmd+2`).
+
+Mario hace de ingeniero de software en una gran empresa de Madrid que quiere pasarse a una startup.
 
 ---
 
-**0:00 – 0:15 · Deck, diapositiva 1 · Mario**
-> You need them. They don't need you. Networking fails because it is bilateral. In Nova's simulated survey, all 200 profiles can mentor, yet only 64 of 415 relationships feel open to asking.
+**0:00 – 0:15 · Pestaña 1 (localhost:3000/deck) · Diapositiva 1: Problema · Mario**
 
-**0:15 – 0:29 · → Diapositiva 2 · Mario**
-> Xosé Manuel's quote is on the organisers' own challenge slide. He fears being a bother, yet holds thirty years someone needs. 80 of 200 want to change jobs. Only 20 call LinkedIn most useful.
+> You need them. They don't need you. Networking fails because it is bilateral. In Nova's simulated survey, 200 of 200 say they can mentor, yet only 64 of 415 relationships are open to asking.
 
-**0:29 – 0:44 · → Diapositiva 3 · Mario**
-> Hospitals use paired kidney exchange, part of the 2012 economics Nobel. Gravity pairs two people. Beside it, Orbit forms circles of 3 to 5 where nobody asks a favour. Alonso, show Nova House.
+**0:15 – 0:30 · Pestaña 1 (localhost:3000/deck) · Diapositiva 2: Usuario (Rafael C., R004) · Mario**
 
-Al acabar: `Cmd+2`, pestaña de la demo.
+_Pulsar Flecha derecha para pasar a la Diapositiva 2._
 
-**0:44 – 1:00 · Demo: Nova House · Alonso**
-> This is Nova House with all 200 members. Claude judged 952 links with reasons across the community. Our solver could use 634, forming 54 circles: 26 complete, 28 with one open seat.
+> Meet Rafael. He needs a mock system design interview, and he can mentor career changers. The person who could interview him has no use for what he can give, so asking feels like begging a favour.
 
-Al acabar: `→`. Se abre la entrevista con "Mario" ya escrito.
+**0:30 – 0:46 · Pestaña 1 (localhost:3000/deck) · Diapositiva 3: Producto (3 pasos y diagrama del círculo) · Mario**
 
-**1:00 – 1:05 · Clic en "Start the interview" · Alonso**
+_Pulsar Flecha derecha para pasar a la Diapositiva 3._
+
+> Beside Nova's weekly Gravity pairs, Orbit forms circles of 3 to 5 where everyone gives and receives. Tessa interviews you, Claude judges fit, our solver closes the loop, and Nova Recruiter finds guests. Alonso, open the interview.
+
+**0:46 – 0:52 · Pestaña 2 (localhost:3000/interview) · Pantalla inicial de entrevista con 'Mario' rellenado · Alonso**
+
+_Pulsar Cmd+2 para pasar a la Pestaña 2 y hacer clic en 'Start the interview'._
+
 > Now Mario joins as member 201 with Tessa, our voice interviewer.
 
-**1:05 – 2:50 · Entrevista con Tessa · Mario contesta**
+**0:52 – 2:32 · Pestaña 2 (localhost:3000/interview) · Llamada en directo: orbe animado de Tessa, subtítulos en vivo y 'Your profile' rellenándose en tiempo real · Mario + Tessa**
 
-Frases cortas, una por respiración. Para recordarlas: Madrid → dos cosas → dos fundadores → dos tipos (siempre ventas y luego seed en España) → "todavía pronto" → agentes.
+_Dejar que Tessa lleve la llamada; si el audio falla 10 segundos, hacer clic en 'Replay a saved interview'._
+
+Frases cortas, una por respiración. Para recordarlas: Big-company dev to startup · (Pick / Seed run) · (Sold / Seed) · (B2B / Seed Spain) · Only big companies → AI prototypes + why engineers join.
 
 Nadie habla por encima. Si el audio falla 10 segundos: clic en "Replay a saved interview".
 
-1. Tessa pregunta a qué se dedica:
-   > Technical founder in Madrid. B2B software with AI agents. First paying customers, unfunded.
-2. Qué ayuda necesita:
-   > Two things: scaling past founder sales. First seed round in Spain.
-3. A quién querría conocer:
-   > Two founders: one scaled and sold. One just raised a seed in Spain.
-4. Qué empresas o equipos le interesan:
-   > Two kinds: B2B companies past founder sales. Seed funds investing in Spain.
-5. En qué podría ayudar él:
-   > Not much, I'm still early.
-6. Tessa insiste y pide algo concreto:
-   > Well, I can review AI agents or MVPs.
+[Tessa asks what Mario is working on these days]
 
-Tessa cierra la llamada y sale la pantalla de procesamiento.
+> Software engineer at a big company in Madrid. Want to join a startup.
 
-**2:50 – 3:05 · Pantalla de procesamiento · Alonso**
+[Tessa asks what he needs a hand with right now]
+
+> Two things: picking the right startup. How a seed startup runs.
+
+[Tessa asks who he wishes he could sit down with]
+
+> Two founders: one built and sold software. One just raised a seed.
+
+[Tessa asks what kind of companies or teams he is curious about]
+
+> Two kinds: early B2B software. Seed startups in Spain.
+
+[Tessa asks what he would be happy helping someone else with]
+
+> Not much, I only know big companies.
+
+[Tessa pushes back with a number from the 200 members and asks for something concrete]
+
+> Well, I can review AI prototypes and tell founders why engineers join.
+
+[Tessa closes the call by herself]
+
+**2:32 – 2:47 · Pestaña 2 (localhost:3000/interview) · Pasos de asignación con sonido ('Reading your interview transcript', 'Building your profile', 'Checking fit across 200 members', 'Placing you in a circle' y 'You are in') · Alonso**
+
 > Claude reads the transcript and builds Mario's profile live. The same judge checks his fit across 200 members. Our solver places him in a circle, and every link carries Claude's reason.
 
-Se abre sola la mesa: "Mario sits down with 4 people". Si no se abre, clic en "Present" arriba.
+**2:47 – 3:03 · Pestaña 2 (localhost:3000/house) · Llegada 3D de 16 segundos: puerta de Nova House, vista cenital (200 miembros, 54 círculos) y el avatar de Mario entrando en la sala R2 Milan · Alonso**
 
-**3:05 – 3:35 · La mesa y las 3 flechas · Mario**
+> This is Nova House with all 200 members. Claude judged 952 links with reasons across the community. Our solver could use 634, forming 54 circles: 26 complete, 28 with one open seat.
 
-Con la mesa en pantalla:
-> I sit down with four people.
+**3:03 – 3:28 · Pestaña 2 (localhost:3000/house) · Sección Circle en R2 Milan: mesa 3D con 'They help you' (Graham, Natalia), 'You help' (Graham) y tarjeta 'Open seat' · Alonso**
 
-`→` Graham → Mario:
-> Graham scaled and sold a B2B company, so he helps me make sales repeatable, and Claude says why.
+_Pasar el ratón sobre Graham, Natalia y 'You help' al mencionar cada enlace para mostrar las razones de Claude._
 
-`→` Natalia → Mario:
-> Natalia closed a seed round in Spain.
+> Mario sits down with four people. Graham built and sold a software company, so he helps Mario pick a startup, and Claude says why. Natalia closed a seed round and shows how a startup runs. And what Tessa dug out when he undersold himself: Mario reviews Graham's AI prototype and says why engineers join. Nobody asks a favour.
 
-`→` Mario → Graham:
-> And what Tessa dug out when I undersold myself: I review Graham's AI agents. Nobody asks a favour.
+**3:28 – 3:48 · Pestaña 2 (localhost:3000/house) · 'Find a guest for the open seat': 'Search written by Claude', 3 pasos de búsqueda, '500 profiles · best 5', 'Claude's pick' Luis Z. (83 % de ajuste), borrador 'Invitation' y sentado como 'Guest · invited' · Alonso**
 
-**3:35 – 3:52 · `→` Asiento libre y Nova Recruiter · Alonso**
+_Hacer clic en 'Find a guest', luego en 'Search Nova Recruiter' y después en 'Invite Luis' para sentarlo como borrador._
+
 > One seat stays open. Vicente, a Valencia CFO, needs industrial peers. Nobody inside fits. Claude searched Nova Recruiter through the MCP and picked Luis Z., an industrial CFO in Sevilla. The invite stays a draft.
 
-**3:52 – 4:02 · `→` Claude en la reunión · Alonso**
+**3:48 – 3:56 · Pestaña 2 (localhost:3000/house) · Sección 'Meeting': maqueta estilo Google Meet etiquetada como 'Preview' con Claude como mediador · Alonso**
+
+_Hacer clic en 'Meeting' en la barra lateral._
+
 > Then Claude mediates their first meeting with a brief on everyone. That part is a mock-up.
 
-Al acabar: `Cmd+1`, pestaña del deck.
+**3:56 – 4:22 · Pestaña 1 (localhost:3000/deck) · Diapositiva 4: Negocio (100 of 200, Why now y bucle de 4 pasos) · Alonso**
 
-**4:02 – 4:26 · → Diapositiva 4 · Alonso**
-> Now the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni networks and companies. For growth, 28 of 54 circles have an open seat, drawing guests from Nova Recruiter. Why now? Models can interview and judge fit, while AI messages broke cold asks.
+_Pulsar Cmd+1 para volver a la Pestaña 1 y pulsar Flecha derecha para pasar a la Diapositiva 4._
 
-**4:26 – 4:46 · → Diapositiva 5 · Mario**
-> Orbit runs live in English and Spanish, with no real users yet. 27 open seats are unsearched, invites are unsent, mediation is mocked. Next: pilot one Nova cohort and measure needs met. Gravity pairs two people. Orbit forms circles where nobody asks a favour.
+> Communities pay, not members. 100 of 200 would not pay at all. Our proposed loop: Nova first beside Gravity, then alumni and companies. Members get help, open seats recruit through Nova Recruiter, and guests join with a circle already waiting. Why now? AI can now interview by voice and judge fit, while AI spam broke cold asks.
+
+**4:22 – 4:43 · Pestaña 1 (localhost:3000/deck) · Diapositiva 5: Próximos pasos (variante a: 'Next: pilot one Nova cohort') · Mario**
+
+_Pulsar Flecha derecha para pasar a la Diapositiva 5._
+
+> Next: pilot one Nova cohort. We have no real users yet. Interview live Nova members with Tessa, search the 27 unsearched seats and send real invites, and replace the meeting mock-up to count needs met. In an Orbit circle, asking for help never feels like begging.
 
 ---
 
-Si a las 3:00 Tessa sigue hablando: enseña solo la flecha de Graham, pulsa "Open seat" y "First meeting" abajo a la derecha, y vuelve al deck antes de las 4:02.
+## Slide 5 alternatives
+
+Si antes de salir al escenario cambia `next.choice` en `data/deck.json`, sustituye el último bloque de Mario por la variante elegida (todas duran 21 s).
+
+**Variante b · Finish the product loop (`Next: close the product gaps`) · Mario**
+
+> Next: close the product gaps. We have no real users yet. Run the 27 unsearched guest queries, turn draft invites into real outreach with review, and replace the meeting mock-up to build live mediation and test. In an Orbit circle, asking for help never feels like begging.
+
+**Variante c · Test three risky assumptions (`Next: test three real hypotheses`) · Mario**
+
+> Next: test three real hypotheses. We have no real users yet. Prove Tessa surfaces real offers, search 27 unsearched seats to measure guest invite acceptance, and replace the meeting mock-up to track needs met. In an Orbit circle, asking for help never feels like begging.
+
+**Variante d · Scale to full Nova network (`Next: scale from 200 to 25,000+`) · Mario**
+
+> Next: scale from 200 to over 25,000. We have no real users yet. Add retrieval before Claude judges, automate the 27 unsearched seats and unsent invites, and replace the meeting mock-up to seat the 22 unplaced. In an Orbit circle, asking for help never feels like begging.
+
+---
+
+Mira el reloj cuando Tessa cierre la llamada (objetivo 2:32). Si termina después de las 2:47, salta la vista de 'Meeting' (ahorra 8 s) y pasa el ratón solo por Graham y 'You help' en la mesa (ahorra ~8 s). Si termina después de las 3:04, salta también los clics de búsqueda en Nova Recruiter (nombra a Luis Z. en una frase desde la tarjeta 'Open seat') y pulsa Cmd+1 como tarde a las 4:10 para que las Diapositivas 4 y 5 (47 s entre ambas) acaben siempre antes de las 5:00. Si el audio se corta 10 segundos durante la llamada, haz clic al instante en 'Replay a saved interview'.
