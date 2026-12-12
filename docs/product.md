@@ -136,6 +136,7 @@ Newest first. One line each: date, the decision, the reason.
 
 | When | Decision | Why |
 |---|---|---|
+| Sat 12 Dec | Deck cut down after Mario's review: one diagram (the demo circle on slide 3) and one screenshot (the interview on slide 5). Problem and user slides are type only; the business slide is three lines beside a grid of the 54 circles. | The first version had too much text and repeated node-and-arrow diagrams. The speakers carry the detail. |
 | Sat 12 Dec | Pitch deck: five slides (problem, user, product, business, next steps) built as the `/deck` route and exported to `pitch/orbit-deck.pdf`. Opening line: "You need them. They don't need you." The slide text and the script were written with Gemini Neon. | Same design system and real data as the product, one browser on stage, and the PDF is the hand-in. Slide text lives in `data/deck.json`. |
 | Sat 12 Dec | The lobby is prefilled with the demo name ("Mario") on the deployed site too. A visitor who keeps it runs the demo profile; typing another name runs a real interview. | Mario asked for it: one click less on stage. |
 | Sat 12 Dec | The interviewer says far less: most turns are only the next question, at most twelve words, about 60 spoken words for the five demo questions (was about 150). Normal turn-taking instead of patient; the long silence limits stay. | Mario's review: the demo has to be fast and the reactions sounded like filler. Script by Gemini; a typed run against the live agent came to 59 words. |

@@ -76,7 +76,7 @@ vercel deploy --prod                # publish to https://orbit-networking.vercel
 npm run demo -- reset               # forget the demo member so the stage run starts clean
 npm run guest -- query C38          # write the Nova Recruiter search for a circle's open need
 npm run deck -- pdf                 # export the five slides at /deck to pitch/orbit-deck.pdf (dev server running, Chrome installed)
-npm run deck -- shots               # retake the deck's product screenshots (replays the saved interview, then resets the demo)
+npm run deck -- shots               # retake the deck's interview screenshot (replays the saved interview, then resets the demo)
 ```
 
 Interface text lives in `data/copy.json` (English) and `data/copy.es.json` (Spanish) and was written with Gemini (`agy` CLI); edit it there, not in components. Every new string needs both. Claude tasks default to `claude-haiku-5-5` to protect the credits; change the model per task in Admin › Settings.

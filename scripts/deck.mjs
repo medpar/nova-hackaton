@@ -1,5 +1,5 @@
 // The pitch deck's two build steps, driven through headless Chrome (no dependencies):
-//   node scripts/deck.mjs shots   product screenshots for the deck, into public/deck/
+//   node scripts/deck.mjs shots   the interview screenshot for the last slide, into public/deck/
 //                                 (replays the saved interview, then resets the demo)
 //   node scripts/deck.mjs pdf     prints /deck to pitch/orbit-deck.pdf, one slide per page
 // Both need the app running (npm run dev). Another address: node scripts/deck.mjs pdf http://host:port
@@ -124,22 +124,6 @@ async function shots() {
     await page.until("document.body.innerText.includes('review an AI agent architecture')", 150000);
     await sleep(3500);
     await page.shot(`${out}/call.png`);
-
-    // The result: the circle the newcomer lands in, with one link's reason open.
-    await page.until("location.pathname === '/circle'", 240000);
-    await sleep(4000);
-    await page.js("document.querySelector('svg[role=group]').scrollIntoView({ block: 'center' })");
-    await sleep(2500);
-    await page.shot(`${out}/circle.png`);
-
-    // The invitation draft for the guest of the open seat.
-    await page.click("Read invitation draft");
-    await sleep(1200);
-    await page.shot(`${out}/invitation.png`);
-
-    // Nova House with the lobby and its guest.
-    await page.go("/house", 3000);
-    await page.shot(`${out}/house.png`);
   } finally {
     await post("/api/admin", { action: "demo_reset" }).catch(() => {});
     await page.close();

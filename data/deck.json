@@ -1,13 +1,7 @@
 {
   "problem": {
     "headline": "You need them. They don’t need you.",
-    "support": "Networking fails because it is bilateral. People can help, yet almost nobody asks.",
-    "labels": {
-      "you": "You",
-      "them": "Them",
-      "ask": "Ask for help",
-      "back": "Nothing to give back"
-    },
+    "support": "Networking fails because it is bilateral.",
     "numbers": [
       {
         "value": "200 of 200",
@@ -23,93 +17,57 @@
   "user": {
     "headline": "Professionals in curated networks who avoid cold asks",
     "quote": "I don’t know what to say or who to write to without being a pest.",
-    "caption": "Xosé Manuel R., process engineer in Vigo, facing early retirement",
+    "attribution": "Xosé Manuel R., process engineer, Vigo",
     "needs_title": "What he needs",
     "needs_line": "A frank talk with an offshore wind production manager.",
     "gives_title": "What he can give",
     "gives_line": "30 years of shop-floor die casting know-how.",
-    "numbers": [
-      {
-        "value": "80 of 200",
-        "label": "want to change jobs"
-      },
-      {
-        "value": "20 of 200",
-        "label": "call LinkedIn most useful"
-      }
-    ],
     "footnote": "Simulated survey on real anonymised career paths in Spain.",
     "member_id": "R127"
   },
   "product": {
     "headline": "Orbit turns one-way asks into closed circles",
-    "name_line": "Gravity pairs two people. Next to it, Orbit forms circles of 3 to 5.",
-    "mechanism_line": "Like paired kidney exchange: everyone gives, everyone receives, and nobody asks a favour.",
-    "flow": [
-      "Voice interview",
-      "Needs and offers",
-      "Claude judges links",
-      "Closed circle"
-    ],
+    "name_line": "Gravity pairs two. Beside it, Orbit forms circles of 3 to 5.",
+    "mechanism_line": "Like paired kidney exchange: everyone gives and receives, so nobody asks a favour.",
     "arrows": {
       "graham_to_mario": "Repeatable B2B sales",
       "natalia_to_mario": "Spanish seed round",
-      "mario_to_graham": "AI agent review",
-      "guest_to_vicente": "Industrial CFO peer"
+      "mario_to_graham": "AI agent review"
     },
-    "guest_label": "Guest from Nova Recruiter",
-    "numbers": [
-      {
-        "value": "54 circles",
-        "label": "26 complete, 28 open"
-      },
-      {
-        "value": "178 of 200",
-        "label": "placed in a circle"
-      }
-    ],
-    "button": "Start live demo",
+    "guest_label": "Nova Recruiter guest",
+    "button": "Open live demo",
     "footnote": "Live solver output: 200 real careers, simulated survey.",
     "button_url": "https://orbit-networking.vercel.app"
   },
   "business": {
-    "headline": "Communities pay, and every open seat recruits",
-    "stations": [
-      "Open seat in circle",
-      "Claude searches Nova Recruiter",
-      "Guest chosen for seat",
-      "Voice interview, joins circle"
-    ],
-    "pays_title": "Who pays (proposal)",
-    "pays_line": "Communities, not members: Nova first beside Gravity, then alumni networks and companies.",
-    "now_title": "Why now",
-    "now_line": "Models can now interview and judge fit, while AI messages broke cold asks.",
-    "numbers": [
+    "headline": "Communities pay, not members",
+    "rows": [
       {
-        "value": "100 of 200",
-        "label": "would not pay personally"
+        "title": "Who pays (proposal)",
+        "line": "Nova first beside Gravity, then alumni networks and companies."
       },
       {
-        "value": "28 of 54",
-        "label": "circles have open seats"
+        "title": "How it grows",
+        "line": "Every open seat recruits through Nova Recruiter."
+      },
+      {
+        "title": "Why now",
+        "line": "Models can now interview and judge fit. AI messages broke cold asks."
       }
     ],
-    "screenshot_caption": "C38 guest, unsent draft",
-    "footnote": "Proposed community model. Survey data is simulated."
+    "legend_open": "28 with one open seat",
+    "legend_complete": "26 complete circles",
+    "aside": "100 of 200 would not pay personally",
+    "footnote": "Solver output on 200 real careers; survey is simulated."
   },
   "next": {
     "headline": "Built today, ready for one Nova cohort",
-    "captions": [
-      "Live voice interview",
-      "Circle with reasons",
-      "Nova House floor"
-    ],
+    "caption": "Tessa: live voice interview",
     "steps": [
-      "Pilot one Nova cohort, measure needs met",
-      "Run Recruiter search for 27 open seats",
-      "Add live mediation, expand to other communities"
+      "Interview real users with Tessa",
+      "Run the 27 remaining guest searches",
+      "Send invitations and mediate live meetings"
     ],
-    "honest_line": "Not built yet: real users, 27 guest searches, sent invites, live meeting mediation.",
     "closing_line": "Gravity pairs two people. Orbit forms circles where nobody asks a favour.",
     "team_line": "Tokenmaxxers: Mario and Alonso",
     "url": "orbit-networking.vercel.app"

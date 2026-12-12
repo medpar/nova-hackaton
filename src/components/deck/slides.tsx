@@ -9,48 +9,23 @@ import { Wordmark } from "@/components/ui";
 type Num = { value: string; label: string };
 export type Seat = { id: string; name: string };
 export type DeckCopy = {
-  problem: { headline: string; support?: string; labels: { you: string; them: string; ask: string; back: string }; numbers: Num[]; footnote?: string };
-  user: {
-    member_id: string;
-    headline: string;
-    quote: string;
-    caption: string;
-    needs_title: string;
-    needs_line: string;
-    gives_title: string;
-    gives_line: string;
-    numbers: Num[];
-    footnote?: string;
-  };
+  problem: { headline: string; support?: string; numbers: Num[]; footnote?: string };
+  user: { member_id: string; headline: string; quote: string; attribution: string; needs_title: string; needs_line: string; gives_title: string; gives_line: string; footnote?: string };
   product: {
     headline: string;
     name_line: string;
     mechanism_line: string;
-    flow: string[];
-    arrows: { graham_to_mario: string; natalia_to_mario: string; mario_to_graham: string; guest_to_vicente: string };
+    arrows: { graham_to_mario: string; natalia_to_mario: string; mario_to_graham: string };
     guest_label: string;
-    numbers: Num[];
     button: string;
     button_url: string;
     footnote?: string;
   };
-  business: {
-    headline: string;
-    stations: string[];
-    pays_title: string;
-    pays_line: string;
-    now_title: string;
-    now_line: string;
-    numbers: Num[];
-    screenshot_caption: string;
-    footnote?: string;
-  };
-  next: { headline: string; captions: string[]; steps: string[]; honest_line: string; closing_line: string; team_line: string; url: string };
+  business: { headline: string; rows: { title: string; line: string }[]; legend_open: string; legend_complete: string; aside?: string; footnote?: string };
+  next: { headline: string; caption: string; steps: string[]; closing_line: string; team_line: string; url: string };
 };
 
 const INK = "var(--color-ink)";
-const DIM = "var(--color-dim)";
-const FAINT = "var(--color-faint)";
 const NOVA = "var(--color-nova)";
 const DEEP = "var(--color-nova-deep)";
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -91,12 +66,14 @@ function Headline({ children, className = "", style }: { children: ReactNode; cl
   );
 }
 
-function Figure({ num, align = "left", className = "", style }: { num: Num; align?: "left" | "right"; className?: string; style?: CSSProperties }) {
+/** A count with its label: the count in ink, the rest quiet. "28 with an open seat" */
+function Lead({ text }: { text: string }) {
+  const m = text.match(/^(\d+(?: of \d+)?)\s+(.*)$/);
+  if (!m) return <>{text}</>;
   return (
-    <div className={`rise absolute ${align === "right" ? "text-right" : ""} ${className}`} style={style}>
-      <div className="tabular text-[92px] font-semibold leading-none tracking-[-0.045em]">{num.value}</div>
-      <div className="mt-4 text-[28px] leading-snug text-dim">{num.label}</div>
-    </div>
+    <>
+      <span className="tabular font-semibold text-ink">{m[1]}</span> {m[2]}
+    </>
   );
 }
 
@@ -124,77 +101,41 @@ function Canvas({ children }: { children: ReactNode }) {
 }
 
 /** A screenshot of the running product in a plain hairline frame. */
-/** The captures are 2880 by 1800. `crop` shows one region of a capture (in its pixels) at the frame's full width. */
-const CAPTURE = { w: 2880, h: 1800 };
-type Crop = { x: number; y: number; w: number };
-
-function Shot({ src, alt, width, height, className = "", style, position = "top", crop }: { src: string; alt: string; width: number; height: number; className?: string; style?: CSSProperties; position?: string; crop?: Crop }) {
-  const k = crop ? width / crop.w : 0;
+function Shot({ src, alt, width, height, position = "top" }: { src: string; alt: string; width: number; height: number; position?: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-[20px] border border-line-strong bg-white shadow-float ${className}`} style={{ width, height, ...style }}>
-      {crop ? (
-        <Image src={src} alt={alt} width={CAPTURE.w} height={CAPTURE.h} unoptimized priority className="absolute max-w-none" style={{ left: -crop.x * k, top: -crop.y * k, width: CAPTURE.w * k, height: CAPTURE.h * k }} />
-      ) : (
-        <Image src={src} alt={alt} width={width * 2} height={height * 2} unoptimized priority className="h-full w-full object-cover" style={{ objectPosition: position }} />
-      )}
+    <div className="overflow-hidden rounded-[20px] border border-line-strong bg-white shadow-float" style={{ width, height }}>
+      <Image src={src} alt={alt} width={width * 2} height={height * 2} unoptimized priority className="h-full w-full object-cover" style={{ objectPosition: position }} />
     </div>
   );
 }
 
 /* --------------------------------------------------------------- 1 problem */
 
-export function ProblemSlide({ copy, n, total, print }: { copy: DeckCopy["problem"]; n: number; total: number; print: boolean }) {
-  const you = { x: 322, y: 572 };
-  const them = { x: 1598, y: 572 };
-  const R = 104;
-  const tip = { x: them.x - 120, y: 522 };
-  const askAngle = deg(Math.atan2(tip.y - 300, tip.x - 960));
-  const ask = `M ${you.x + 116} 520 Q 960 300 ${tip.x - 12 * Math.cos(rad(askAngle))} ${tip.y - 12 * Math.sin(rad(askAngle))}`;
-  const back = `M ${them.x - 116} 624 Q 960 844 ${you.x + 122} 624`;
-  const [supply, trust] = copy.numbers;
+export function ProblemSlide({ copy, n, total }: { copy: DeckCopy["problem"]; n: number; total: number }) {
+  // One sentence per line, the second a beat after the first: the ask, then the silence.
+  const lines = copy.headline.split(/(?<=\.)\s+/);
   return (
     <Frame n={n} total={total} note={copy.footnote}>
-      <Headline className="whitespace-nowrap text-[84px]">{copy.headline}</Headline>
+      <h1 className="absolute left-[106px] top-[132px] text-[184px] font-semibold leading-[0.97] tracking-[-0.052em]">
+        {lines.map((line, i) => (
+          <span key={line} className="rise block whitespace-nowrap" style={at(i * 900)}>
+            {line}
+          </span>
+        ))}
+      </h1>
       {copy.support && (
-        <p className="rise absolute left-[112px] top-[194px] whitespace-nowrap text-[34px] leading-snug text-dim" style={at(120)}>
+        <p className="rise absolute left-[112px] top-[548px] text-[44px] tracking-[-0.02em] text-dim" style={at(1700)}>
           {copy.support}
         </p>
       )}
-      <Canvas>
-        {/* the ask goes out */}
-        <path d={ask} pathLength={1} fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" className="draw" style={at(700)} />
-        <Head x={tip.x} y={tip.y} angle={askAngle} color={INK} scale={1.35} className="fade" style={at(1400)} />
-        <text x={960} y={376} textAnchor="middle" fontSize={32} fontWeight={500} fill={INK} className="fade" style={at(900)}>
-          {copy.labels.ask}
-        </text>
-        {!print && <Traveller d={ask} color={INK} begin={2.4} />}
-
-        {/* nothing comes back */}
-        <g className="fade" style={at(1900)}>
-          <path d={back} fill="none" stroke={FAINT} strokeWidth={5} strokeDasharray="0.1 17" strokeLinecap="round" />
-          <circle cx={960} cy={734} r={25} fill="white" stroke="var(--color-line-strong)" strokeWidth={2} />
-          <path d="M 951 725 L 969 743 M 969 725 L 951 743" stroke={DIM} strokeWidth={3} strokeLinecap="round" />
-          <text x={960} y={808} textAnchor="middle" fontSize={32} fill={DIM}>
-            {copy.labels.back}
-          </text>
-        </g>
-
-        <g className="fade" style={at(300)}>
-          <circle cx={you.x} cy={you.y} r={R} fill={INK} />
-          <text x={you.x} y={you.y} textAnchor="middle" dominantBaseline="central" fontSize={38} fontWeight={600} fill="white">
-            {copy.labels.you}
-          </text>
-        </g>
-        <g className="fade" style={at(450)}>
-          <circle cx={them.x} cy={them.y} r={R} fill="var(--color-fog)" stroke="var(--color-line-strong)" strokeWidth={2} />
-          <text x={them.x} y={them.y} textAnchor="middle" dominantBaseline="central" fontSize={38} fontWeight={600} fill={INK}>
-            {copy.labels.them}
-          </text>
-        </g>
-      </Canvas>
-      {/* each number sits under the side it describes: few dare ask, everyone could help */}
-      {trust && <Figure num={trust} className="left-[112px] top-[808px] max-w-[640px]" style={at(2400)} />}
-      {supply && <Figure num={supply} align="right" className="right-[112px] top-[808px] max-w-[640px]" style={at(2600)} />}
+      <div className="absolute inset-x-[112px] top-[752px] grid grid-cols-2 gap-x-12 border-t border-line-strong pt-10">
+        {copy.numbers.map((num, i) => (
+          <div key={num.value} className="rise" style={at(2300 + i * 220)}>
+            <div className="tabular text-[80px] font-semibold leading-none tracking-[-0.045em]">{num.value}</div>
+            <div className="mt-4 text-[28px] leading-snug text-dim">{num.label}</div>
+          </div>
+        ))}
+      </div>
     </Frame>
   );
 }
@@ -203,43 +144,30 @@ export function ProblemSlide({ copy, n, total, print }: { copy: DeckCopy["proble
 
 export function UserSlide({ copy, person, n, total }: { copy: DeckCopy["user"]; person: Seat; n: number; total: number }) {
   const t = tint(person.id);
-  const c = { x: 960, y: 592, r: 100 };
-  const [first, second] = copy.numbers;
-  const small = "[&>div:first-child]:text-[68px] [&>div:last-child]:mt-2 [&>div:last-child]:text-[26px]";
   return (
     <Frame n={n} total={total} note={copy.footnote}>
       <Headline className="max-w-[1500px] text-[76px]">{unbroken(copy.headline)}</Headline>
-      <blockquote className="rise absolute left-[112px] top-[266px] max-w-[1440px] text-[50px] font-medium leading-[1.16] tracking-[-0.025em] text-dim" style={at(250)}>
-        “{copy.quote}”
-      </blockquote>
-
-      <Canvas>
-        {/* what comes in, what could go out */}
-        <path d={`M 716 ${c.y} H ${c.x - c.r - 40}`} pathLength={1} fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" className="draw" style={at(1100)} />
-        <Head x={c.x - c.r - 18} y={c.y} angle={0} color={INK} scale={1.3} className="fade" style={at(1500)} />
-        <path d={`M ${c.x + c.r + 18} ${c.y} H 1182`} pathLength={1} fill="none" stroke={DEEP} strokeWidth={3.5} strokeLinecap="round" className="draw" style={at(1900)} />
-        <Head x={1204} y={c.y} angle={0} color={DEEP} scale={1.3} className="fade" style={at(2300)} />
-        <g className="fade" style={at(700)}>
-          <circle cx={c.x} cy={c.y} r={c.r} fill={t.bg} />
-          <text x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" fontSize={56} fontWeight={600} fill={t.fg}>
+      <figure className="absolute left-[112px] top-[312px] w-[1560px]">
+        <blockquote className="rise text-[88px] font-medium leading-[1.06] tracking-[-0.04em] text-dim [text-wrap:balance]" style={at(300)}>
+          “{copy.quote}”
+        </blockquote>
+        <figcaption className="rise mt-9 flex items-center gap-5 text-[28px]" style={at(700)}>
+          <span className="grid size-[68px] place-items-center rounded-full text-[25px] font-semibold" style={{ background: t.bg, color: t.fg }}>
             {initials(person.name)}
-          </text>
-        </g>
-      </Canvas>
-      <p className="fade absolute left-[510px] top-[716px] w-[900px] text-center text-[26px] leading-snug text-dim" style={at(800)}>
-        {copy.caption}
-      </p>
-      <div className="rise absolute left-[112px] top-[520px] w-[580px] text-right" style={at(1200)}>
-        <div className="text-[26px] text-dim">{copy.needs_title}</div>
-        <div className="mt-2 text-[36px] font-medium leading-[1.18] tracking-[-0.02em]">{copy.needs_line}</div>
+          </span>
+          {copy.attribution}
+        </figcaption>
+      </figure>
+      <div className="absolute inset-x-[112px] top-[720px] grid grid-cols-2 gap-x-12">
+        <div className="rise border-t border-line-strong pt-7" style={at(1300)}>
+          <div className="text-[26px] text-dim">{copy.needs_title}</div>
+          <div className="mt-3 max-w-[760px] text-[40px] font-medium leading-[1.15] tracking-[-0.02em]">{unbroken(copy.needs_line)}</div>
+        </div>
+        <div className="rise border-t border-line-strong pt-7" style={at(1550)}>
+          <div className="text-[26px] text-nova-deep">{copy.gives_title}</div>
+          <div className="mt-3 max-w-[760px] text-[40px] font-medium leading-[1.15] tracking-[-0.02em]">{unbroken(copy.gives_line)}</div>
+        </div>
       </div>
-      <div className="rise absolute left-[1228px] top-[520px] w-[580px]" style={at(2000)}>
-        <div className="text-[26px] text-nova-deep">{copy.gives_title}</div>
-        <div className="mt-2 text-[36px] font-medium leading-[1.18] tracking-[-0.02em]">{copy.gives_line}</div>
-      </div>
-
-      {first && <Figure num={first} className={`left-[112px] top-[842px] max-w-[560px] ${small}`} style={at(2700)} />}
-      {second && <Figure num={second} align="right" className={`right-[112px] top-[842px] max-w-[560px] ${small}`} style={at(2850)} />}
     </Frame>
   );
 }
@@ -290,13 +218,6 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
   const upperTip = deg(Math.atan2(upper.a.y - upper.ctrl.y, upper.a.x - upper.ctrl.x));
   const lowerTip = deg(Math.atan2(lower.b.y - lower.ctrl.y, lower.b.x - lower.ctrl.x));
 
-  // Paths the labels ride on, always read left to right.
-  const ride = (from: number, to: number, radius: number, clockwise: boolean) => {
-    const s = pos(from, radius);
-    const e = pos(to, radius);
-    return `M ${s.x} ${s.y} A ${radius} ${radius} 0 0 ${clockwise ? 1 : 0} ${e.x} ${e.y}`;
-  };
-
   const node = (seat: Seat, a: number, delay: number, opts: { highlight?: boolean } = {}) => {
     const p = pos(a);
     const t = tint(seat.id);
@@ -329,49 +250,28 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
     );
   };
   const guestAt = pos(seats.guest);
-  const [first, second] = copy.numbers;
 
   return (
     <Frame n={n} total={total} note={copy.footnote}>
-      <div className="absolute left-[112px] top-[84px] w-[740px]">
+      <div className="absolute left-[112px] top-[84px] w-[760px]">
         <h1 className="rise text-[72px] font-semibold leading-[1] tracking-[-0.045em]">{unbroken(copy.headline)}</h1>
-        <p className="rise mt-12 text-[34px] font-medium leading-[1.25] tracking-[-0.015em]" style={at(200)}>
+        <p className="rise mt-14 text-[40px] font-medium leading-[1.2] tracking-[-0.02em]" style={at(200)}>
           {copy.name_line}
         </p>
-        <p className="rise mt-7 text-[34px] leading-[1.25] tracking-[-0.015em] text-dim" style={at(350)}>
+        <p className="rise mt-7 text-[40px] leading-[1.2] tracking-[-0.02em] text-dim" style={at(350)}>
           {copy.mechanism_line}
         </p>
       </div>
-
-      <div className="absolute bottom-[132px] left-[112px]">
-        <ol className="rise flex items-center gap-x-3.5 text-[24px] font-medium" style={at(3000)}>
-          {copy.flow.map((step, i) => (
-            <li key={step} className="flex items-center gap-3.5 whitespace-nowrap">
-              {step}
-              {i < copy.flow.length - 1 && (
-                <svg viewBox="0 0 28 14" className="h-[14px] w-[28px] text-faint" aria-hidden>
-                  <path d="M 1 7 H 25 M 19 1.5 L 25.5 7 L 19 12.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
-            </li>
-          ))}
-        </ol>
-        <div className="rise mt-11 flex items-center gap-12" style={at(3200)}>
-          <a href={copy.button_url} className="inline-flex h-[72px] shrink-0 items-center whitespace-nowrap rounded-full bg-ink px-10 text-[28px] font-medium text-white transition-[background-color] duration-150 hover:bg-black/80">
-            {copy.button}
-          </a>
-          {[first, second].filter(Boolean).map((num) => (
-            <div key={num.value} className="whitespace-nowrap leading-none">
-              <div className="tabular text-[42px] font-semibold tracking-[-0.04em]">{num.value}</div>
-              <div className="mt-2.5 text-[22px] text-dim">{num.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <a
+        href={copy.button_url}
+        className="rise absolute bottom-[132px] left-[112px] inline-flex h-[76px] items-center whitespace-nowrap rounded-full bg-ink px-11 text-[28px] font-medium text-white transition-[background-color] duration-150 hover:bg-black/80"
+        style={at(3200)}
+      >
+        {copy.button}
+      </a>
 
       <Canvas>
         <defs>
-          <path id="ride-guest" d={ride(236, 304, R + r + 20, true)} />
           <path id="ride-upper" d={upper.ltr} />
           <path id="ride-lower" d={lower.ltr} />
         </defs>
@@ -423,13 +323,8 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
           <text x={guestAt.x} y={guestAt.y} textAnchor="middle" dominantBaseline="central" fontSize={34} fontWeight={600} fill={DEEP}>
             {initials(room.guest.name)}
           </text>
-          <text fontSize={25} fontWeight={500} fill={DEEP}>
-            <textPath href="#ride-guest" startOffset="50%" textAnchor="middle">
-              {copy.arrows.guest_to_vicente}
-            </textPath>
-          </text>
         </g>
-        {name(room.guest, seats.guest, "left", 3500, copy.guest_label, DEEP)}
+        {name(room.guest, seats.guest, "above", 3500, copy.guest_label, DEEP)}
 
         {node(room.vicente, seats.vicente, 700)}
         {node(room.raul, seats.raul, 800)}
@@ -448,124 +343,51 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
 
 /* -------------------------------------------------------------- 4 business */
 
-function StationGlyph({ index, guest }: { index: number; guest: Seat }) {
-  if (index === 0) {
-    // a circle with one seat open
-    const pts = [-90, 0, 90, 180].map((a) => ({ x: 26 * Math.cos(rad(a)), y: 26 * Math.sin(rad(a)), a }));
-    return (
-      <g>
-        <circle r={26} fill="none" stroke={INK} strokeWidth={2.5} />
-        {pts.map((p, i) => (i === 0 ? <circle key={i} cx={p.x} cy={p.y} r={10} fill="white" stroke={DEEP} strokeWidth={2.5} strokeDasharray="3 4" /> : <circle key={i} cx={p.x} cy={p.y} r={10} fill={INK} stroke="white" strokeWidth={3} />))}
-      </g>
+export function BusinessSlide({ copy, open, n, total }: { copy: DeckCopy["business"]; open: boolean[]; n: number; total: number }) {
+  // One ring per circle, in room order: closed when everyone gives and receives, dashed while a seat is open.
+  const cols = 9;
+  const cell = 84;
+  const r = 25;
+  const left = 1052;
+  const top = 296;
+  const rows = Math.ceil(open.length / cols);
+  const ring = (isOpen: boolean, cx: number, cy: number, radius: number, key?: number, style?: CSSProperties) =>
+    isOpen ? (
+      <circle key={key} cx={cx} cy={cy} r={radius} fill="none" stroke={DEEP} strokeWidth={3.5} strokeDasharray="4.5 7.5" strokeLinecap="round" className="fade" style={style} />
+    ) : (
+      <circle key={key} cx={cx} cy={cy} r={radius} fill="none" stroke={INK} strokeWidth={3.5} className="fade" style={style} />
     );
-  }
-  if (index === 1) {
-    // a search
-    return (
-      <g fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round">
-        <circle cx={-5} cy={-5} r={19} />
-        <path d="M 10 10 L 25 25" />
-      </g>
-    );
-  }
-  if (index === 2) {
-    // the chosen guest
-    return (
-      <g>
-        <circle r={33} fill="white" stroke={DEEP} strokeWidth={3} strokeDasharray="5 7" />
-        <text textAnchor="middle" dominantBaseline="central" fontSize={26} fontWeight={600} fill={DEEP}>
-          {initials(guest.name)}
-        </text>
-      </g>
-    );
-  }
-  // a short voice interview
-  return (
-    <g>
-      {[14, 30, 46, 24, 38, 16].map((h, i) => (
-        <rect key={i} x={-34 + i * 12.4} y={-h / 2} width={6.5} height={h} rx={3.25} fill={INK} />
-      ))}
-    </g>
-  );
-}
-
-export function BusinessSlide({ copy, guest, n, total }: { copy: DeckCopy["business"]; guest: Seat; n: number; total: number }) {
-  // Four stations on one loop, clockwise from the open seat.
-  const L = 322;
-  const Rt = 782;
-  const T = 468;
-  const B = 772;
-  const r = 64;
-  const pad = r + 18;
-  const mid = { x: (L + Rt) / 2, y: (T + B) / 2 };
-  const stations = [
-    { x: L, y: T },
-    { x: Rt, y: T },
-    { x: Rt, y: B },
-    { x: L, y: B },
-  ];
-  // Each side bows outwards a little, so the four arrows read as one orbit.
-  const sides = [
-    { s: { x: L + pad, y: T - 10 }, c: { x: mid.x, y: T - 46 }, e: { x: Rt - pad, y: T - 10 } },
-    { s: { x: Rt + 10, y: T + pad }, c: { x: Rt + 46, y: mid.y }, e: { x: Rt + 10, y: B - pad } },
-    { s: { x: Rt - pad, y: B + 10 }, c: { x: mid.x, y: B + 46 }, e: { x: L + pad, y: B + 10 } },
-    { s: { x: L - 10, y: B - pad }, c: { x: L - 46, y: mid.y }, e: { x: L - 10, y: T + pad } },
-  ].map(({ s, c, e }) => {
-    const angle = deg(Math.atan2(e.y - c.y, e.x - c.x));
-    const stop = { x: e.x - 12 * Math.cos(rad(angle)), y: e.y - 12 * Math.sin(rad(angle)) };
-    return { d: `M ${s.x} ${s.y} Q ${c.x} ${c.y} ${stop.x} ${stop.y}`, tip: e, angle };
-  });
-  const [pays, open] = copy.numbers;
   return (
     <Frame n={n} total={total} note={copy.footnote}>
       <Headline className="max-w-[1600px] text-[76px]">{unbroken(copy.headline)}</Headline>
-      <Canvas>
-        {sides.map((a, i) => (
-          <g key={i}>
-            <path d={a.d} pathLength={1} fill="none" stroke={DEEP} strokeWidth={3.5} strokeLinecap="round" className="draw" style={at(900 + i * 450)} />
-            <Head x={a.tip.x} y={a.tip.y} angle={a.angle} color={DEEP} scale={1.15} className="fade" style={at(1400 + i * 450)} />
-            <Traveller d={a.d} color={NOVA} begin={3.4 + i * 0.75} dur={3} />
-          </g>
-        ))}
-        {stations.map((p, i) => (
-          <g key={i} className="fade" style={at(600 + i * 450)}>
-            <circle cx={p.x} cy={p.y} r={r} fill="white" stroke="var(--color-line-strong)" strokeWidth={2} />
-            <g transform={`translate(${p.x} ${p.y})`}>
-              <StationGlyph index={i} guest={guest} />
-            </g>
-            <text x={p.x} y={i < 2 ? p.y - r - 30 : p.y + r + 52} textAnchor="middle" fontSize={28} fontWeight={500} fill={INK}>
-              {copy.stations[i]}
-            </text>
-          </g>
-        ))}
-      </Canvas>
-      {open && (
-        <div className="fade absolute text-center" style={{ left: mid.x - 170, top: mid.y - 62, width: 340, ...at(2700) }}>
-          <div className="tabular text-[76px] font-semibold leading-none tracking-[-0.045em]">{open.value}</div>
-          <div className="mx-auto mt-3 max-w-[260px] text-[24px] leading-tight text-dim">{open.label}</div>
-        </div>
-      )}
-
-      <div className="absolute left-[1056px] top-[250px] w-[752px]">
-        <figure className="rise" style={at(2000)}>
-          <Shot src="/deck/invitation.png" alt={copy.screenshot_caption} width={752} height={296} crop={{ x: 684, y: 214, w: 1511 }} />
-          <figcaption className="mt-4 text-[24px] text-dim">{copy.screenshot_caption}</figcaption>
-        </figure>
-        <dl className="mt-11 grid grid-cols-2 gap-x-12">
-          <div className="rise border-t border-line-strong pt-6" style={at(2900)}>
-            <dt className="text-[26px] text-dim">{copy.pays_title}</dt>
-            <dd className="mt-3 text-[30px] font-medium leading-[1.22] tracking-[-0.015em]">{copy.pays_line}</dd>
-            {pays && (
-              <p className="mt-5 whitespace-nowrap text-[22px] text-dim">
-                <span className="tabular font-semibold text-ink">{pays.value}</span> {pays.label}
-              </p>
+      <div className="absolute left-[112px] top-[284px] w-[780px]">
+        {copy.rows.map((row, i) => (
+          <div key={row.title} className="rise border-t border-line-strong pb-9 pt-6" style={at(300 + i * 250)}>
+            <div className="text-[26px] text-dim">{row.title}</div>
+            <div className="mt-2 text-[38px] font-medium leading-[1.16] tracking-[-0.02em]">{row.line}</div>
+            {i === 0 && copy.aside && (
+              <div className="mt-3 text-[24px] text-dim">
+                <Lead text={copy.aside} />
+              </div>
             )}
           </div>
-          <div className="rise border-t border-line-strong pt-6" style={at(3050)}>
-            <dt className="text-[26px] text-dim">{copy.now_title}</dt>
-            <dd className="mt-3 text-[30px] font-medium leading-[1.22] tracking-[-0.015em]">{copy.now_line}</dd>
-          </div>
-        </dl>
+        ))}
+      </div>
+      <Canvas>{open.map((isOpen, i) => ring(isOpen, left + (i % cols) * cell + cell / 2, top + Math.floor(i / cols) * cell + cell / 2, r, i, at(700 + i * 22)))}</Canvas>
+      <div className="fade absolute flex items-center gap-14 text-[26px] text-dim" style={{ left: left + cell / 2 - r, top: top + rows * cell + 26, ...at(2200) }}>
+        {[
+          { isOpen: false, text: copy.legend_complete },
+          { isOpen: true, text: copy.legend_open },
+        ].map((item) => (
+          <span key={item.text} className="flex items-center gap-4 whitespace-nowrap">
+            <svg viewBox="0 0 36 36" className="size-[36px]" aria-hidden>
+              {ring(item.isOpen, 18, 18, 14)}
+            </svg>
+            <span>
+              <Lead text={item.text} />
+            </span>
+          </span>
+        ))}
       </div>
     </Frame>
   );
@@ -574,11 +396,6 @@ export function BusinessSlide({ copy, guest, n, total }: { copy: DeckCopy["busin
 /* ------------------------------------------------------------------ 5 next */
 
 export function NextSlide({ copy, n, total }: { copy: DeckCopy["next"]; n: number; total: number }) {
-  const shots: { src: string; position?: string; crop?: Crop }[] = [
-    { src: "/deck/call.png", position: "left top" },
-    { src: "/deck/circle.png", crop: { x: 230, y: 330, w: 2420 } },
-    { src: "/deck/house.png", position: "top" },
-  ];
   return (
     <Frame
       n={n}
@@ -591,26 +408,19 @@ export function NextSlide({ copy, n, total }: { copy: DeckCopy["next"]; n: numbe
       }
     >
       <Headline className="max-w-[1500px] text-[76px]">{copy.headline}</Headline>
-      <div className="absolute inset-x-[112px] top-[222px] grid grid-cols-3 gap-x-9">
-        {shots.map((s, i) => (
-          <figure key={s.src} className="rise" style={at(300 + i * 180)}>
-            <Shot src={s.src} alt={copy.captions[i]} width={541} height={338} position={s.position} crop={s.crop} />
-            <figcaption className="mt-4 text-[24px] text-dim">{copy.captions[i]}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <ol className="absolute inset-x-[112px] top-[672px] grid grid-cols-3 gap-x-9">
+      <ol className="absolute left-[112px] top-[284px] w-[740px]">
         {copy.steps.map((step, i) => (
-          <li key={step} className="rise border-t border-line-strong pt-5" style={at(1200 + i * 220)}>
-            <span className="tabular text-[24px] font-medium text-nova-deep">{i + 1}</span>
-            <p className="mt-1 max-w-[470px] text-[32px] font-medium leading-[1.2] tracking-[-0.015em]">{step}</p>
+          <li key={step} className="rise flex gap-9 border-t border-line-strong pb-10 pt-7" style={at(500 + i * 220)}>
+            <span className="tabular w-5 shrink-0 pt-[9px] text-[26px] font-medium text-nova-deep">{i + 1}</span>
+            <p className="text-[40px] font-medium leading-[1.15] tracking-[-0.02em]">{step}</p>
           </li>
         ))}
       </ol>
-      <p className="fade absolute left-[112px] top-[846px] text-[24px] text-dim" style={at(1900)}>
-        {copy.honest_line}
-      </p>
-      <p className="rise absolute left-[112px] top-[900px] whitespace-nowrap text-[46px] font-semibold leading-none tracking-[-0.035em]" style={at(2300)}>
+      <figure className="rise absolute left-[976px] top-[284px]" style={at(300)}>
+        <Shot src="/deck/call.png" alt={copy.caption} width={832} height={520} position="left top" />
+        <figcaption className="mt-4 text-[24px] text-dim">{copy.caption}</figcaption>
+      </figure>
+      <p className="rise absolute left-[112px] top-[892px] whitespace-nowrap text-[46px] font-semibold leading-none tracking-[-0.035em]" style={at(1500)}>
         {copy.closing_line}
       </p>
     </Frame>
