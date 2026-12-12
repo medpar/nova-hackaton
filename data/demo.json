@@ -1,0 +1,227 @@
+{
+  "enabled": true,
+  "memberId": "R201",
+  "name": "Mario",
+  "pinnedCircleId": "C38",
+  "member": {
+    "name": "Mario",
+    "role": "Technical founder, B2B AI software startup",
+    "city": "Madrid",
+    "area": "B2B AI software",
+    "seniority": "C-level",
+    "years": 5,
+    "headline": "Mario is a technical founder in Madrid building an early-stage B2B software startup around AI agents.",
+    "situation": "In his twenties with five years in software, he codes the product himself alongside a small team and serves their first paying customers. He has not raised funding yet and wants to build repeatable B2B sales while preparing for a first seed round in Spain.",
+    "needs": [
+      {
+        "id": "n1",
+        "text": "Practical advice on moving from first paying customers to a repeatable B2B sales motion, from a founder who has scaled and sold a B2B software company.",
+        "kind": "mentor"
+      },
+      {
+        "id": "n2",
+        "text": "A frank account of raising a first seed round in Spain, and how local seed funds work, from a founder who closed one recently.",
+        "kind": "investment"
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "text": "A young technical founder's candid view on joining an experienced product person, where technical founders look for partners, and what building with AI agents takes today.",
+        "kind": "insider_knowledge"
+      },
+      {
+        "id": "o2",
+        "text": "Hands-on help designing and shipping a product built on AI agents, including reviewing a technical architecture or an early MVP.",
+        "kind": "mentoring"
+      },
+      {
+        "id": "o3",
+        "text": "Warm introductions to builders from the Madrid AI and hackathon community.",
+        "kind": "introductions"
+      }
+    ],
+    "wantsToMeet": "B2B software founders who have scaled and sold a company, and founders who recently closed a first seed round in Spain.",
+    "tags": [
+      "b2b software",
+      "ai agents",
+      "technical founder",
+      "seed round",
+      "madrid"
+    ],
+    "id": "R201",
+    "source": "interview"
+  },
+  "row": {
+    "id": "R201",
+    "fecha_respuesta": "2026-12-12",
+    "idioma_respuesta": "en",
+    "nombre_ficticio": "Mario",
+    "ciudad": "Madrid",
+    "sector": "Software (B2B, AI agents)",
+    "rol_actual": "Technical founder",
+    "seniority": "",
+    "p01_situacion_laboral": "Emprendedor/a",
+    "p02_situacion_detalle": "Technical founder of an early B2B software startup building AI agent products. Has first paying customers and has not raised yet.",
+    "p09_reto_profesional": "Turning first paying customers into a repeatable B2B sales process instead of selling everything personally, and preparing a first seed round in Spain within six months.",
+    "p10_objetivos": "Encontrar clientes; Levantar financiación",
+    "p11_conexiones_que_buscas": "A founder who scaled a B2B software company past founder-led sales, and a founder who recently closed a seed round in Spain.",
+    "p22_puede_ayudar": "Revisión de arquitectura o MVP; Conexiones en la comunidad de IA de Madrid",
+    "p22_tema_mentoria": "Architecture of AI agent products and early MVPs, and what makes a young technical founder join a startup.",
+    "p26_empresas_objetivo": "B2B software companies that moved from founder-led sales to a real sales team, and seed funds actively investing in Spain."
+  },
+  "rehearsedAnswers": [
+    {
+      "stageId": "current_situation",
+      "answer": "I'm a technical founder in Madrid, in my twenties with five years in software. My startup builds B2B software with AI agents, and I code the product myself with a small team. We have our first paying customers and haven't raised yet."
+    },
+    {
+      "stageId": "need_and_goals",
+      "answer": "Two things right now. First, turning our first paying customers into a repeatable B2B sales motion instead of me selling everything myself. Second, over the next six months I need to prepare to raise our first seed round in Spain."
+    },
+    {
+      "stageId": "people_to_meet",
+      "answer": "I'd love to meet a founder who actually scaled and sold a B2B software company and can tell me how they made sales repeatable. I'd also love a frank conversation with a founder who closed a seed round in Spain recently."
+    },
+    {
+      "stageId": "target_companies",
+      "answer": "Mostly B2B software companies that successfully went from founder-led sales to a real sales team, so I can see how they structured that jump. And on the funding side, an insider view into seed funds actively investing in Spain right now."
+    },
+    {
+      "stageId": "what_you_give",
+      "answer": "Honestly, I'm still pretty early, so I don't feel like I have a big playbook to share yet. I can sit down with someone to review an AI agent architecture or an early MVP, since I design and ship that every day."
+    }
+  ],
+  "links": [
+    {
+      "from": "R201",
+      "to": "R016",
+      "offerId": "o1",
+      "needId": "n1",
+      "score": 4,
+      "reason": "Mario gives Graham a candid view on attracting young technical founders, where they look for partners, and building with AI agents."
+    },
+    {
+      "from": "R016",
+      "to": "R201",
+      "offerId": "o3",
+      "needId": "n1",
+      "score": 5,
+      "reason": "Graham scaled and sold Flunpalia, a B2B software company, so he can advise Mario on moving to repeatable B2B sales."
+    },
+    {
+      "from": "R017",
+      "to": "R201",
+      "offerId": "o1",
+      "needId": "n2",
+      "score": 5,
+      "reason": "Natalia closed a seed round in Spain in 2025 at Cendivia and can give Mario a frank account of local fundraising."
+    }
+  ],
+  "transcript": [
+    {
+      "role": "agent",
+      "text": "Hi, I'm Tessa from Orbit. This takes about two minutes so we can find your circle. To start, what does your work look like right now?",
+      "at": 0
+    },
+    {
+      "role": "user",
+      "text": "I'm a technical founder in Madrid, in my twenties with five years in software. My startup builds B2B software with AI agents, and I code the product myself with a small team. We have our first paying customers and haven't raised yet.",
+      "at": 9000
+    },
+    {
+      "role": "agent",
+      "text": "Got it, already live with paying customers. What's the biggest professional challenge on your plate at the moment?",
+      "at": 18000
+    },
+    {
+      "role": "user",
+      "text": "Two things right now. First, turning our first paying customers into a repeatable B2B sales motion instead of me selling everything myself. Second, over the next six months I need to prepare to raise our first seed round in Spain.",
+      "at": 27000
+    },
+    {
+      "role": "agent",
+      "text": "Those are two very clear priorities. Who's the exact kind of person you'd love to meet to help with that?",
+      "at": 36000
+    },
+    {
+      "role": "user",
+      "text": "I'd love to meet a founder who actually scaled and sold a B2B software company and can tell me how they made sales repeatable. I'd also love a frank conversation with a founder who closed a seed round in Spain recently.",
+      "at": 45000
+    },
+    {
+      "role": "agent",
+      "text": "That kind of firsthand view helps. What kind of company or team would you love an insider view into?",
+      "at": 54000
+    },
+    {
+      "role": "user",
+      "text": "Mostly B2B software companies that successfully went from founder-led sales to a real sales team, so I can see how they structured that jump. And on the funding side, an insider view into seed funds actively investing in Spain right now.",
+      "at": 63000
+    },
+    {
+      "role": "agent",
+      "text": "Got it, that narrows it down well. Now flipping it around, what's something from your own experience you could help someone else with?",
+      "at": 72000
+    },
+    {
+      "role": "user",
+      "text": "Honestly, I'm still pretty early, so I don't feel like I have a big playbook to share yet. I can sit down with someone to review an AI agent architecture or an early MVP, since I design and ship that every day.",
+      "at": 81000
+    },
+    {
+      "role": "agent",
+      "text": "Don't sell yourself short on that. Could you also advise another early founder from your perspective, or introduce builders from your network in Madrid?",
+      "at": 90000
+    },
+    {
+      "role": "user",
+      "text": "Actually, I can give an experienced product person a frank view on what makes a young technical founder join, where technical founders look for partners, and what building with AI agents takes today. I can also introduce builders from Madrid's AI and hackathon community.",
+      "at": 99000
+    },
+    {
+      "role": "agent",
+      "text": "Perfect, we have everything we need. Your Orbit card is ready, and we're forming your circle right now. See you inside.",
+      "at": 108000
+    }
+  ],
+  "circle": {
+    "name": "Founders, funding and finance",
+    "summary": "Five founders and finance leaders from Madrid, Barcelona and Valencia meet in this circle. Vicente helps Raúl with finance hiring, Raúl and Graham open Spanish investor contacts for the founders, Natalia mentors Graham and Mario on raising a seed round in Spain, Graham advises Mario on repeatable B2B sales, and Mario gives Graham a young technical founder's view on partnering and AI agents. Vicente's need for peer CFOs of industrial SMEs is still open, so Orbit is looking for an outside guest through Nova Recruiter.",
+    "meeting": {
+      "title": "First circle meeting: sales, funding, hiring and finance peers",
+      "agenda": [
+        "Each member states one need and one concrete offer in two minutes",
+        "Test the eight links on sales, seed funding, hiring and technical partners",
+        "Agree next steps and confirm Vicente's questions for the Nova Recruiter guest"
+      ]
+    },
+    "briefs": {
+      "R040": {
+        "gives": "Vicente gives Raúl a frank perspective on finance leadership hiring from recruiting at Meveris, and offers bank financing advice and Grupo Tornal contacts to the wider circle.",
+        "receives": "Vicente still has no giver in the room for peer CFOs of industrial SMEs to compare bank terms, ERP choices and pay candidly, or for an interim manager account, so Orbit is inviting an outside guest through Nova Recruiter.",
+        "settle": "Confirm the two or three financing, ERP or pay questions Vicente most wants answered so Orbit can brief the Nova Recruiter guest properly."
+      },
+      "R176": {
+        "gives": "Raúl gives Graham a warm route to early-stage investors through Quunsadia and gives Natalia an initial investor lead there, while offering home care mentoring and Quetesol contacts to the circle.",
+        "receives": "Raúl receives a candid finance director conversation from Vicente based on Meveris hiring, though his need for Spanish investors who understand care economics and modest growth remains unmatched.",
+        "settle": "Confirm whether Raúl will introduce Graham to Quunsadia and whether he knows a more specific European Series A contact for Natalia."
+      },
+      "R016": {
+        "gives": "Graham gives Mario practical B2B sales and scaling advice from building and selling Flunpalia, gives Natalia warm introductions into his Barcelona software and investor network, and offers mentoring on winding down a startup.",
+        "receives": "Graham receives a candid view from Mario on attracting a younger technical co-founder and building with AI agents, alongside an investor introduction from Raúl at Quunsadia and Spanish seed mentoring from Natalia.",
+        "settle": "Confirm whether Mario's read on where young technical founders look and Raúl's Quunsadia introduction give Graham enough to test his next B2B venture."
+      },
+      "R017": {
+        "gives": "Natalia gives both Mario and Graham frank mentoring on raising a seed round in Spain from her 2025 close at Cendivia, and offers ad tech introductions and a head of sales role in Spain.",
+        "receives": "Natalia receives an early-stage investor lead from Raúl and general Barcelona investor introductions from Graham, though neither yet delivers a warm referral into a European Series A marketing or creator fund.",
+        "settle": "Check whether anyone in Graham's Barcelona network or Raúl's Quunsadia circle can bridge Natalia to a European Series A partner in marketing or creator economy."
+      },
+      "R201": {
+        "gives": "Mario gives Graham a young technical founder's candid view on joining an experienced product person, where technical founders look for partners, and what building with AI agents takes today, while offering MVP reviews and Madrid builder introductions.",
+        "receives": "Mario receives practical advice from Graham on moving from first paying customers to repeatable B2B sales based on Flunpalia, and a frank account of closing a Spanish seed round from Natalia.",
+        "settle": "Pick the single B2B sales step Mario wants Graham to unpack first and the key Spanish seed fundraising questions he wants to cover with Natalia."
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "links": 952,
+  "usableLinks": 634,
+  "cyclesFound": 170,
+  "circles": 54,
+  "complete": 26,
+  "open": 28,
+  "membersInCircles": 178,
+  "membersInComplete": 98,
+  "unplaced": 22,
+  "members": 200,
+  "computedAt": "2026-12-12T11:39:34.100Z"
+}

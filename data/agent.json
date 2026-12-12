@@ -1,0 +1,15 @@
+{
+  "agentId": "agent_4401m9n17nr8ebzvb2kgq5rya97w",
+  "mode": "demo",
+  "llm": "claude-sonnet-5-5",
+  "voiceId": "kdmDKE6EkgrWrrykO9Qt",
+  "voiceName": "Alexandra",
+  "ttsModel": "eleven_v4_turbo",
+  "stability": 0.45,
+  "similarity": 0.8,
+  "speed": 1,
+  "turnEagerness": "normal",
+  "turnTimeout": 7,
+  "maxDurationSeconds": 600,
+  "lastPushedAt": "2026-12-12T11:46:56.469Z"
+}
