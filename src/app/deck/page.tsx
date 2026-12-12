@@ -17,6 +17,7 @@ const DECK_CSS = `
 .deck [data-active] .draw { stroke-dasharray: 1; animation: deck-draw 0.9s var(--ease) both; animation-delay: var(--d, 0ms); }
 .deck[data-print] [data-active] :is(.rise, .fade, .draw) { animation: none; }
 .deck[data-print] .live { display: none; }
+.deck[data-print] .animate-orbit { animation: none; }
 @keyframes deck-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes deck-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes deck-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -29,7 +30,7 @@ export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
   const copy = readJson<DeckCopy | null>(path.join(DATA_DIR, "deck.json"), null);
   if (!copy) return <p className="p-10 text-dim">data/deck.json is missing.</p>;
 
-  // The people on the slides are the dataset's own: the member quoted on slide 2 and the demo room on slide 3.
+  // The people on the slides are the dataset's own: the member quoted on slide 2 and the demo room on slides 1 and 3.
   const members = new Map(readJson<Member[]>(path.join(DATA_DIR, "members.json"), []).map((m) => [m.id, m]));
   const demo = readJson<{ memberId: string; name: string; pinnedCircleId: string } | null>(path.join(DATA_DIR, "demo.json"), null);
   const guest = readJson<Guest[]>(path.join(DATA_DIR, "guests.json"), []).find((g) => g.circleId === demo?.pinnedCircleId);
@@ -49,7 +50,7 @@ export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
     <>
       <style>{DECK_CSS}</style>
       <Deck print={print}>
-        <ProblemSlide copy={copy.problem} n={1} total={total} />
+        <ProblemSlide copy={copy.problem} people={[room.vicente, room.raul, room.graham, room.natalia]} n={1} total={total} />
         <UserSlide copy={copy.user} person={{ id: voice?.id ?? copy.user.member_id, name: voice?.name ?? "" }} n={2} total={total} />
         <ProductSlide copy={copy.product} room={room} n={3} total={total} print={print} />
         <BusinessSlide copy={copy.business} n={4} total={total} />

@@ -14,7 +14,7 @@
     ]
   },
   "user": {
-    "headline": "Professionals in curated networks who avoid cold asks",
+    "headline": "Community members who avoid cold asks",
     "quote": "I don’t know what to say or who to write to without being a pest.",
     "attribution": "Xosé Manuel R., process engineer, Vigo",
     "needs_title": "What he needs",
@@ -44,7 +44,7 @@
     "rows": [
       {
         "title": "How it grows",
-        "line": "Every open seat recruits through Nova Recruiter."
+        "line": "Open seats draw guests from Nova Recruiter."
       },
       {
         "title": "Why now",
@@ -66,15 +66,13 @@
     ]
   },
   "next": {
-    "headline": "Built today, ready for one Nova cohort",
+    "headline": "Next: pilot one Nova cohort",
     "caption": "Tessa: live voice interview",
     "steps": [
       "Interview real users with Tessa",
       "Run the 27 remaining guest searches",
       "Send invitations and mediate live meetings"
     ],
-    "closing_line": "Gravity pairs two people. Orbit forms circles where nobody asks a favour.",
-    "team_line": "Tokenmaxxers: Mario and Alonso",
-    "url": "orbit-networking.vercel.app"
+    "closing_line": "Gravity pairs two people. Orbit forms circles where nobody asks a favour."
   }
 }

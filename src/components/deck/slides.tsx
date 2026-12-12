@@ -3,8 +3,9 @@
 // Build classes (rise, fade, draw) and their delays only play when a slide is presented.
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
+import { Orb } from "@/components/orb";
 import { initials, tint } from "@/components/style";
-import { Wordmark } from "@/components/ui";
+import { Avatar, Wordmark } from "@/components/ui";
 
 type Num = { value: string; label: string };
 export type Seat = { id: string; name: string };
@@ -21,7 +22,7 @@ export type DeckCopy = {
     button_url: string;
   };
   business: { headline: string; figure: Num; rows: { title: string; line: string }[]; orbits_title: string; orbits: { name: string; note?: string }[] };
-  next: { headline: string; caption: string; steps: string[]; closing_line: string; team_line: string; url: string };
+  next: { headline: string; caption: string; steps: string[]; closing_line: string };
 };
 
 const INK = "var(--color-ink)";
@@ -37,17 +38,14 @@ const unbroken = (text: string) => text.replace(/-/g, "\u2011");
 
 /* ------------------------------------------------------------------ shared */
 
-function Frame({ n, total, foot, children }: { n: number; total: number; foot?: ReactNode; children: ReactNode }) {
+function Frame({ n, total, children }: { n: number; total: number; children: ReactNode }) {
   return (
     <div className="absolute inset-0 bg-paper text-ink">
       <Wordmark className="absolute right-[112px] top-[88px] text-[30px] leading-none" />
       {children}
-      <footer className="absolute inset-x-[112px] bottom-[58px] flex items-center justify-between text-[22px] leading-none text-dim">
-        <span>{foot}</span>
-        <span className="tabular text-faint">
-          {n} / {total}
-        </span>
-      </footer>
+      <span className="tabular absolute bottom-[58px] right-[112px] text-[22px] leading-none text-faint">
+        {n} / {total}
+      </span>
     </div>
   );
 }
@@ -94,31 +92,62 @@ function Shot({ src, alt, width, height, position = "top" }: { src: string; alt:
 
 /* --------------------------------------------------------------- 1 problem */
 
-export function ProblemSlide({ copy, n, total }: { copy: DeckCopy["problem"]; n: number; total: number }) {
+/** The landing page's centrepiece: the interviewer's orb with members in orbit. */
+function OrbitOrb({ people, size, left, top, delay }: { people: Seat[]; size: number; left: number; top: number; delay: number }) {
+  return (
+    <div className="fade absolute" style={{ left, top, width: size, height: size, ...at(delay) }}>
+      <div className="absolute inset-0 rounded-full border-2 border-dashed border-line-strong" />
+      <div className="absolute inset-0 animate-orbit">
+        {people.map((p, i) => {
+          const a = (i / people.length) * Math.PI * 2 + 0.6;
+          return (
+            <div
+              key={p.id}
+              className="absolute"
+              style={{ left: `${(50 + 50 * Math.cos(a)).toFixed(2)}%`, top: `${(50 + 50 * Math.sin(a)).toFixed(2)}%`, transform: "translate(-50%, -50%)" }}
+            >
+              <div className="animate-orbit rounded-full bg-white p-[7px] shadow-float" style={{ animationDirection: "reverse" }}>
+                <Avatar id={p.id} name={p.name} size={78} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="absolute inset-[17%]">
+        <Orb className="size-full" />
+      </div>
+    </div>
+  );
+}
+
+export function ProblemSlide({ copy, people, n, total }: { copy: DeckCopy["problem"]; people: Seat[]; n: number; total: number }) {
   // One sentence per line, the second a beat after the first: the ask, then the silence.
   const lines = copy.headline.split(/(?<=\.)\s+/);
   return (
     <Frame n={n} total={total}>
-      <h1 className="absolute left-[106px] top-[156px] text-[184px] font-semibold leading-[0.97] tracking-[-0.052em]">
-        {lines.map((line, i) => (
-          <span key={line} className="rise block whitespace-nowrap" style={at(i * 900)}>
-            {line}
-          </span>
-        ))}
-      </h1>
-      {copy.support && (
-        <p className="rise absolute left-[112px] top-[574px] text-[44px] leading-none tracking-[-0.02em] text-dim" style={at(1700)}>
-          {copy.support}
-        </p>
-      )}
-      <div className="absolute inset-x-[112px] top-[764px] grid grid-cols-2 gap-x-12 border-t border-line-strong pt-11">
-        {copy.numbers.map((num, i) => (
-          <div key={num.value} className="rise" style={at(2300 + i * 220)}>
-            <div className="tabular text-[80px] font-semibold leading-none tracking-[-0.045em]">{num.value}</div>
-            <div className="mt-4 text-[28px] leading-snug text-dim">{num.label}</div>
-          </div>
-        ))}
+      <div className="absolute left-[112px] top-[258px] w-[940px]">
+        <h1 className="-ml-[5px] text-[108px] font-semibold leading-[0.98] tracking-[-0.05em]">
+          {lines.map((line, i) => (
+            <span key={line} className="rise block whitespace-nowrap" style={at(i * 900)}>
+              {line}
+            </span>
+          ))}
+        </h1>
+        {copy.support && (
+          <p className="rise mt-11 text-[40px] leading-none tracking-[-0.02em] text-dim" style={at(1700)}>
+            {copy.support}
+          </p>
+        )}
+        <div className="mt-[76px] grid grid-cols-2 gap-x-10 border-t border-line-strong pt-10">
+          {copy.numbers.map((num, i) => (
+            <div key={num.value} className="rise" style={at(2300 + i * 220)}>
+              <div className="tabular text-[64px] font-semibold leading-none tracking-[-0.045em]">{num.value}</div>
+              <div className="mt-4 text-[26px] leading-snug text-dim">{num.label}</div>
+            </div>
+          ))}
+        </div>
       </div>
+      <OrbitOrb people={people} size={600} left={1160} top={240} delay={500} />
     </Frame>
   );
 }
@@ -359,18 +388,7 @@ export function BusinessSlide({ copy, n, total }: { copy: DeckCopy["business"]; 
 
 export function NextSlide({ copy, n, total }: { copy: DeckCopy["next"]; n: number; total: number }) {
   return (
-    <Frame
-      n={n}
-      total={total}
-      foot={
-        <span className="flex items-center gap-10">
-          <a href={`https://${copy.url}`} className="text-ink underline decoration-line-strong underline-offset-[6px]">
-            {copy.url}
-          </a>
-          {copy.team_line}
-        </span>
-      }
-    >
+    <Frame n={n} total={total}>
       <Headline className="max-w-[1400px] text-[76px]">{copy.headline}</Headline>
       <ol className="absolute left-[112px] top-[300px] w-[720px]">
         {copy.steps.map((step, i) => (

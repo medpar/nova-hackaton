@@ -128,9 +128,9 @@ export function Orb({
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const { width, height } = canvas.getBoundingClientRect();
-      canvas.width = Math.max(2, Math.round(width * dpr));
-      canvas.height = Math.max(2, Math.round(height * dpr));
+      // Layout size, not the on-screen box: a scaled parent (the pitch deck's stage) must not lower the resolution.
+      canvas.width = Math.max(2, Math.round(canvas.clientWidth * dpr));
+      canvas.height = Math.max(2, Math.round(canvas.clientHeight * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     const ro = new ResizeObserver(resize);
