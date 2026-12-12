@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* Orbit design tokens. Light, quiet surfaces in the manner of ElevenLabs
+   (white, soft greys, black pills, hairlines) with Nova's teal as the accent. */
+@theme {
+  --color-paper: #ffffff;
+  --color-mist: #fafafa;
+  --color-fog: #f4f4f5;
+  --color-ink: #0f0f10;
+  --color-dim: #6b6b70;
+  --color-faint: #9b9ba1;
+  --color-line: rgb(0 0 0 / 0.08);
+  --color-line-strong: rgb(0 0 0 / 0.16);
+  --color-nova: #0eb0a4;
+  --color-nova-deep: #087f77;
+  --color-nova-wash: #e7f7f5;
+  --color-danger: #d4372c;
+  --color-danger-wash: #fdecea;
+  --color-amber: #b26a00;
+  --color-amber-wash: #fff4e0;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.75rem, 6.4vw, 5.75rem);
+  --text-title: clamp(1.75rem, 3vw, 2.5rem);
+
+  --radius-card: 20px;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.1);
+  --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.05), 0 24px 48px -12px rgb(0 0 0 / 0.18);
+
+  --animate-rise: rise 0.5s var(--ease-out-quint) both;
+  --animate-fade: fade 0.3s ease-out both;
+  --animate-orbit: orbit 60s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 1.8s var(--ease-out-quint) infinite;
+  --animate-wave: wave 1.3s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(1.6%); }
+    50% { transform: translateY(-2.4%); }
+  }
+  @keyframes orbit {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss03", "calt";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-nova-wash);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.display {
+  font-size: var(--text-display);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.title {
+  font-size: var(--text-title);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin scrollbars inside panels */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 0.18) transparent;
+}
+
+dialog::backdrop {
+  background: rgb(15 15 16 / 0.32);
+  backdrop-filter: blur(2px);
+}
+dialog[open] {
+  animation: rise 0.24s var(--ease-out-quint) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes nav-line {
+  to { border-bottom-color: var(--color-line); }
+}

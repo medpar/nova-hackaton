@@ -27,3 +27,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Orbit app
+*.tsbuildinfo
+next-env.d.ts
+/out/
+# Local runtime state: interviews, settings overrides, OAuth tokens. Never commit.
+data/local/
