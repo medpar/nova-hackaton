@@ -1,282 +1,380 @@
 {
- "meta": {
-  "title": "Orbit: circular exchange where nobody asks a favour",
-  "description": "Networking fails when it is one-way. Orbit finds closed circles of 3 to 5 people where everyone gives and receives, so nobody asks a favour."
- },
- "nav": {
-  "links": [
-   {
-    "label": "Why circles",
-    "target": "exchange"
-   },
-   {
-    "label": "How it works",
-    "target": "how"
-   },
-   {
-    "label": "Open seats",
-    "target": "open-seats"
-   }
-  ],
-  "cta": "Start the interview"
- },
- "hero": {
-  "headline": "A circular exchange where nobody asks a favour",
-  "sub": "One-way networking fails: I need you, you do not need me. Orbit finds closed circles of 3 to 5 where everyone gives something and receives something.",
-  "cta": "Start the interview",
-  "orb_hint": "Click the orb to hear the interviewer"
- },
- "problem": {
-  "heading": "One-way asks stop people from reaching out",
-  "body": "In Nova's simulated survey, 80 of 200 want to change jobs and all 200 say they can mentor others. Plenty of people can help, yet they hold back because cold outreach turns every message into a one-way favour.",
-  "quotes": [
-   {
-    "id": "R188",
-    "en": "Feeling like a nuisance. Why would someone who doesn't know me at all give me their time?"
-   },
-   {
-    "id": "R127",
-    "en": "LinkedIn isn't my thing; my son made my profile. I don't know what to write or who to message without coming across as a bother."
-   },
-   {
-    "id": "R004",
-    "en": "Asking for favours. As a journalist I called people all the time, but that was for work. Asking for myself makes me really uncomfortable."
-   }
-  ],
-  "source_note": "English translations of voices from the simulated 200-person survey Nova provided."
- },
- "circle": {
-  "heading": "One real circle from the dataset",
-  "body": "These members come from the simulated 200-person survey and form one of {{complete}} complete circles. Each arrow shows an offer Claude judged to meet a need.",
-  "hint": "Point at an arrow to read why the offer fits",
-  "legend_gives": "Offer meets a need",
-  "legend_reason": "Claude's reason"
- },
- "numbers": {
-  "heading": "What the 200-person dataset shows",
-  "items": [
-   {
-    "value": "{{members_in_circles}} of 200",
-    "label": "Members placed in a circle, complete or with one seat open"
-   },
-   {
-    "value": "{{complete}}",
-    "label": "Complete circles of 3 to 5 members"
-   },
-   {
-    "value": "64 of 415",
-    "label": "Existing relationships where people feel able to ask for help"
-   }
-  ],
-  "note": "Nova simulated this 200-person survey for the hackathon, so treat these counts as hypotheses, not market evidence."
- },
- "open_seats": {
-  "heading": "An unmet need becomes an invitation",
-  "body": "When nobody inside can give what one member needs, the circle stays open. Orbit searches Nova Recruiter for an outside professional who can give it and drafts an invitation to the same interview. Orbit never sends anything; a person reviews every draft.",
-  "steps": [
-   {
-    "title": "One need stays unmet",
-    "body": "Nobody inside the circle can give what one member needs."
-   },
-   {
-    "title": "Claude writes the search",
-    "body": "Claude turns that missing offer into clear Nova Recruiter search criteria."
-   },
-   {
-    "title": "Nova Recruiter returns profiles",
-    "body": "Claude reads their careers, picks one guest, and drafts an invitation."
-   },
-   {
-    "title": "Guest takes the seat",
-    "body": "They take the same interview, giving and receiving like everyone else."
-   }
-  ],
-  "seat_label": "Open seat",
-  "count": "{{open}} circles in the simulated dataset wait for one outside guest.",
-  "note": "Invitations are drafts a person reviews. Orbit never sends a message."
- },
- "closing": {
-  "heading": "Find your circle in two minutes",
-  "sub": "Speak or type your answers. Orbit maps your needs and offers, then places you among 200 members.",
-  "cta": "Start the interview",
-  "points": [
-   "A give/get card",
-   "A closed circle",
-   "A 30-minute first call"
-  ]
- },
- "footer": {
-  "note": "Hackathon concept by team Tokenmaxxers for the Claude Community x Nova hackathon, Madrid, December 2026."
- },
- "interview_ui": {
-  "lobby_title": "Join your Orbit interview",
-  "lobby_body": "Orbit asks about your needs and offers, building your card as you go. It takes about two minutes, and you can speak or type at any point.",
-  "name_label": "Your name",
-  "name_placeholder": "First name or full name",
-  "join_voice": "Join with voice",
-  "join_text": "Type your answers instead",
-  "mic_hint": "Your browser asks for microphone access. You can type your answers if you decline.",
-  "status_connecting": "Connecting to Orbit",
-  "status_listening": "Listening",
-  "status_speaking": "Orbit is speaking",
-  "status_thinking": "Thinking",
-  "status_muted": "Mic off",
-  "tooltip_mute": "Mute microphone",
-  "tooltip_unmute": "Unmute microphone",
-  "tooltip_captions": "Toggle live captions",
-  "tooltip_chat": "Open text chat",
-  "tooltip_card": "Show give/get card",
-  "tooltip_end": "End interview",
-  "chat_placeholder": "Type your answer",
-  "chat_title": "Text chat",
-  "card_title": "Your give/get card",
-  "card_empty": "Your needs and offers appear here as soon as you start talking.",
-  "leave_confirm_title": "Leave the interview early",
-  "leave_confirm_body": "Orbit needs both what you want and what you can give to place you in a circle. Leaving now discards this session.",
-  "leave_confirm_action": "End interview",
-  "leave_cancel": "Stay on the call",
-  "error_mic": "Orbit cannot reach your microphone. Allow microphone access in your browser bar and reload, or switch to typing below.",
-  "error_connection": "The voice connection dropped. Refresh to reconnect, or finish the interview by typing.",
-  "error_action_text": "Switch to typing",
-  "ended_title": "Interview complete",
-  "ended_body": "Orbit has your answers and is ready to build your give/get card and find your circle.",
-  "ended_action": "See my card and circle",
-  "join": "Start the interview",
-  "mic_off_notice": "Your microphone is unavailable. You can type your answers below."
- },
- "result_ui": {
-  "building_steps": [
-   "Reading your interview transcript",
-   "Building your give/get card",
-   "Checking fit across 200 members",
-   "Placing you in a circle"
-  ],
-  "card_heading": "Your give/get card",
-  "needs_label": "What you need",
-  "gives_label": "What you can give",
-  "circle_heading": "Your circle: {{circle_name}}",
-  "circle_body": "Each arrow links one member's offer to another member's need. Everyone in this circle gives once and receives once, so nobody owes a favour.",
-  "link_caption": "{{giver}} helps {{receiver}}",
-  "brief_heading": "Briefs for the first call",
-  "brief_body": "Each member gets a personal brief showing what to give and ask, so the first call starts straight in the middle.",
-  "meeting_heading": "Your 30-minute first meeting",
-  "meeting_body": "Claude mediates a 30-minute kick-off call using each member's brief, keeping time so every person gives their help and leaves with a concrete next step.",
-  "meeting_action": "Preview the meeting mock-up",
-  "mockup_note": "Mock-up only: Orbit shows how Claude would mediate the call, without running a live meeting.",
-  "guest_heading": "Guest for an open seat",
-  "guest_body": "Your circle has one unmet need. Orbit searched Nova Recruiter in batch and found an outside professional who can fill it through the same 2-minute interview.",
-  "guest_action": "Read invitation draft",
-  "invite_note": "This invitation stays a draft. Orbit never sends messages or spends Nova Recruiter credits.",
-  "enter_house": "Enter Nova House in 3D",
-  "edit_card": "Edit your card"
- },
- "admin_ui": {
-  "sections": [
-   {
-    "id": "overview",
-    "label": "Overview",
-    "description": "Track members, formed circles, open seats, and recent interviews."
-   },
-   {
-    "id": "interviews",
-    "label": "Interviews",
-    "description": "Inspect interview transcripts and the give/get cards they produce."
-   },
-   {
-    "id": "format",
-    "label": "Interview format",
-    "description": "Edit the questions, follow-up rules, and intake prompts."
-   },
-   {
-    "id": "agent",
-    "label": "Voice agent",
-    "description": "Configure the ElevenLabs voice, model, and interviewer settings."
-   },
-   {
-    "id": "members",
-    "label": "Members",
-    "description": "Browse all 200 survey profiles plus newly interviewed members."
-   },
-   {
-    "id": "circles",
-    "label": "Circles",
-    "description": "Inspect complete and incomplete circles, link reasons, and briefs."
-   },
-   {
-    "id": "matching",
-    "label": "Matching",
-    "description": "Run link judging and rebuild circles of 3 to 5."
-   },
-   {
-    "id": "recruiter",
-    "label": "Nova Recruiter",
-    "description": "Find outside guests and review drafts for open seats."
-   },
-   {
-    "id": "demo",
-    "label": "Demo controls",
-    "description": "Pin a saved interview and placement for reliable stage demos."
-   },
-   {
-    "id": "settings",
-    "label": "Settings",
-    "description": "Manage local API keys and environment configuration on this machine."
-   }
-  ],
-  "empty_interviews": "No live interviews yet. Start an interview to see transcripts and cards here.",
-  "empty_guests": "No guest drafts yet. Run a Nova Recruiter search for an open seat to add one.",
-  "saved_toast": "Saved your changes.",
-  "pushed_toast": "Updated the ElevenLabs agent.",
-  "push_agent_action": "Push format and voice to ElevenLabs",
-  "run_matching_action": "Run circle matching",
-  "pin_demo_action": "Pin for stage demo",
-  "connect_recruiter_action": "Connect Nova Recruiter",
-  "run_search_action": "Run guest search",
-  "search_running": "Searching Nova Recruiter. Each search takes about 90 seconds.",
-  "key_hint": "Orbit stores these keys only on this machine and never commits them to git."
- },
- "design_notes": "Opening with the circular exchange states Orbit's real differentiator in the first screen: networking breaks down because bilateral asks leave one person owing a favour, while a closed circle of 3 to 5 ensures everyone gives something and receives something. The pair-versus-circle drawing turns that mechanism into an instant visual contrast, pairing a one-way arrow against a closed four-person loop and grounding it in the paired kidney exchange analogy alongside the 200 of 200 dataset count. After a real circle from the simulated dataset shows the loop working on actual profiles, the five-step pipeline drawing traces concrete artefacts from a two-minute voice or text interview to judged links, solved circles, and personal briefs for a 30-minute first call. Finally, the open-seats drawing shows how an unmet need triggers a Nova Recruiter search and a human-reviewed invitation draft rather than automated outreach, leading into a single interview button where people can speak or type at any point.",
- "exchange": {
-  "heading": "Why a pair fails and a circle works",
-  "body": "Networking stalls in pairs because the person you need rarely needs you back. A closed circle fixes that: you give to one member and receive from another. Hospitals use this same mechanism for paired kidney exchanges, where nobody has to match their own donor.",
-  "pair_title": "A one-way pair",
-  "pair_caption": "You need them; they need nothing from you, so it is a favour.",
-  "pair_ask": "Asks for help",
-  "pair_nothing": "Nothing to give back",
-  "circle_title": "A closed circle",
-  "circle_caption": "Each person gives to one member and receives from another, so nobody owes a favour.",
-  "circle_gives": "Gives",
-  "fact": "In the simulated dataset, 200 of 200 people can offer something and have a stated need."
- },
- "pipeline": {
-  "heading": "From a two-minute call to a first meeting",
-  "body": "Five steps turn a short conversation into a closed circle. Claude maps your needs and offers, judges candidate links, and prepares the group for its first call.",
-  "steps": [
-   {
-    "title": "Voice interview",
-    "body": "Orbit asks what you need and draws out what you can offer others.",
-    "detail": "Voice or text, about two minutes"
-   },
-   {
-    "title": "Give/get card",
-    "body": "Claude turns your transcript into structured needs, concrete offers, and a survey row.",
-    "detail": "Member card and survey row"
-   },
-   {
-    "title": "Judged links",
-    "body": "Claude checks whether an offer truly meets a need and writes the reason.",
-    "detail": "{{links}} links judged"
-   },
-   {
-    "title": "Closed circle",
-    "body": "A solver closes loops of 3 to 5 so everyone gives and receives.",
-    "detail": "{{complete}} complete circles"
-   },
-   {
-    "title": "First call",
-    "body": "Orbit writes a group summary, a brief per member, and a 30-minute agenda.",
-    "detail": "One brief per member, 30 minutes"
-   }
-  ]
- }
+  "meta": {
+    "title": "Orbit: networking where nobody asks a favour",
+    "description": "Networking fails when help goes one way. Orbit interviews you for two minutes, then forms small groups where everyone gives and receives, so nobody asks a favour."
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Why circles",
+        "target": "exchange"
+      },
+      {
+        "label": "How it works",
+        "target": "how"
+      }
+    ],
+    "cta": "Start the interview",
+    "language": "Language"
+  },
+  "hero": {
+    "headline": "You need them,\nthey don't need you",
+    "sub": "Orbit interviews you for two minutes about your needs and offers, then places you in a small group where everyone gives and receives, so nobody asks a favour.",
+    "cta": "Start the interview",
+    "orb_hint": "Click the orb to hear the interviewer"
+  },
+  "problem": {
+    "heading": "One-way asks stop people from reaching out",
+    "body": "In Nova's simulated survey, 80 of 200 want to change jobs and all 200 say they can mentor others. Plenty of people can help, yet they hold back because cold outreach turns every message into a one-way favour.",
+    "quotes": [
+      {
+        "id": "R188",
+        "en": "Feeling like a nuisance. Why would someone who doesn't know me at all give me their time?"
+      },
+      {
+        "id": "R127",
+        "en": "LinkedIn isn't my thing; my son made my profile. I don't know what to write or who to message without coming across as a bother."
+      },
+      {
+        "id": "R004",
+        "en": "Asking for favours. As a journalist I called people all the time, but that was for work. Asking for myself makes me really uncomfortable."
+      }
+    ],
+    "source_note": "English translations of voices from the simulated 200-person survey Nova provided."
+  },
+  "circle": {
+    "heading": "One real circle from the dataset",
+    "body": "These members form one of {{complete}} complete circles in the simulated survey. Each arrow shows an offer Claude judged to meet a need.",
+    "gives": "Gives",
+    "needs": "Needs",
+    "why": "Why it fits",
+    "hint": "Point at an arrow, or let it play",
+    "open_seat": "Open seat",
+    "guest_seat": "Guest for the open seat"
+  },
+  "numbers": {
+    "heading": "What the 200-person dataset shows",
+    "items": [
+      {
+        "value": "{{members_in_circles}} of 200",
+        "label": "Members placed in a circle, complete or with one seat open"
+      },
+      {
+        "value": "{{complete}}",
+        "label": "Complete circles of 3 to 5 members"
+      },
+      {
+        "value": "64 of 415",
+        "label": "Existing relationships where people feel able to ask for help"
+      }
+    ],
+    "note": "Nova simulated this 200-person survey for the hackathon, so treat these counts as hypotheses, not market evidence."
+  },
+  "closing": {
+    "heading": "Find your circle in two minutes",
+    "sub": "Speak or type your answers. Orbit maps your needs and offers, then places you among 200 members.",
+    "cta": "Start the interview"
+  },
+  "footer": {
+    "note": "Hackathon concept by team Tokenmaxxers for the Claude Community x Nova hackathon, Madrid, December 2026.",
+    "house": "Nova House",
+    "admin": "Admin"
+  },
+  "interview_ui": {
+    "lobby_title": "Join your Orbit interview",
+    "lobby_body": "Orbit asks about your needs and offers, building your profile as you go. It takes about two minutes, and you can speak or type at any point.",
+    "name_label": "Your name",
+    "name_placeholder": "First name or full name",
+    "mic_hint": "Your browser asks for microphone access. You can type your answers if you decline.",
+    "status_connecting": "Connecting to Orbit",
+    "status_listening": "Listening",
+    "status_speaking": "Orbit is speaking",
+    "status_thinking": "Thinking",
+    "status_muted": "Mic off",
+    "tooltip_mute": "Mute microphone",
+    "tooltip_unmute": "Unmute microphone",
+    "tooltip_captions": "Toggle live captions",
+    "tooltip_chat": "Open text chat",
+    "tooltip_card": "Show your profile",
+    "tooltip_end": "End interview",
+    "chat_placeholder": "Type your answer",
+    "chat_title": "Text chat",
+    "card_title": "Your profile",
+    "card_empty": "Your needs and offers appear here as soon as you start talking.",
+    "leave_confirm_title": "Leave the interview early",
+    "leave_confirm_body": "Orbit needs both what you want and what you can give to place you in a circle. Leaving now discards this session.",
+    "leave_confirm_action": "End interview",
+    "leave_cancel": "Stay on the call",
+    "error_mic": "Orbit cannot reach your microphone. Allow microphone access in your browser bar and reload, or switch to typing below.",
+    "error_connection": "The voice connection dropped. Refresh to reconnect, or finish the interview by typing.",
+    "join": "Start the interview",
+    "mic_off_notice": "Your microphone is unavailable. You can type your answers below.",
+    "show_section": "Show",
+    "hide_section": "Hide",
+    "replay": "Replay a saved interview",
+    "camera_on": "Turn camera on",
+    "camera_off": "Turn camera off",
+    "camera_error": "Orbit cannot reach your camera. The interview works without it.",
+    "topics_done": "All topics covered",
+    "topics_progress": "{{done}} of {{total}} topics covered",
+    "leave_progress": "Orbit has heard {{done}} of {{total}} topics and builds your profile from what you shared. A short interview gives a thinner profile.",
+    "failed_title": "Orbit could not build your profile",
+    "try_again": "Try again",
+    "use_prepared": "Use the prepared profile",
+    "fallback_notice": "Claude continues the interview with you in text.",
+    "agent_missing": "The voice agent does not exist yet.",
+    "send": "Send",
+    "dismiss": "Dismiss",
+    "close": "Close",
+    "writing": "{{name}} is writing",
+    "you": "You",
+    "voice_unavailable": "Voice interviews aren't available right now."
+  },
+  "result_ui": {
+    "building_steps": [
+      "Reading your interview transcript",
+      "Building your profile",
+      "Checking fit across 200 members",
+      "Placing you in a circle"
+    ],
+    "card_heading": "Your profile",
+    "needs_label": "What you need",
+    "gives_label": "What you can give",
+    "circle_heading": "Your circle: {{circle_name}}",
+    "circle_body": "Each arrow links one member's offer to another member's need. Everyone in this circle gives once and receives once, so nobody owes a favour.",
+    "link_caption": "{{giver}} helps {{receiver}}",
+    "brief_heading": "Briefs for the first call",
+    "brief_body": "Each member gets a personal brief showing what to give and ask, so the first call starts straight in the middle.",
+    "meeting_heading": "Your 30-minute first meeting",
+    "meeting_body": "Claude mediates a 30-minute kick-off call using each member's brief, keeping time so every person gives their help and leaves with a concrete next step.",
+    "meeting_action": "Preview the meeting mock-up",
+    "mockup_note": "Mock-up only: Orbit shows how Claude would mediate the call, without running a live meeting.",
+    "guest_heading": "Guest for an open seat",
+    "guest_body": "Your circle has one unmet need. Orbit searched Nova Recruiter in batch and found an outside professional who can fill it through the same 2-minute interview.",
+    "guest_action": "Read invitation draft",
+    "invite_note": "This invitation stays a draft. Orbit never sends messages or spends Nova Recruiter credits.",
+    "enter_house": "Enter Nova House in 3D",
+    "edit_card": "Edit your profile",
+    "no_circle_title": "No circle yet",
+    "no_circle_body": "Nobody among the current members both gives what you need and needs what you give. Orbit saved your profile and will place you as soon as a fitting seat opens.",
+    "open_hint": "Each arrow links an offer to a need. {{name}} gives but receives nothing yet, so one seat stays open.",
+    "brief_gives": "Gives",
+    "brief_receives": "Receives",
+    "brief_settle": "To settle in the call",
+    "members_tabs": "Members",
+    "meeting_length": "30 minutes",
+    "meeting_time": "The circle agrees the time",
+    "meeting_mediator": "and Claude as mediator",
+    "meeting_default_title": "First meeting",
+    "mediator_label": "Claude, mediator",
+    "mediator_turn": "{{name}}, your five minutes.",
+    "mediator_default": "What is the one thing you want to leave with?",
+    "open_title": "One seat is open",
+    "open_body": "Orbit looks for an outside guest on Nova Recruiter to fill each open seat. Nobody inside can give {{name}} this yet: {{need}}",
+    "guest_for": "For {{name}}:",
+    "invite_title": "Invitation draft for {{name}}",
+    "invite_could_give": "What they could give",
+    "invite_search": "Search Claude wrote for Nova Recruiter",
+    "invite_profile": "Profile",
+    "invite_open": "Open on Nova Recruiter"
+  },
+  "admin_ui": {
+    "sections": [
+      {
+        "id": "overview",
+        "label": "Overview",
+        "description": "Track members, formed circles, open seats, and recent interviews."
+      },
+      {
+        "id": "interviews",
+        "label": "Interviews",
+        "description": "Inspect interview transcripts and the profiles they produce."
+      },
+      {
+        "id": "format",
+        "label": "Interview format",
+        "description": "Edit the questions, follow-up rules, and intake prompts."
+      },
+      {
+        "id": "agent",
+        "label": "Voice agent",
+        "description": "Configure the ElevenLabs voice, model, and interviewer settings."
+      },
+      {
+        "id": "members",
+        "label": "Members",
+        "description": "Browse all 200 survey profiles plus newly interviewed members."
+      },
+      {
+        "id": "circles",
+        "label": "Circles",
+        "description": "Inspect complete and incomplete circles, link reasons, and briefs."
+      },
+      {
+        "id": "matching",
+        "label": "Matching",
+        "description": "Run link judging and rebuild circles of 3 to 5."
+      },
+      {
+        "id": "recruiter",
+        "label": "Nova Recruiter",
+        "description": "Find outside guests and review drafts for open seats."
+      },
+      {
+        "id": "demo",
+        "label": "Demo controls",
+        "description": "Pin a saved interview and placement for reliable stage demos."
+      },
+      {
+        "id": "settings",
+        "label": "Settings",
+        "description": "Manage local API keys and environment configuration on this machine."
+      }
+    ],
+    "empty_interviews": "No live interviews yet. Start an interview to see transcripts and cards here.",
+    "empty_guests": "No guest drafts yet. Run a Nova Recruiter search for an open seat to add one.",
+    "saved_toast": "Saved your changes.",
+    "pushed_toast": "Updated the ElevenLabs agent.",
+    "push_agent_action": "Push format and voice to ElevenLabs",
+    "run_matching_action": "Run circle matching",
+    "pin_demo_action": "Pin for stage demo",
+    "connect_recruiter_action": "Connect Nova Recruiter",
+    "run_search_action": "Run guest search",
+    "search_running": "Searching Nova Recruiter. Each search takes about 90 seconds.",
+    "key_hint": "Orbit stores these keys only on this machine and never commits them to git."
+  },
+  "design_notes": "Opening with the circular exchange states Orbit's real differentiator in the first screen: networking breaks down because bilateral asks leave one person owing a favour, while a closed circle of 3 to 5 ensures everyone gives something and receives something. The pair-versus-circle drawing turns that mechanism into an instant visual contrast, pairing a one-way arrow against a closed four-person loop and grounding it in the paired kidney exchange analogy alongside the 200 of 200 dataset count. After a real circle from the simulated dataset shows the loop working on actual profiles, the five-step pipeline drawing traces concrete artefacts from a two-minute voice or text interview to judged links, solved circles, and personal briefs for a 30-minute first call. Finally, the open-seats drawing shows how an unmet need triggers a Nova Recruiter search and a human-reviewed invitation draft rather than automated outreach, leading into a single interview button where people can speak or type at any point.",
+  "exchange": {
+    "heading": "Why a pair fails and a circle works",
+    "body": "Networking stalls in pairs because the person you need rarely needs you back. A closed circle fixes that: you give to one member and receive from another. Hospitals use this same mechanism for paired kidney exchanges, where nobody has to match their own donor.",
+    "pair_title": "A one-way pair",
+    "pair_caption": "You need them; they need nothing from you, so it is a favour.",
+    "pair_ask": "Asks for help",
+    "pair_nothing": "Nothing to give back",
+    "circle_title": "A closed circle",
+    "circle_caption": "Each person gives to one member and receives from another, so nobody owes a favour.",
+    "circle_gives": "Gives",
+    "fact": "In the simulated dataset, 200 of 200 people can offer something and have a stated need.",
+    "you": "You",
+    "them": "Them"
+  },
+  "pipeline": {
+    "heading": "From a two-minute call to a first meeting",
+    "body": "Five steps turn a short interview into a circle. Claude maps needs and offers, judges links, and briefs the group.",
+    "steps": [
+      {
+        "title": "Short interview",
+        "body": "Tell Orbit your needs and offers by voice or text."
+      },
+      {
+        "title": "Profile",
+        "body": "Claude turns your interview into your profile."
+      },
+      {
+        "title": "Judged links",
+        "body": "Claude judges which offers truly meet which needs."
+      },
+      {
+        "title": "Closed circle",
+        "body": "A solver forms closed groups of 3 to 5 members."
+      },
+      {
+        "title": "First call",
+        "body": "Meet for 30 minutes, with a brief for each member."
+      }
+    ]
+  },
+  "house_ui": {
+    "title": "Nova House",
+    "count_inside": "members in a room",
+    "count_complete": "complete circles",
+    "count_open": "circles with an open seat",
+    "count_guest_one": "guest in the lobby",
+    "count_guest_many": "guests in the lobby",
+    "count_unplaced": "members not placed yet",
+    "filter_all": "All circles",
+    "filter_complete": "Complete",
+    "filter_open": "Open seat",
+    "lobby_title": "Lobby",
+    "lobby_body": "Outside professionals from Nova Recruiter, each for one room's open seat. Invitations stay drafts, and Orbit never sends them.",
+    "guest_for": "for {{room}}",
+    "room_line": "Room {{room}}, {{count}} members",
+    "room_open": "one seat open",
+    "room_here": "you are here",
+    "unplaced_title": "Not placed yet",
+    "unplaced_body": "Nobody in the community both gives what these members need and needs what they give. They wait for the next people to join."
+  },
+  "row_labels": {
+    "ciudad": "City",
+    "sector": "Sector",
+    "rol_actual": "Current role",
+    "seniority": "Seniority",
+    "p01_situacion_laboral": "Work situation",
+    "p02_situacion_detalle": "Situation details",
+    "p09_reto_profesional": "Career challenge",
+    "p10_objetivos": "Goals",
+    "p11_conexiones_que_buscas": "People to meet",
+    "p26_empresas_objetivo": "Target companies",
+    "p22_puede_ayudar": "Can help with",
+    "p22_tema_mentoria": "Mentoring topic"
+  },
+  "option_labels": {
+    "Junior": "Junior",
+    "Intermedio": "Mid-level",
+    "Senior": "Senior",
+    "Mánager": "Manager",
+    "Director/a": "Director",
+    "C-level": "C-level",
+    "Empleado/a por cuenta ajena": "Employed",
+    "Empleado/a y buscando cambio": "Employed and looking for a change",
+    "Autónomo/a o freelance": "Self-employed or freelance",
+    "Fundador/a o socio/a": "Founder or partner",
+    "Buscando empleo": "Looking for work",
+    "Estudiando": "Studying",
+    "En pausa (excedencia, cuidados, sabático)": "On a break (leave, care, sabbatical)",
+    "Funcionario/a": "Civil servant",
+    "Cambiar de trabajo": "Change jobs",
+    "Cambiar de sector": "Change sectors",
+    "Conocer gente en mi ciudad": "Meet people in my city",
+    "Encontrar mentor/a": "Find a mentor",
+    "Preparar entrevistas con alguien de dentro": "Prepare interviews with an insider",
+    "Conseguir clientes": "Find clients",
+    "Levantar inversión": "Raise investment",
+    "Encontrar cofundador/a o socios": "Find a co-founder or partners",
+    "Contratar talento": "Hire talent",
+    "Volver al mercado laboral": "Return to work",
+    "Ganar visibilidad": "Gain visibility",
+    "Aprender de gente de mi sector": "Learn from people in my sector",
+    "Encontrar proveedores o partners": "Find suppliers or partners",
+    "Mudarme de ciudad o país": "Move to another city or country",
+    "Ninguno en concreto": "None in particular",
+    "Mentoría en mi campo": "Mentoring in my field",
+    "Preparar entrevistas": "Preparing for interviews",
+    "Presentar a gente de mi red": "Introducing people from my network",
+    "Revisar CV, portfolio o perfil": "Reviewing a CV, portfolio, or profile",
+    "Dar trabajo o encargos": "Offering work or projects",
+    "Invertir o asesorar a startups": "Investing in or advising startups"
+  },
+  "kind_labels": {
+    "mentoring": "Mentoring",
+    "introductions": "Introductions",
+    "cv_review": "CV review",
+    "interview_prep": "Interview prep",
+    "work": "Work",
+    "investment_advice": "Investment advice",
+    "insider_knowledge": "Insider knowledge",
+    "hiring": "Hiring",
+    "other": "Other",
+    "insider_access": "Inside contact",
+    "mentor": "Mentor",
+    "career_switch_guide": "Career switch guide",
+    "clients": "Clients",
+    "partners": "Partners",
+    "cofounder": "Cofounder",
+    "investment": "Investment",
+    "talent": "Talent",
+    "peer_learning": "Peer learning",
+    "local_community": "Local community",
+    "visibility": "Visibility"
+  }
 }

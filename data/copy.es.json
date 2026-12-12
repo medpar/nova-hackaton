@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "title": "Orbit: networking donde nadie pide un favor",
+    "description": "El networking falla cuando la ayuda va en un solo sentido. Orbit te entrevista dos minutos y forma grupos pequeños donde todos dan y reciben, para que nadie pida un favor."
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Por qué círculos",
+        "target": "exchange"
+      },
+      {
+        "label": "Cómo funciona",
+        "target": "how"
+      }
+    ],
+    "cta": "Empezar la entrevista",
+    "language": "Idioma"
+  },
+  "hero": {
+    "headline": "Tú los necesitas,\nellos a ti no",
+    "sub": "Orbit te entrevista dos minutos sobre tus necesidades y lo que ofreces, y te incluye en un grupo pequeño donde todos dan y reciben, para que nadie pida un favor.",
+    "cta": "Empezar la entrevista",
+    "orb_hint": "Pulsa el orbe para escuchar a la entrevistadora"
+  },
+  "problem": {
+    "heading": "Pedir sin nada a cambio frena el primer paso",
+    "body": "En la encuesta simulada de Nova, 80 de 200 quieren cambiar de trabajo y los 200 dicen que pueden mentorizar a otros. Mucha gente puede ayudar, pero se echa atrás porque escribir en frío convierte cada mensaje en un favor en un solo sentido.",
+    "quotes": [
+      {
+        "id": "R188",
+        "en": "Sentirme un pesado. ¿Por qué me va a dedicar tiempo alguien que no me conoce de nada?"
+      },
+      {
+        "id": "R127",
+        "en": "Lo de LinkedIn no es lo mío, el perfil me lo hizo mi hijo. No sé qué poner ni a quién escribir sin quedar como un pesado."
+      },
+      {
+        "id": "R004",
+        "en": "Pedir favores. De periodista llamaba a gente todo el rato, pero era por trabajo. Pedir para mí me da muchísimo apuro."
+      }
+    ],
+    "source_note": "Voces de la encuesta simulada de 200 personas que proporcionó Nova."
+  },
+  "circle": {
+    "heading": "Un círculo real del conjunto de datos",
+    "body": "Estos miembros forman uno de los {{complete}} círculos completos de la encuesta simulada. Cada flecha muestra una oferta que Claude validó para cubrir una necesidad.",
+    "gives": "Ofrece",
+    "needs": "Necesita",
+    "why": "Por qué encaja",
+    "hint": "Señala una flecha o deja que avance",
+    "open_seat": "Asiento libre",
+    "guest_seat": "Invitado para el asiento libre"
+  },
+  "numbers": {
+    "heading": "Lo que muestra el conjunto de datos de 200 personas",
+    "items": [
+      {
+        "value": "{{members_in_circles}} de 200",
+        "label": "Miembros en un círculo, completo o con un asiento libre"
+      },
+      {
+        "value": "{{complete}}",
+        "label": "Círculos completos de 3 a 5 miembros"
+      },
+      {
+        "value": "64 de 415",
+        "label": "Relaciones actuales en las que la gente se atreve a pedir ayuda"
+      }
+    ],
+    "note": "Nova simuló esta encuesta de 200 personas para el hackathon, así que toma estas cifras como hipótesis, no como evidencia de mercado."
+  },
+  "closing": {
+    "heading": "Encuentra tu círculo en dos minutos",
+    "sub": "Habla o escribe tus respuestas. Orbit recoge tus necesidades y ofertas, y te sitúa entre 200 miembros.",
+    "cta": "Empezar la entrevista"
+  },
+  "footer": {
+    "note": "Proyecto del equipo Tokenmaxxers para el hackathon Claude Community x Nova, Madrid, diciembre de 2026.",
+    "house": "Nova House",
+    "admin": "Admin"
+  },
+  "interview_ui": {
+    "lobby_title": "Entra en tu entrevista de Orbit",
+    "lobby_body": "Orbit te pregunta por tus necesidades y ofertas mientras crea tu perfil. Dura unos dos minutos y puedes hablar o escribir cuando quieras.",
+    "name_label": "Tu nombre",
+    "name_placeholder": "Nombre o nombre completo",
+    "mic_hint": "Tu navegador pedirá acceso al micrófono. Si lo rechazas, puedes escribir tus respuestas.",
+    "status_connecting": "Conectando con Orbit",
+    "status_listening": "Escuchando",
+    "status_speaking": "Orbit está hablando",
+    "status_thinking": "Pensando",
+    "status_muted": "Micro apagado",
+    "tooltip_mute": "Silenciar micrófono",
+    "tooltip_unmute": "Activar micrófono",
+    "tooltip_captions": "Mostrar u ocultar subtítulos",
+    "tooltip_chat": "Abrir chat de texto",
+    "tooltip_card": "Ver tu perfil",
+    "tooltip_end": "Terminar entrevista",
+    "chat_placeholder": "Escribe tu respuesta",
+    "chat_title": "Chat de texto",
+    "card_title": "Tu perfil",
+    "card_empty": "Tus necesidades y ofertas aparecerán aquí en cuanto empieces a hablar.",
+    "leave_confirm_title": "Salir antes de terminar",
+    "leave_confirm_body": "Orbit necesita saber qué buscas y qué puedes dar para asignarte un círculo. Si sales ahora, se perderá esta sesión.",
+    "leave_confirm_action": "Terminar entrevista",
+    "leave_cancel": "Seguir en la llamada",
+    "error_mic": "Orbit no puede acceder a tu micrófono. Permite el acceso en la barra del navegador y recarga, o escribe tus respuestas abajo.",
+    "error_connection": "Se ha cortado la conexión de voz. Recarga para reconectar o termina la entrevista escribiendo.",
+    "join": "Empezar la entrevista",
+    "mic_off_notice": "Tu micrófono no está disponible. Puedes escribir tus respuestas abajo.",
+    "show_section": "Mostrar",
+    "hide_section": "Ocultar",
+    "replay": "Reproducir una entrevista guardada",
+    "camera_on": "Activar cámara",
+    "camera_off": "Desactivar cámara",
+    "camera_error": "Orbit no puede acceder a tu cámara. La entrevista funciona sin ella.",
+    "topics_done": "Todos los temas cubiertos",
+    "topics_progress": "{{done}} de {{total}} temas cubiertos",
+    "leave_progress": "Orbit ha escuchado {{done}} de {{total}} temas y crea tu perfil con lo que has contado. Una entrevista corta da un perfil menos completo.",
+    "failed_title": "Orbit no ha podido crear tu perfil",
+    "try_again": "Reintentar",
+    "use_prepared": "Usar el perfil preparado",
+    "fallback_notice": "Claude sigue la entrevista contigo por texto.",
+    "agent_missing": "El agente de voz todavía no existe.",
+    "send": "Enviar",
+    "dismiss": "Descartar",
+    "close": "Cerrar",
+    "writing": "{{name}} está escribiendo",
+    "you": "Tú",
+    "voice_unavailable": "Ahora mismo no podemos entrevistarte por voz."
+  },
+  "result_ui": {
+    "building_steps": [
+      "Leyendo la transcripción de tu entrevista",
+      "Creando tu perfil",
+      "Buscando encaje entre 200 miembros",
+      "Asignándote un círculo"
+    ],
+    "card_heading": "Tu perfil",
+    "needs_label": "Lo que necesitas",
+    "gives_label": "Lo que puedes dar",
+    "circle_heading": "Tu círculo: {{circle_name}}",
+    "circle_body": "Cada flecha une la oferta de un miembro con la necesidad de otro. En este círculo cada persona da una vez y recibe una vez, para que nadie deba un favor.",
+    "link_caption": "{{giver}} ayuda a {{receiver}}",
+    "brief_heading": "Guiones para la primera reunión",
+    "brief_body": "Cada miembro recibe un guion personal con qué dar y qué pedir, para que la primera reunión vaya directa al grano.",
+    "meeting_heading": "Tu primera reunión de 30 minutos",
+    "meeting_body": "Claude media en una reunión inicial de 30 minutos con el guion de cada miembro y controla el tiempo para que cada persona dé su ayuda y salga con un paso concreto.",
+    "meeting_action": "Ver la simulación de la reunión",
+    "mockup_note": "Solo una simulación: Orbit muestra cómo mediaría Claude, sin hacer una reunión en directo.",
+    "guest_heading": "Invitado para un asiento libre",
+    "guest_body": "Tu círculo tiene una necesidad sin cubrir. Orbit buscó por lotes en Nova Recruiter y encontró a un profesional externo que puede atenderla tras la misma entrevista de 2 minutos.",
+    "guest_action": "Leer borrador de invitación",
+    "invite_note": "Esta invitación se queda en borrador. Orbit nunca envía mensajes ni gasta créditos de Nova Recruiter.",
+    "enter_house": "Entrar en Nova House en 3D",
+    "edit_card": "Editar tu perfil",
+    "no_circle_title": "Aún sin círculo",
+    "no_circle_body": "Ningún miembro actual te da lo que necesitas y necesita a la vez lo que ofreces. Orbit ha guardado tu perfil y te asignará sitio en cuanto haya un asiento libre que encaje.",
+    "open_hint": "Cada flecha une una oferta con una necesidad. {{name}} da, pero todavía no recibe nada, así que queda un asiento libre.",
+    "brief_gives": "Da",
+    "brief_receives": "Recibe",
+    "brief_settle": "Para concretar en la reunión",
+    "members_tabs": "Miembros",
+    "meeting_length": "30 minutos",
+    "meeting_time": "El círculo acuerda la hora",
+    "meeting_mediator": "y Claude como mediador",
+    "meeting_default_title": "Primera reunión",
+    "mediator_label": "Claude, mediador",
+    "mediator_turn": "{{name}}, tus cinco minutos.",
+    "mediator_default": "¿Cuál es la única cosa con la que quieres salir?",
+    "open_title": "Queda un asiento libre",
+    "open_body": "Orbit busca un invitado externo en Nova Recruiter para cada asiento libre. Nadie dentro puede ofrecerle todavía esto a {{name}}: {{need}}",
+    "guest_for": "Para {{name}}:",
+    "invite_title": "Borrador de invitación para {{name}}",
+    "invite_could_give": "Lo que podría ofrecer",
+    "invite_search": "Búsqueda que escribió Claude para Nova Recruiter",
+    "invite_profile": "Perfil",
+    "invite_open": "Abrir en Nova Recruiter"
+  },
+  "exchange": {
+    "heading": "Por qué el uno a uno falla y el círculo funciona",
+    "body": "El networking se atasca en el uno a uno porque la persona que necesitas rara vez te necesita. Un círculo cerrado lo resuelve: das a un miembro y recibes de otro. Los hospitales usan esto mismo en el trasplante renal cruzado, donde nadie tiene que ser compatible con su donante.",
+    "pair_title": "Uno a uno en un solo sentido",
+    "pair_caption": "Tú necesitas su ayuda; no necesita nada de ti, así que es un favor.",
+    "pair_ask": "Pide ayuda",
+    "pair_nothing": "Nada que dar a cambio",
+    "circle_title": "Un círculo cerrado",
+    "circle_caption": "Cada persona da a un miembro y recibe de otro, así que nadie debe un favor.",
+    "circle_gives": "Ofrece",
+    "fact": "En el conjunto de datos simulado, 200 de 200 personas pueden ofrecer algo y declaran una necesidad.",
+    "you": "Tú",
+    "them": "Otro"
+  },
+  "pipeline": {
+    "heading": "De una llamada de dos minutos a la primera reunión",
+    "body": "Cinco pasos convierten una entrevista corta en un círculo. Claude recoge necesidades y ofertas, valida conexiones y prepara el guion del grupo.",
+    "steps": [
+      {
+        "title": "Entrevista breve",
+        "body": "Cuéntale a Orbit tus necesidades y ofertas por voz o texto."
+      },
+      {
+        "title": "Perfil",
+        "body": "Claude convierte tu entrevista en tu perfil."
+      },
+      {
+        "title": "Conexiones validadas",
+        "body": "Claude evalúa qué ofertas cubren de verdad qué necesidades."
+      },
+      {
+        "title": "Círculo cerrado",
+        "body": "Un algoritmo forma grupos cerrados de 3 a 5 miembros."
+      },
+      {
+        "title": "Primera reunión",
+        "body": "Reunión de 30 minutos con un guion para cada miembro."
+      }
+    ]
+  },
+  "house_ui": {
+    "title": "Nova House",
+    "count_inside": "miembros en una sala",
+    "count_complete": "círculos completos",
+    "count_open": "círculos con un asiento libre",
+    "count_guest_one": "invitado en el vestíbulo",
+    "count_guest_many": "invitados en el vestíbulo",
+    "count_unplaced": "miembros aún sin asignar",
+    "filter_all": "Todos los círculos",
+    "filter_complete": "Completos",
+    "filter_open": "Asiento libre",
+    "lobby_title": "Vestíbulo",
+    "lobby_body": "Profesionales externos de Nova Recruiter, cada uno para el asiento libre de una sala. Las invitaciones se quedan en borrador y Orbit nunca las envía.",
+    "guest_for": "para {{room}}",
+    "room_line": "Sala {{room}}, {{count}} miembros",
+    "room_open": "un asiento libre",
+    "room_here": "estás aquí",
+    "unplaced_title": "Aún sin asignar",
+    "unplaced_body": "Nadie en la comunidad les da lo que necesitan y necesita a la vez lo que ofrecen. Esperan a que entren nuevas personas."
+  },
+  "kind_labels": {
+    "mentoring": "Mentoría",
+    "introductions": "Presentaciones",
+    "cv_review": "Revisión de CV",
+    "interview_prep": "Preparación de entrevistas",
+    "work": "Trabajo",
+    "investment_advice": "Asesoría de inversión",
+    "insider_knowledge": "Conocimiento interno",
+    "hiring": "Contratación",
+    "other": "Otro",
+    "insider_access": "Contacto interno",
+    "mentor": "Mentor",
+    "career_switch_guide": "Guía de transición",
+    "clients": "Clientes",
+    "partners": "Socios",
+    "cofounder": "Cofundador",
+    "investment": "Inversión",
+    "talent": "Talento",
+    "peer_learning": "Aprendizaje entre pares",
+    "local_community": "Comunidad local",
+    "visibility": "Visibilidad"
+  },
+  "row_labels": {
+    "ciudad": "Ciudad",
+    "sector": "Sector",
+    "rol_actual": "Puesto actual",
+    "seniority": "Nivel de experiencia",
+    "p01_situacion_laboral": "Situación laboral",
+    "p02_situacion_detalle": "Situación en detalle",
+    "p09_reto_profesional": "Reto profesional",
+    "p10_objetivos": "Objetivos",
+    "p11_conexiones_que_buscas": "Conexiones buscadas",
+    "p26_empresas_objetivo": "Empresas objetivo",
+    "p22_puede_ayudar": "Puede ayudar",
+    "p22_tema_mentoria": "Tema de mentoría"
+  },
+  "option_labels": {
+    "Junior": "Junior",
+    "Intermedio": "Intermedio",
+    "Senior": "Senior",
+    "Mánager": "Mánager",
+    "Director/a": "Director/a",
+    "C-level": "C-level",
+    "Empleado/a por cuenta ajena": "Empleado/a por cuenta ajena",
+    "Empleado/a y buscando cambio": "Empleado/a y buscando cambio",
+    "Autónomo/a o freelance": "Autónomo/a o freelance",
+    "Fundador/a o socio/a": "Fundador/a o socio/a",
+    "Buscando empleo": "Buscando empleo",
+    "Estudiando": "Estudiando",
+    "En pausa (excedencia, cuidados, sabático)": "En pausa (excedencia, cuidados, sabático)",
+    "Funcionario/a": "Funcionario/a",
+    "Cambiar de trabajo": "Cambiar de trabajo",
+    "Cambiar de sector": "Cambiar de sector",
+    "Conocer gente en mi ciudad": "Conocer gente en mi ciudad",
+    "Encontrar mentor/a": "Encontrar mentor/a",
+    "Preparar entrevistas con alguien de dentro": "Preparar entrevistas con alguien de dentro",
+    "Conseguir clientes": "Conseguir clientes",
+    "Levantar inversión": "Levantar inversión",
+    "Encontrar cofundador/a o socios": "Encontrar cofundador/a o socios",
+    "Contratar talento": "Contratar talento",
+    "Volver al mercado laboral": "Volver al mercado laboral",
+    "Ganar visibilidad": "Ganar visibilidad",
+    "Aprender de gente de mi sector": "Aprender de gente de mi sector",
+    "Encontrar proveedores o partners": "Encontrar proveedores o partners",
+    "Mudarme de ciudad o país": "Mudarme de ciudad o país",
+    "Ninguno en concreto": "Ninguno en concreto",
+    "Mentoría en mi campo": "Mentoría en mi campo",
+    "Preparar entrevistas": "Preparar entrevistas",
+    "Presentar a gente de mi red": "Presentar a gente de mi red",
+    "Revisar CV, portfolio o perfil": "Revisar CV, portfolio o perfil",
+    "Dar trabajo o encargos": "Dar trabajo o encargos",
+    "Invertir o asesorar a startups": "Invertir o asesorar a startups"
+  }
+}

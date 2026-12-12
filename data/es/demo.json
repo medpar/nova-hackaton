@@ -1,0 +1,227 @@
+{
+  "enabled": true,
+  "memberId": "R201",
+  "name": "Mario",
+  "pinnedCircleId": "C38",
+  "member": {
+    "name": "Mario",
+    "role": "Fundador técnico, startup de software B2B con IA",
+    "city": "Madrid",
+    "area": "Software B2B con IA",
+    "seniority": "C-level",
+    "years": 5,
+    "headline": "Mario es fundador técnico en Madrid y desarrolla una startup de software B2B en fase inicial con agentes de IA.",
+    "situation": "En la veintena y con cinco años en software, programa el producto él mismo con un equipo pequeño y atiende a sus primeros clientes de pago. Aún no ha levantado financiación y quiere crear un proceso de ventas B2B repetible mientras prepara una primera ronda semilla en España.",
+    "needs": [
+      {
+        "id": "n1",
+        "text": "Consejo práctico para pasar de los primeros clientes de pago a un proceso de ventas B2B repetible, de un fundador que haya escalado y vendido una empresa de software B2B.",
+        "kind": "mentor"
+      },
+      {
+        "id": "n2",
+        "text": "Un relato sincero sobre levantar una primera ronda semilla en España y cómo funcionan los fondos semilla locales, de un fundador que haya cerrado una hace poco.",
+        "kind": "investment"
+      }
+    ],
+    "offers": [
+      {
+        "id": "o1",
+        "text": "La visión sincera de un fundador técnico joven sobre unirse a alguien con experiencia en producto, dónde buscan socios los fundadores técnicos y qué exige hoy desarrollar con agentes de IA.",
+        "kind": "insider_knowledge"
+      },
+      {
+        "id": "o2",
+        "text": "Ayuda práctica para diseñar y lanzar un producto basado en agentes de IA, incluida la revisión de una arquitectura técnica o de un MVP inicial.",
+        "kind": "mentoring"
+      },
+      {
+        "id": "o3",
+        "text": "Presentaciones directas con perfiles técnicos de la comunidad de IA y hackatones de Madrid.",
+        "kind": "introductions"
+      }
+    ],
+    "wantsToMeet": "Fundadores de software B2B que hayan escalado y vendido una empresa, y fundadores que hayan cerrado hace poco una primera ronda semilla en España.",
+    "tags": [
+      "b2b software",
+      "ai agents",
+      "technical founder",
+      "seed round",
+      "madrid"
+    ],
+    "id": "R201",
+    "source": "interview"
+  },
+  "row": {
+    "id": "R201",
+    "fecha_respuesta": "2026-12-12",
+    "idioma_respuesta": "es",
+    "nombre_ficticio": "Mario",
+    "ciudad": "Madrid",
+    "sector": "Software (B2B, agentes de IA)",
+    "rol_actual": "Fundador técnico",
+    "seniority": "",
+    "p01_situacion_laboral": "Fundador/a o socio/a",
+    "p02_situacion_detalle": "Fundador técnico de una startup en fase inicial de software B2B que crea productos con agentes de IA. Tiene sus primeros clientes de pago y aún no ha levantado financiación.",
+    "p09_reto_profesional": "Convertir los primeros clientes de pago en un proceso de ventas B2B repetible en lugar de venderlo todo personalmente, y preparar una primera ronda semilla en España en seis meses.",
+    "p10_objetivos": "Conseguir clientes; Levantar inversión",
+    "p11_conexiones_que_buscas": "Un fundador que haya escalado una empresa de software B2B más allá de la venta liderada por fundadores, y otro que haya cerrado hace poco una ronda semilla en España.",
+    "p22_puede_ayudar": "Mentoría en mi campo; Presentar a gente de mi red",
+    "p22_tema_mentoria": "Arquitectura de productos con agentes de IA y primeros MVP, y qué hace que un fundador técnico joven se sume a una startup.",
+    "p26_empresas_objetivo": "Empresas de software B2B que hayan pasado de la venta liderada por fundadores a un equipo comercial real, y fondos semilla que invierten activamente en España."
+  },
+  "rehearsedAnswers": [
+    {
+      "stageId": "current_situation",
+      "answer": "Soy fundador técnico en Madrid, tengo veintitantos años y llevo cinco en software. En mi startup hacemos software B2B con agentes de IA y programo yo mismo el producto con un equipo pequeño. Tenemos nuestros primeros clientes de pago y todavía no hemos levantado financiación."
+    },
+    {
+      "stageId": "need_and_goals",
+      "answer": "Dos cosas ahora mismo. Primero, convertir nuestros primeros clientes de pago en un proceso de ventas B2B repetible en vez de venderlo todo yo. Segundo, en los próximos seis meses tengo que prepararme para levantar nuestra primera ronda semilla en España."
+    },
+    {
+      "stageId": "people_to_meet",
+      "answer": "Me encantaría conocer a un fundador que de verdad haya escalado y vendido una empresa de software B2B y me cuente cómo hizo repetibles las ventas. También me gustaría charlar sin rodeos con otro fundador que haya cerrado una ronda semilla en España hace poco."
+    },
+    {
+      "stageId": "target_companies",
+      "answer": "Sobre todo empresas de software B2B que hayan pasado bien de vender solo los fundadores a tener un equipo comercial de verdad, para ver cómo estructuraron ese salto. Y en financiación, conocer por dentro los fondos semilla que invierten activamente en España ahora mismo."
+    },
+    {
+      "stageId": "what_you_give",
+      "answer": "La verdad, todavía estoy muy al principio, así que no siento que tenga grandes recetas que compartir. Sí puedo sentarme con alguien a revisar una arquitectura de agentes de IA o un primer MVP, porque es lo que diseño y lanzo todos los días."
+    }
+  ],
+  "links": [
+    {
+      "from": "R201",
+      "to": "R016",
+      "offerId": "o1",
+      "needId": "n1",
+      "score": 4,
+      "reason": "Mario da a Graham una visión sincera sobre cómo atraer a fundadores técnicos jóvenes, dónde buscan socios y qué implica desarrollar con agentes de IA."
+    },
+    {
+      "from": "R016",
+      "to": "R201",
+      "offerId": "o3",
+      "needId": "n1",
+      "score": 5,
+      "reason": "Graham escaló y vendió Flunpalia, una empresa de software B2B, así que puede aconsejar a Mario sobre cómo pasar a ventas B2B repetibles."
+    },
+    {
+      "from": "R017",
+      "to": "R201",
+      "offerId": "o1",
+      "needId": "n2",
+      "score": 5,
+      "reason": "Natalia cerró una ronda semilla en España en 2025 en Cendivia y puede dar a Mario un relato sincero sobre levantar financiación en el mercado local."
+    }
+  ],
+  "transcript": [
+    {
+      "role": "agent",
+      "text": "Hola, soy Tessa, de Orbit. Tardamos unos dos minutos y así encontramos tu círculo. Para empezar, ¿en qué punto estás ahora mismo con el trabajo?",
+      "at": 0
+    },
+    {
+      "role": "user",
+      "text": "Soy fundador técnico en Madrid, tengo veintitantos años y llevo cinco en software. En mi startup hacemos software B2B con agentes de IA y programo yo mismo el producto con un equipo pequeño. Tenemos nuestros primeros clientes de pago y todavía no hemos levantado financiación.",
+      "at": 9000
+    },
+    {
+      "role": "agent",
+      "text": "Vale, ya en marcha con clientes de pago. ¿Cuál es el mayor reto profesional que tienes entre manos ahora mismo?",
+      "at": 18000
+    },
+    {
+      "role": "user",
+      "text": "Dos cosas ahora mismo. Primero, convertir nuestros primeros clientes de pago en un proceso de ventas B2B repetible en vez de venderlo todo yo. Segundo, en los próximos seis meses tengo que prepararme para levantar nuestra primera ronda semilla en España.",
+      "at": 27000
+    },
+    {
+      "role": "agent",
+      "text": "Son dos prioridades muy claras. ¿A qué tipo de persona te gustaría conocer exactamente para ayudarte con eso?",
+      "at": 36000
+    },
+    {
+      "role": "user",
+      "text": "Me encantaría conocer a un fundador que de verdad haya escalado y vendido una empresa de software B2B y me cuente cómo hizo repetibles las ventas. También me gustaría charlar sin rodeos con otro fundador que haya cerrado una ronda semilla en España hace poco.",
+      "at": 45000
+    },
+    {
+      "role": "agent",
+      "text": "Esa visión de primera mano ayuda mucho. ¿Qué tipo de empresa o equipo te gustaría conocer por dentro?",
+      "at": 54000
+    },
+    {
+      "role": "user",
+      "text": "Sobre todo empresas de software B2B que hayan pasado bien de vender solo los fundadores a tener un equipo comercial de verdad, para ver cómo estructuraron ese salto. Y en financiación, conocer por dentro los fondos semilla que invierten activamente en España ahora mismo.",
+      "at": 63000
+    },
+    {
+      "role": "agent",
+      "text": "Genial, eso lo acota muy bien. Y ahora, dándole la vuelta, ¿en qué podrías ayudar tú a otra persona desde tu experiencia?",
+      "at": 72000
+    },
+    {
+      "role": "user",
+      "text": "La verdad, todavía estoy muy al principio, así que no siento que tenga grandes recetas que compartir. Sí puedo sentarme con alguien a revisar una arquitectura de agentes de IA o un primer MVP, porque es lo que diseño y lanzo todos los días.",
+      "at": 81000
+    },
+    {
+      "role": "agent",
+      "text": "No te quites mérito con eso. ¿Podrías también aconsejar desde tu punto de vista a otro fundador que esté empezando, o presentar a gente técnica de tu red en Madrid?",
+      "at": 90000
+    },
+    {
+      "role": "user",
+      "text": "De hecho, puedo darle a alguien con experiencia en producto una visión sincera sobre qué lleva a un fundador técnico joven a sumarse, dónde buscan socios los fundadores técnicos y qué implica hoy desarrollar con agentes de IA. También puedo presentar a gente técnica de la comunidad de IA y hackatones de Madrid.",
+      "at": 99000
+    },
+    {
+      "role": "agent",
+      "text": "Perfecto, ya tenemos todo lo que necesitamos. Tu perfil de Orbit está listo y estamos formando tu círculo ahora mismo. Nos vemos dentro.",
+      "at": 108000
+    }
+  ],
+  "circle": {
+    "name": "Fundadores, financiación y finanzas",
+    "summary": "Cinco fundadores y directivos financieros de Madrid, Barcelona y Valencia se reúnen en este círculo. Vicente ayuda a Raúl con la contratación en finanzas, Raúl y Graham abren contactos con inversores españoles a los fundadores, Natalia mentoriza a Graham y a Mario para levantar una ronda semilla en España, Graham aconseja a Mario sobre ventas B2B repetibles y Mario aporta a Graham la visión de un fundador técnico joven sobre asociarse y desarrollar con agentes de IA. La necesidad de Vicente de conectar con otros CFO de pymes industriales sigue abierta, así que Orbit busca un invitado externo a través de Nova Recruiter.",
+    "meeting": {
+      "title": "Primera reunión del círculo: ventas, financiación, contratación y homólogos en finanzas",
+      "agenda": [
+        "Cada miembro expone una necesidad y una oferta concreta en dos minutos",
+        "Validar las ocho conexiones sobre ventas, ronda semilla, contratación y socios técnicos",
+        "Acordar próximos pasos y confirmar las preguntas de Vicente para el invitado de Nova Recruiter"
+      ]
+    },
+    "briefs": {
+      "R040": {
+        "gives": "Vicente da a Raúl una visión sincera sobre contratar dirección financiera a partir de sus procesos de selección en Meveris, y ofrece al resto del círculo consejo sobre financiación bancaria y contactos en Grupo Tornal.",
+        "receives": "Vicente aún no tiene a nadie en la sala que le dé acceso a otros CFO de pymes industriales para comparar con franqueza condiciones bancarias, elección de ERP y salarios, ni un testimonio de interim manager, así que Orbit convoca a un invitado externo a través de Nova Recruiter.",
+        "settle": "Confirmar las dos o tres preguntas sobre financiación, ERP o salarios que Vicente más quiere resolver para que Orbit prepare bien al invitado de Nova Recruiter."
+      },
+      "R176": {
+        "gives": "Raúl da a Graham una vía directa a inversores en fase inicial a través de Quunsadia y a Natalia un primer contacto inversor allí, mientras ofrece al círculo mentoría en cuidados a domicilio y contactos en Quetesol.",
+        "receives": "Raúl recibe de Vicente una conversación sincera sobre dirección financiera basada en la contratación en Meveris, aunque su necesidad de inversores españoles que entiendan la economía de los cuidados y un crecimiento moderado sigue sin cubrir.",
+        "settle": "Confirmar si Raúl presentará a Graham en Quunsadia y si conoce un contacto europeo de Serie A más específico para Natalia."
+      },
+      "R016": {
+        "gives": "Graham da a Mario consejo práctico sobre ventas B2B y escalado tras crear y vender Flunpalia, facilita a Natalia presentaciones directas en su red de software e inversores de Barcelona y ofrece mentoría sobre cómo cerrar una startup.",
+        "receives": "Graham recibe de Mario una visión sincera sobre atraer a un cofundador técnico más joven y desarrollar con agentes de IA, además de una presentación a inversores de Raúl en Quunsadia y mentoría de Natalia sobre rondas semilla en España.",
+        "settle": "Confirmar si la lectura de Mario sobre dónde buscan los fundadores técnicos jóvenes y la presentación de Raúl en Quunsadia le bastan a Graham para probar su próximo proyecto B2B."
+      },
+      "R017": {
+        "gives": "Natalia da a Mario y a Graham mentoría sincera sobre levantar una ronda semilla en España tras su cierre de 2025 en Cendivia, y ofrece presentaciones en ad tech y un puesto de responsable de ventas en España.",
+        "receives": "Natalia recibe de Raúl un contacto inversor en fase inicial y de Graham presentaciones generales con inversores de Barcelona, aunque ninguno le da aún una presentación directa en un fondo europeo de Serie A de marketing o creadores.",
+        "settle": "Comprobar si alguien de la red de Graham en Barcelona o del círculo de Quunsadia de Raúl puede conectar a Natalia con un socio europeo de Serie A en marketing o economía de creadores."
+      },
+      "R201": {
+        "gives": "Mario da a Graham la visión sincera de un fundador técnico joven sobre unirse a alguien con experiencia en producto, dónde buscan socios los fundadores técnicos y qué exige hoy desarrollar con agentes de IA, mientras ofrece revisiones de MVP y presentaciones con perfiles técnicos en Madrid.",
+        "receives": "Mario recibe de Graham consejo práctico basado en Flunpalia para pasar de los primeros clientes de pago a ventas B2B repetibles, y de Natalia un relato sincero sobre cómo cerrar una ronda semilla en España.",
+        "settle": "Elegir el paso concreto de ventas B2B que Mario quiere desgranar primero con Graham y las preguntas clave sobre financiación semilla en España que quiere tratar con Natalia."
+      }
+    }
+  }
+}

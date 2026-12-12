@@ -61,12 +61,12 @@
     "sector": "Software (B2B, AI agents)",
     "rol_actual": "Technical founder",
     "seniority": "",
-    "p01_situacion_laboral": "Emprendedor/a",
+    "p01_situacion_laboral": "Fundador/a o socio/a",
     "p02_situacion_detalle": "Technical founder of an early B2B software startup building AI agent products. Has first paying customers and has not raised yet.",
     "p09_reto_profesional": "Turning first paying customers into a repeatable B2B sales process instead of selling everything personally, and preparing a first seed round in Spain within six months.",
-    "p10_objetivos": "Encontrar clientes; Levantar financiación",
+    "p10_objetivos": "Conseguir clientes; Levantar inversión",
     "p11_conexiones_que_buscas": "A founder who scaled a B2B software company past founder-led sales, and a founder who recently closed a seed round in Spain.",
-    "p22_puede_ayudar": "Revisión de arquitectura o MVP; Conexiones en la comunidad de IA de Madrid",
+    "p22_puede_ayudar": "Mentoría en mi campo; Presentar a gente de mi red",
     "p22_tema_mentoria": "Architecture of AI agent products and early MVPs, and what makes a young technical founder join a startup.",
     "p26_empresas_objetivo": "B2B software companies that moved from founder-led sales to a real sales team, and seed funds actively investing in Spain."
   },
@@ -181,7 +181,7 @@
     },
     {
       "role": "agent",
-      "text": "Perfect, we have everything we need. Your Orbit card is ready, and we're forming your circle right now. See you inside.",
+      "text": "Perfect, we have everything we need. Your Orbit profile is ready, and we're forming your circle right now. See you inside.",
       "at": 108000
     }
   ],
