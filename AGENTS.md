@@ -8,7 +8,7 @@ Team **Tokenmaxxers** (Mario, team lead, and Alonso) at the **Claude Community Ã
 
 Everything here exists to ship one thing by **Sunday 13 Dec, 15:30 CET**: a product that works live in a 5-minute demo. There is no "after the hackathon" to design for, so prefer the simplest thing that works on stage over anything extensible.
 
-**Current state:** the project idea is not chosen yet and there is no application code. [docs/product.md](docs/product.md) is the single source of truth for what we are building. Read it before writing product code; if it still says "not decided", help decide rather than inventing a product.
+**Current state:** the idea is chosen: **Orbit**, a voice interview that places each person in a circle of 3â€“5 where everyone gives something and receives something. There is no application code yet. [docs/product.md](docs/product.md) is the single source of truth for what we are building. Read it before writing product code.
 
 ## How the work is judged
 
@@ -47,7 +47,6 @@ These are not loaded automatically. Open the relevant file when the task calls f
 | [docs/dataset.md](docs/dataset.md) | You touch the data: schema, joins, value formats, caveats, query recipes. |
 | [docs/insights.md](docs/insights.md) | You need numbers or user problems for product decisions, copy, or the pitch. |
 | [docs/product.md](docs/product.md) | Always, before product work. Defines the idea, the demo script, scope and decisions. |
-| [docs/godfather_idea.md](docs/godfather_idea.md) | You weigh the candidate idea "Padrino" (career-change twins + receiver gatekeeper): research, 7 alternatives, demo script, business, risks. Proposal, not yet a decision. |
 | [docs/mcp-tools.md](docs/mcp-tools.md) | You call the Nova Recruiter MCP: all 165 tools, what each reads, writes or sends, the search criteria shape, costs and gotchas. |
 | [docs/agent-workflow.md](docs/agent-workflow.md) | You are planning how to split work, run parallel sessions, call the Claude API, or verify a change. |
 
