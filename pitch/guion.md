@@ -16,7 +16,7 @@ Antes de empezar: `npm run demo -- reset`. Pestaña 1: `localhost:3000/deck` (pu
 Al acabar: `Cmd+2`, pestaña de la demo.
 
 **0:44 – 1:00 · Demo: Nova House · Alonso**
-> This is Nova House with all 200 members. Claude read every need against every offer, returning 952 links with reasons. 634 were strong enough for our solver: 54 circles, 26 complete, 28 open.
+> This is Nova House with all 200 members. Claude judged 952 links with reasons across the community. Our solver could use 634, forming 54 circles: 26 complete, 28 with one open seat.
 
 Al acabar: `→`. Se abre la entrevista con "Mario" ya escrito.
 
@@ -43,7 +43,7 @@ Nadie habla por encima. Si el audio falla 10 segundos: clic en "Replay a saved i
 Tessa cierra la llamada y sale la pantalla de procesamiento.
 
 **2:50 – 3:05 · Pantalla de procesamiento · Alonso**
-> Claude reads the transcript and builds Mario's profile in Nova's schema, live. His circle comes from the same judge we ran on all 200 members, so every link carries Claude's reason.
+> Claude reads the transcript and builds Mario's profile live. The same judge checks his fit across 200 members. Our solver places him in a circle, and every link carries Claude's reason.
 
 Se abre sola la mesa: "Mario sits down with 4 people". Si no se abre, clic en "Present" arriba.
 
@@ -62,7 +62,7 @@ Con la mesa en pantalla:
 > And what Tessa dug out when I undersold myself: I review Graham's AI agents. Nobody asks a favour.
 
 **3:35 – 3:52 · `→` Asiento libre y Nova Recruiter · Alonso**
-> One seat stays open: Vicente, a Valencia CFO, needs industrial peers nobody inside has. Claude searched Nova Recruiter through the MCP and picked Luis Z., an industrial CFO in Sevilla. The invite stays a draft.
+> One seat stays open. Vicente, a Valencia CFO, needs industrial peers. Nobody inside fits. Claude searched Nova Recruiter through the MCP and picked Luis Z., an industrial CFO in Sevilla. The invite stays a draft.
 
 **3:52 – 4:02 · `→` Claude en la reunión · Alonso**
 > Then Claude mediates their first meeting with a brief on everyone. That part is a mock-up.
@@ -70,7 +70,7 @@ Con la mesa en pantalla:
 Al acabar: `Cmd+1`, pestaña del deck.
 
 **4:02 – 4:26 · → Diapositiva 4 · Alonso**
-> That open seat is the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni and companies. 28 of 54 circles have open seats, connecting Nova Recruiter to member growth. Why now? Models can interview and judge text, while AI messages broke cold asks.
+> Now the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni networks and companies. For growth, 28 of 54 circles have an open seat, drawing guests from Nova Recruiter. Why now? Models can interview and judge fit, while AI messages broke cold asks.
 
 **4:26 – 4:46 · → Diapositiva 5 · Mario**
 > Orbit runs live in English and Spanish, with no real users yet. 27 open seats are unsearched, invites are unsent, mediation is mocked. Next: pilot one Nova cohort and measure needs met. Gravity pairs two people. Orbit forms circles where nobody asks a favour.

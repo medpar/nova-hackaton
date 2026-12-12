@@ -4,7 +4,7 @@ The short version to read on stage, step by step, is [guion.md](guion.md). This 
 
 Five minutes for slides and live demo together. Two speakers: Mario and Alonso. The deck is `pitch/orbit-deck.pdf` (the file to upload) and, on stage, the same slides live at `/deck` in the app.
 
-The narrative, the slide text and this script were written with Gemini Neon (extra high) from `docs/product.md`, the dataset numbers and the real interface. Every number was recomputed from `scripts/kit.py stats` and `data/` on 12 Dec 2026.
+The narrative, the slide text and this script were written with Gemini Neon (extra high) from `docs/product.md`, the dataset numbers and the real interface. Its last pass checked every spoken block against the final slides and the stage view, and reworded four of Alonso's blocks (Nova House, processing, the guest and slide 4). Every number was recomputed from `scripts/kit.py stats` and `data/` on 12 Dec 2026.
 
 ## On stage
 
@@ -32,13 +32,13 @@ The narrative, the slide text and this script were written with Gemini Neon (ext
 | 1. Slide 1: Problem | 0:00 | 15 | Mario | 32 |
 | 2. Slide 2: User (R127) | 0:15 | 14 | Mario | 34 |
 | 3. Slide 3: Product and Orbit | 0:29 | 15 | Mario | 33 |
-| 4. Demo (a): Nova House | 0:44 | 16 | Alonso | 33 |
+| 4. Demo (a): Nova House | 0:44 | 16 | Alonso | 32 |
 | 5. Demo (b): Call connects | 1:00 | 5 | Alonso | 11 |
 | 6. Demo (b): Live call with Tessa | 1:05 | 105 | Mario (+ Tessa) | 136 |
 | 7. Demo (b to c): Processing wait | 2:50 | 15 | Alonso | 31 |
 | 8. Demo (c): The table and Mario's three links | 3:05 | 30 | Mario | 49 |
 | 9. Demo (d, e): Nova Recruiter guest and Claude mediating | 3:35 | 27 | Alonso | 51 |
-| 10. Slide 4: Business | 4:02 | 24 | Alonso | 52 |
+| 10. Slide 4: Business | 4:02 | 24 | Alonso | 53 |
 | 11. Slide 5: Next steps and close | 4:26 | 20 | Mario | 44 |
 | **Total** | **0:00 to 4:46** | **286 (4:46)** | **Mario + Alonso** | **506** |
 
@@ -65,9 +65,9 @@ Xosé Manuel's quote is on the organisers' own challenge slide. He fears being a
 `[Right arrow to Slide 3. At the end, switch to Tab 2.]`
 Hospitals use paired kidney exchange, part of the 2012 economics Nobel. Gravity pairs two people. Beside it, Orbit forms circles of 3 to 5 where nobody asks a favour. Alonso, show Nova House.
 
-**0:44 to 1:00 (16s) | Alonso | 33 words**
+**0:44 to 1:00 (16s) | Alonso | 32 words**
 `[Tab 2: /present?open=1, Nova House as a still with "200 members. 54 circles." At the end, right arrow or clicker: /interview opens with "Mario" prefilled.]`
-This is Nova House with all 200 members. Claude read every need against every offer, returning 952 links with reasons. 634 were strong enough for our solver: 54 circles, 26 complete, 28 open.
+This is Nova House with all 200 members. Claude judged 952 links with reasons across the community. Our solver could use 634, forming 54 circles: 26 complete, 28 with one open seat.
 
 **1:00 to 1:05 (5s) | Alonso | 11 words**
 `[On /interview, click "Start the interview". Stop speaking before Tessa starts.]`
@@ -98,7 +98,7 @@ Mario (19 words): Fair point. I can sit down with a founder and review their AI 
 
 **2:50 to 3:05 (15s) | Alonso | 31 words**
 `[Processing screen displays "Reading your interview transcript", "Building your profile", "Checking fit across 200 members", "Placing you in a circle".]`
-Claude reads the transcript and builds Mario's profile in Nova's schema, live. His circle comes from the same judge we ran on all 200 members, so every link carries Claude's reason.
+Claude reads the transcript and builds Mario's profile live. The same judge checks his fit across 200 members. Our solver places him in a circle, and every link carries Claude's reason.
 
 **3:05 to 3:35 (30s) | Mario | 49 words**
 `[The app opens the stage view on its own: "Mario sits down with 4 people", over the 3D table, with who each person is. Right arrow three times: Graham → Mario, Natalia → Mario, Mario → Graham, each with Claude's reason. If the handover does not happen, click "Present" at the top of the result page.]`
@@ -106,14 +106,14 @@ I sit down with four people. Graham scaled and sold a B2B company, so he helps m
 
 **3:35 to 4:02 (27s) | Alonso | 51 words**
 `[Right arrow: "Luis fits. Invitation drafted." (Vicente's need, the Nova Recruiter search with 500 profiles and the top five, Luis Z. at 83%). Then right arrow: "Claude runs the first meeting" (mock-up). Switch to Tab 1 at the end.]`
-One seat stays open: Vicente, a Valencia CFO, needs industrial peers nobody inside has. Claude searched Nova Recruiter through the MCP and picked Luis Z., an industrial CFO in Sevilla. The invite stays a draft.
+One seat stays open. Vicente, a Valencia CFO, needs industrial peers. Nobody inside fits. Claude searched Nova Recruiter through the MCP and picked Luis Z., an industrial CFO in Sevilla. The invite stays a draft.
 
 `[Right arrow]`
 Then Claude mediates their first meeting with a brief on everyone. That part is a mock-up.
 
-**4:02 to 4:26 (24s) | Alonso | 52 words**
+**4:02 to 4:26 (24s) | Alonso | 53 words**
 `[Tab 1, right arrow to Slide 4]`
-That open seat is the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni and companies. 28 of 54 circles have open seats, connecting Nova Recruiter to member growth. Why now? Models can interview and judge text, while AI messages broke cold asks.
+Now the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni networks and companies. For growth, 28 of 54 circles have an open seat, drawing guests from Nova Recruiter. Why now? Models can interview and judge fit, while AI messages broke cold asks.
 
 **4:26 to 4:46 (20s) | Mario | 44 words**
 `[Right arrow to Slide 5. Pause one beat before "Gravity pairs two people."]`
