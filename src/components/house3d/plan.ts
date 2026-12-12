@@ -82,12 +82,16 @@ function seating(kind: Kind, count: number) {
       1.04 * Math.sin((i * Math.PI * 2) / count),
       -1.04 * Math.cos((i * Math.PI * 2) / count),
     ]);
+  // A newcomer can take a fourth seat on the sofa side and a fifth chair at the rear lounge; the
+  // side seats of the default table would put them through the wall there.
   if (kind === "sofa")
     return [
       [-1.38, -0.46],
       [-1.38, 0.47],
       [0, -1.9],
-    ];
+      [1.25, 0],
+    ].slice(0, count);
+  if (kind === "rear") return [...sides.slice(0, 4), [0, 1.37], [-1.45, 0]].slice(0, count);
   if (kind === "pallet")
     return [
       [-1.42, 0.22],

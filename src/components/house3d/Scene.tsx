@@ -116,9 +116,15 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
       sit = 1,
       stride = 0,
       arrive = 0;
-    // At the table: the circle from above, close enough to read who sits where.
-    eye.set(1.37, 4.52, -43.49).add(shift);
-    target.set(4.03, 1.05, -43.32).add(shift);
+    // At the table: the circle from above, close enough to read who sits where. Milan has a
+    // framed shot; any other table is seen from straight above its street side, clear of walls.
+    if (walkable) {
+      eye.set(1.37, 4.52, -43.49).add(shift);
+      target.set(4.03, 1.05, -43.32).add(shift);
+    } else {
+      eye.set(plan.main.x, 5.6, plan.main.z + 2.3);
+      target.set(plan.main.x, 0.8, plan.main.z);
+    }
     if (entering) {
       const approach = ease((t - 0.76) / 3.29),
         turn = ease((t - 3.02) / 1.33),

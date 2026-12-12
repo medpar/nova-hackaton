@@ -76,7 +76,7 @@ const SECONDS = 4.2;
  * reads as a loop. A member the loop leaves without something to give or to
  * receive gets their strongest remaining link, and the newcomer keeps both of theirs.
  */
-export function storyLinks(members: Member[], links: Link[], keepFor?: string): Link[] {
+function storyLinks(members: Member[], links: Link[], keepFor?: string): Link[] {
   const ids = members.map((m) => m.id);
   const inside = new Set(ids);
   const best = new Map<string, Link>();
@@ -107,7 +107,7 @@ export function storyLinks(members: Member[], links: Link[], keepFor?: string): 
   return out;
 }
 
-export const kindName = (kind: string | undefined, kinds?: Record<string, string>) => {
+const kindName = (kind: string | undefined, kinds?: Record<string, string>) => {
   if (!kind) return "";
   const known = kinds?.[kind];
   if (known) return known;

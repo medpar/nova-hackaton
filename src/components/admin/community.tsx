@@ -2,12 +2,11 @@
 
 // Admin sections about the community: members, circles, matching, and guests from Nova Recruiter.
 import { X } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SolveStats } from "@/lib/matching";
 import type { Circle, Guest, Link as GiveLink, Member, Settings } from "@/lib/types";
 import { CircleDiagram } from "../circle-diagram";
-import { buttonClass, cx, plain } from "../style";
+import { cx, plain } from "../style";
 import { Avatar, Button, Dialog, Field, Input, Segmented, Select, Spinner, Switch, Textarea, useToast } from "../ui";
 import { Dot, KeyValues, Lines, MemberEditor, Panel, Stat, useAdmin, when } from "./kit";
 
