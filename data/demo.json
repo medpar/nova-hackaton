@@ -121,7 +121,7 @@
   "transcript": [
     {
       "role": "agent",
-      "text": "Hi, I'm Tessa, welcome to Orbit. What are you working on?",
+      "text": "Hi, I'm Tessa from Orbit. This is just a few quick questions. To start off, what are you working on these days?",
       "at": 0
     },
     {
@@ -131,7 +131,7 @@
     },
     {
       "role": "agent",
-      "text": "Paying customers, nice. What do you need help with?",
+      "text": "Not many startups make money before raising. So what's the main thing you need a hand with right now?",
       "at": 18000
     },
     {
@@ -141,7 +141,7 @@
     },
     {
       "role": "agent",
-      "text": "Who would you want to meet for that?",
+      "text": "Handling every sale yourself eats your whole week. Who do you wish you could sit down with for that?",
       "at": 36000
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       "role": "agent",
-      "text": "What companies or teams are you curious about?",
+      "text": "Yeah, fundraising advice goes stale fast. And what kind of companies or teams are you most curious about?",
       "at": 54000
     },
     {
@@ -161,7 +161,7 @@
     },
     {
       "role": "agent",
-      "text": "And what could you help someone else with?",
+      "text": "That shift trips up a lot of founders. Okay, so what's something you'd be happy helping someone else with?",
       "at": 72000
     },
     {
@@ -171,7 +171,7 @@
     },
     {
       "role": "agent",
-      "text": "That counts. Could you also advise someone or introduce Madrid builders?",
+      "text": "Most people don't want a playbook anyway. Could you also share some advice or introduce builders in Madrid?",
       "at": 90000
     },
     {
@@ -181,7 +181,7 @@
     },
     {
       "role": "agent",
-      "text": "All set. Your profile's ready, and your circle's forming.",
+      "text": "We've got plenty to work with. Your profile's ready now, and we're putting your circle together.",
       "at": 108000
     }
   ],

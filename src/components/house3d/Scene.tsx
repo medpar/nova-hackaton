@@ -9,7 +9,8 @@ import { dispose, PI } from "./geometry";
 import { guestSpot } from "./plan";
 import type { Copy, Plan, Density } from "./plan";
 
-export type Stage = { step: number; run: number; density: Density };
+// auto: after an interview the arrival plays by itself (entrance, house, walk) and stops on the exchanges.
+export type Stage = { step: number; run: number; density: Density; auto?: boolean };
 export type Pin = { x: number; y: number };
 export type View = { points: Record<string, Pin>; width: number; height: number; run: number };
 type Props = {
@@ -152,6 +153,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, el
       fov = 59 - 10 * pull;
     }
     cast.animate(t, density === "full", point, sit, stride, arrive);
+    if (stage.auto && ((step === 2 && t > 3) || (step === 3 && t > 12.4))) advance();
 
     if (changed && step === 2) {
       controls.enableDamping = false;

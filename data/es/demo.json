@@ -121,7 +121,7 @@
   "transcript": [
     {
       "role": "agent",
-      "text": "Hola, soy Tessa, de Orbit. Encantada de conocerte. ¿En qué trabajas ahora?",
+      "text": "Hola, soy Tessa, de Orbit. Son solo unas preguntas rápidas. Para empezar, ¿a qué te dedicas y en qué momento profesional estás?",
       "at": 0
     },
     {
@@ -131,7 +131,7 @@
     },
     {
       "role": "agent",
-      "text": "Ya facturando. ¿En qué te vendría bien una mano?",
+      "text": "Pocas startups facturan sin dinero de fuera. Oye, ¿en qué te vendría mejor una mano ahora mismo?",
       "at": 18000
     },
     {
@@ -141,7 +141,7 @@
     },
     {
       "role": "agent",
-      "text": "¿A quién te gustaría conocer para eso?",
+      "text": "Vender a pulmón te come la semana entera. ¿Con qué tipo de persona te gustaría sentarte a hablar de eso?",
       "at": 36000
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       "role": "agent",
-      "text": "¿Qué empresas o equipos te interesan más?",
+      "text": "Sí, en financiación los consejos caducan rápido. ¿Y qué empresas o equipos te apetece conocer más de cerca?",
       "at": 54000
     },
     {
@@ -161,7 +161,7 @@
     },
     {
       "role": "agent",
-      "text": "¿Y tú con qué podrías ayudar a alguien?",
+      "text": "Ese salto se les atraganta a muchos fundadores. Vale, ¿en qué te verías ayudando tú a otra persona?",
       "at": 72000
     },
     {
@@ -171,7 +171,7 @@
     },
     {
       "role": "agent",
-      "text": "No es poco. ¿Podrías aconsejar también o presentar gente en Madrid?",
+      "text": "A ver, casi nadie busca grandes recetas. ¿Podrías también aconsejar en algo o presentar a gente de Madrid?",
       "at": 90000
     },
     {
@@ -181,7 +181,7 @@
     },
     {
       "role": "agent",
-      "text": "Tu perfil está listo y estamos formando tu círculo.",
+      "text": "Con esto ya tenemos de sobra. Tu perfil está listo y estamos formando tu círculo.",
       "at": 108000
     }
   ],

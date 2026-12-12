@@ -51,13 +51,14 @@ function Tour({ copy, demo, lang }: Props) {
   // ?bare draws the 3D alone, without any interface, for still images.
   const [bare, setBare] = useState(false);
   const go = useCallback(
-    (step: number) => {
+    (step: number, auto = false) => {
       close();
-      setStage((s) => ({ ...s, step, run: s.run + 1 }));
+      // Choosing a scene by hand ends the automatic arrival; it also ends by itself on the exchanges.
+      setStage((s) => ({ ...s, step, run: s.run + 1, auto: auto && s.auto && step < 4 }));
     },
     [close],
   );
-  const advance = useCallback(() => go((stage.step % 6) + 1), [go, stage.step]);
+  const advance = useCallback(() => go((stage.step % 6) + 1, true), [go, stage.step]);
   useEffect(() => {
     let active = true;
     const params = new URLSearchParams(location.search);
@@ -73,6 +74,7 @@ function Tour({ copy, demo, lang }: Props) {
           step: [1, 2, 3, 4, 5, 6].includes(step) ? step : 1,
           run: 1,
           density: params.get("density") === "focus" ? "focus" : DENSITY,
+          auto: params.has("interview") || params.has("auto"),
         });
       })
       .catch(() => {

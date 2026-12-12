@@ -47,6 +47,9 @@ async function main() {
   const finished = await post("/api/interview", { action: "finish", id: started.json.id, transcript: saved.json.transcript, replay: true });
   check("interview finishes in the pinned room", finished.json.circleId === demo.pinnedCircleId, finished.json.error ?? finished.json.circleId);
 
+  const arrival = await fetch(`${base}/house-3d?interview=${started.json.id}`);
+  check("finished interview opens the 3D house", arrival.status === 200 && new URL(arrival.url).pathname === "/house-3d", new URL(arrival.url).pathname);
+
   const room = await get(`/api/circle?interview=${started.json.id}`);
   const links: { from: string; to: string }[] = room.circle?.links ?? [];
   check("demo member gives", links.some((l) => l.from === demo.memberId));

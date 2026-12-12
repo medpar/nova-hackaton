@@ -34,8 +34,8 @@ What that means for day-to-day decisions:
 | `scripts/kit.py` | Stdlib-only helper to query the dataset (stats, one person, warm paths, interview prompt). |
 | `.mcp.json` | Shared MCP config: `nova-recruiter` (Nova Recruiter staging, OAuth). Connection steps in [docs/agent-workflow.md](docs/agent-workflow.md#nova-recruiter-mcp). |
 | `Nova_Hackathon_The_Challenge.pdf` | The official challenge slides. Summarised in `docs/hackathon-brief.md`. |
-| `src/app/` | Next.js App Router pages: `/` landing, `/interview`, `/circle`, `/house` (2D floor), `/admin`, `/deck` (the pitch slides), `/present` (the stage view, one full-screen frame per click: `?open=1` is the house before the interview and leads to `/interview`, the default is the short run after it, `?full=1` shows every frame for questions; stills of the 3D in `public/present/`), and `api/*` routes. |
-| `src/app/house-3d/`, `src/components/house3d/` | Nova House in React Three Fiber at `/house-3d`. See `LAYOUT.md` for the plan, `presenter.ts` for appearance and `data/copy.json` → `house3d` for both languages. Space advances, R restarts and 1–6 select scenes. |
+| `src/app/` | Next.js App Router pages: `/` landing, `/interview`, `/circle`, `/house` (2D floor), `/admin`, `/deck` (the pitch slides), `/present` (the stage view, one full-screen frame per click: `?open=1` is the house before the interview and leads to `/interview`, the default is the short run (no longer opened by the interview, which now ends in `/house-3d`), `?full=1` shows every frame for questions; stills of the 3D in `public/present/`), and `api/*` routes. |
+| `src/app/house-3d/`, `src/components/house3d/` | Nova House in React Three Fiber at `/house-3d`. See `LAYOUT.md` for the plan, `presenter.ts` for appearance and `data/copy.json` → `house3d` for both languages. Space advances, R restarts and 1–6 select scenes. A finished interview lands here (`?interview=iv_…`) and the arrival plays by itself up to the exchanges; `?auto` does the same without an interview. |
 | `src/lib/` | Server logic: `claude.ts` (all Claude calls), `cards.ts`, `matching.ts` (solver), `interview.ts`, `eleven.ts` (voice agent), `nova.ts` (Nova Recruiter MCP client), `store.ts` (reads and writes `data/`). |
 | `src/components/` | UI. `orb.tsx` (WebGL orb), `circle-diagram.tsx`, `interview-room.tsx`, `landing-diagrams.tsx`, `admin/`. |
 | `data/` | Derived data built from the kit by the scripts: member cards, judged links, circles, stats, the interview format, the demo run, guests, saved Nova Recruiter results, and `copy.json` (all interface text). Committed. |
@@ -68,7 +68,7 @@ python3 scripts/kit.py interview R129   # ready-to-paste persona interview promp
 
 ```bash
 npm run dev                         # the app at http://localhost:3000
-npm run smoke                       # proves the demo path against the running dev server (22 checks, including the final reset)
+npm run smoke                       # proves the demo path against the running dev server (23 checks, including the final reset)
 npm run typecheck && npm run lint && npm run build
 npm run precompute -- all           # rebuild data/ from the kit (Claude calls; resumable, see the script header)
 npm run agent -- push               # create or update the ElevenLabs interviewers (one per language) from the interview formats

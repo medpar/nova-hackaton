@@ -44,6 +44,7 @@ import type { Lang, Member, SurveyRow, TranscriptTurn } from "@/lib/types";
 import { GiveGetCard } from "./give-get-card";
 import { LangSwitch } from "./lang-switch";
 import { Orb, type OrbState } from "./orb";
+import { playDone, playTick, primeSfx } from "@/components/sfx";
 import { cx } from "./style";
 import { Avatar, Button, Dialog, IconButton, Input, Spinner, Wordmark } from "./ui";
 
@@ -177,6 +178,7 @@ function Room({ config }: { config: InterviewConfig }) {
       finishing.current = true;
       setPhase("building");
       setBuildStep(0);
+      router.prefetch("/house-3d"); // the 3D bundle loads while the steps tick
       const stepper = setInterval(() => setBuildStep((s) => Math.min(s + 1, config.buildingSteps.length - 1)), 1300);
       try {
         const [out] = await Promise.all([
@@ -192,7 +194,8 @@ function Room({ config }: { config: InterviewConfig }) {
         ]);
         clearInterval(stepper);
         setBuildStep(config.buildingSteps.length);
-        router.push(`/circle?interview=${out.id}`);
+        // The house seats the member in 3D; it sends anyone it cannot seat to their circle page.
+        router.push(`/house-3d?interview=${out.id}`);
       } catch (err) {
         clearInterval(stepper);
         finishing.current = false;
@@ -264,6 +267,7 @@ function Room({ config }: { config: InterviewConfig }) {
 
   // ---- joining ----
   const join = async (want: Channel) => {
+    primeSfx(); // this click is what later lets the placement ticks sound
     setJoining(want);
     setNotice(null);
     try {
@@ -370,6 +374,7 @@ function Room({ config }: { config: InterviewConfig }) {
   };
 
   const hangUp = () => {
+    primeSfx();
     setConfirmEnd(false);
     const said = turnsRef.current.filter((t) => t.role === "user").length;
     if (channel === "voice" || channel === "text") {
@@ -388,6 +393,13 @@ function Room({ config }: { config: InterviewConfig }) {
     }
     void finish({ conversationId: channel === "voice" || channel === "text" ? safeId(conversation) : null });
   };
+
+  // ---- a tick for each placement step as it completes, and a chime when the circle is ready ----
+  useEffect(() => {
+    if (phase !== "building" || buildStep === 0) return;
+    playTick(buildStep - 1);
+    if (buildStep >= config.buildingSteps.length) playDone();
+  }, [phase, buildStep, config.buildingSteps.length]);
 
   // ---- timer, camera ----
   useEffect(() => {

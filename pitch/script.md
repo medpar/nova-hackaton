@@ -9,7 +9,7 @@ The narrative, the slide text and this script were written with Gemini Neon (ext
 ## On stage
 
 - Tab 1: `http://localhost:3000/deck` (or `https://orbit-networking.vercel.app/deck` once deployed). `F` for full screen, arrow keys or a clicker to move, `1` to `5` to jump.
-- Tab 2: `http://localhost:3000/present?open=1`, after `npm run demo -- reset`. It shows Nova House as a still; the next click opens `/interview` with the name prefilled, and when the interview ends the app goes straight to the stage view (`/present`). In the stage view, the arrow keys or the clicker move one frame at a time and the buttons at the bottom right jump to a part.
+- Tab 2: `http://localhost:3000/present?open=1`, after `npm run demo -- reset`. It shows Nova House as a still; the next click opens `/interview` with the name prefilled, and when the interview ends the app goes straight to the 3D house (`/house-3d`), which plays the arrival by itself and stops on the exchanges; Space moves on to the guest and the mediator. The stage view (`/present`) is no longer opened by the interview: open it by hand if you want it. In the stage view, the arrow keys or the clicker move one frame at a time and the buttons at the bottom right jump to a part.
 - Tab 3, for questions: `http://localhost:3000/present?full=1` (every frame: placement, the house, all five links, the full Nova Recruiter search, the meeting) and `/house-3d` for the 3D tour.
 - Rehearse with a stopwatch. The plan is 4:46, which leaves 14 seconds of margin, and it only holds if each interview answer stays near 10 to 15 seconds.
 
@@ -148,7 +148,7 @@ They wait for the next batch or seed new open circles that pull matched guests t
 ## Risks
 
 1. **Tessa's live call runs past 3:00 or stalls on stage audio:** rehearse Mario's 10 to 15 second answers, click `Replay a saved interview` if audio stalls for 10 seconds, and enforce the 3:00 cut (one link, then the guest and the meeting).
-2. **The handover to the stage view does not happen:** it only happens after opening `/present?open=1` in that browser. If the result page appears instead, click `"Present"` at the top. The stage view uses still images, so nothing 3D runs during the pitch.
+2. **The 3D house does not load after the interview:** the page offers the 2D house; `/present` (still images, nothing 3D) tells the same story and is the fallback.
 3. **Opening slides steal time from the live demo:** keep one entrance per slide with zero mid-slide clicks and cross into Tab 2 by 0:45.
 4. **Simulated survey answers sound like validated demand:** say "simulated" aloud on Slide 1 (the slides no longer carry a simulated-data footnote, so the spoken word is the only caveat), and state clearly on Slide 5 that there are no real users yet.
 5. **Nova jurors hear Orbit as a replacement for Gravity:** state explicitly on Slides 3 and 4 that Orbit sits beside Gravity as a group format for specific needs while Gravity keeps weekly 1-on-1 discovery.
