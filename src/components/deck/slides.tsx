@@ -43,7 +43,7 @@ function Frame({ n, total, children }: { n: number; total: number; children: Rea
     <div className="absolute inset-0 bg-paper text-ink">
       <Wordmark className="absolute right-[112px] top-[88px] text-[30px] leading-none" />
       {children}
-      <span className="tabular absolute bottom-[58px] right-[112px] text-[22px] leading-none text-faint">
+      <span className="tabular absolute bottom-[58px] right-[112px] text-[26px] leading-none text-faint">
         {n} / {total}
       </span>
     </div>
@@ -125,7 +125,7 @@ export function ProblemSlide({ copy, people, n, total }: { copy: DeckCopy["probl
   const lines = copy.headline.split(/(?<=\.)\s+/);
   return (
     <Frame n={n} total={total}>
-      <div className="absolute left-[112px] top-[258px] w-[940px]">
+      <div className="absolute left-[112px] top-[272px] w-[940px]">
         <h1 className="-ml-[5px] text-[108px] font-semibold leading-[0.98] tracking-[-0.05em]">
           {lines.map((line, i) => (
             <span key={line} className="rise block whitespace-nowrap" style={at(i * 900)}>
@@ -138,7 +138,7 @@ export function ProblemSlide({ copy, people, n, total }: { copy: DeckCopy["probl
             {copy.support}
           </p>
         )}
-        <div className="mt-[76px] grid grid-cols-2 gap-x-10 border-t border-line-strong pt-10">
+        <div className="mt-[104px] grid grid-cols-2 gap-x-10">
           {copy.numbers.map((num, i) => (
             <div key={num.value} className="rise" style={at(2300 + i * 220)}>
               <div className="tabular text-[64px] font-semibold leading-none tracking-[-0.045em]">{num.value}</div>
@@ -163,7 +163,7 @@ export function UserSlide({ copy, person, n, total }: { copy: DeckCopy["user"]; 
         <blockquote className="rise text-[88px] font-medium leading-[1.06] tracking-[-0.04em] text-dim [text-wrap:balance]" style={at(300)}>
           “{copy.quote}”
         </blockquote>
-        <figcaption className="rise mt-9 flex items-center gap-5 text-[28px]" style={at(700)}>
+        <figcaption className="rise mt-9 flex items-center gap-5 text-[26px]" style={at(700)}>
           <span className="grid size-[68px] place-items-center rounded-full text-[25px] font-semibold" style={{ background: t.bg, color: t.fg }}>
             {initials(person.name)}
           </span>
@@ -243,11 +243,11 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
     const anchor = place === "left" ? "end" : place === "right" ? "start" : "middle";
     return (
       <g key={`${seat.id}-name`} className="fade" style={at(delay)}>
-        <text x={x} y={y} textAnchor={anchor} fontSize={28} fontWeight={600} fill={color}>
+        <text x={x} y={y} textAnchor={anchor} fontSize={26} fontWeight={600} fill={color}>
           {seat.name}
         </text>
         {sub && (
-          <text x={x} y={y + 34} textAnchor={anchor} fontSize={24} fill={color}>
+          <text x={x} y={y + 34} textAnchor={anchor} fontSize={26} fill={color}>
             {sub}
           </text>
         )}
@@ -269,7 +269,7 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
       </div>
       <a
         href={copy.button_url}
-        className="rise absolute left-[112px] top-[826px] inline-flex h-[76px] items-center whitespace-nowrap rounded-full bg-ink px-11 text-[28px] font-medium text-white transition-[background-color] duration-150 hover:bg-black/80"
+        className="rise absolute left-[112px] top-[826px] inline-flex h-[76px] items-center whitespace-nowrap rounded-full bg-ink px-11 text-[26px] font-medium text-white transition-[background-color] duration-150 hover:bg-black/80"
         style={at(3200)}
       >
         {copy.button}
@@ -338,21 +338,21 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
 export function BusinessSlide({ copy, n, total }: { copy: DeckCopy["business"]; n: number; total: number }) {
   // Who pays, as orbits widening from the first community. Each name sits in its own band, clear of the lines.
   const C = { x: 1438, y: 556 };
-  const radii = [124, 226, 328];
+  const radii = [160, 250, 340];
   const [core, ...outer] = copy.orbits;
   return (
     <Frame n={n} total={total}>
       <Headline className="max-w-[1400px] text-[76px]">{unbroken(copy.headline)}</Headline>
-      <div className="absolute left-[112px] top-[300px] w-[760px]">
+      <div className="absolute left-[112px] top-[300px] w-[820px]">
         <div className="rise" style={at(300)}>
-          <div className="tabular text-[80px] font-semibold leading-none tracking-[-0.045em]">{copy.figure.value}</div>
-          <div className="mt-4 text-[28px] leading-snug text-dim">{copy.figure.label}</div>
+          <div className="tabular text-[64px] font-semibold leading-none tracking-[-0.045em]">{copy.figure.value}</div>
+          <div className="mt-4 text-[26px] leading-snug text-dim">{copy.figure.label}</div>
         </div>
         <div className="mt-14">
           {copy.rows.map((row, i) => (
             <div key={row.title} className="rise border-t border-line-strong pb-9 pt-7" style={at(550 + i * 250)}>
               <div className="text-[26px] text-dim">{row.title}</div>
-              <div className="mt-2 text-[38px] font-medium leading-[1.16] tracking-[-0.02em]">{row.line}</div>
+              <div className="mt-2 text-[40px] font-medium leading-[1.15] tracking-[-0.02em]">{row.line}</div>
             </div>
           ))}
         </div>
@@ -362,17 +362,17 @@ export function BusinessSlide({ copy, n, total }: { copy: DeckCopy["business"]; 
         <circle cx={C.x} cy={C.y} r={radii[1]} fill="none" stroke={INK} strokeOpacity={0.42} strokeWidth={2.5} className="fade" style={at(1700)} />
         <g className="fade" style={at(1000)}>
           <circle cx={C.x} cy={C.y} r={radii[0]} fill="var(--color-nova-wash)" stroke={DEEP} strokeWidth={2.5} />
-          <text x={C.x} y={C.y + (core?.note ? 2 : 14)} textAnchor="middle" fontSize={42} fontWeight={600} fill={INK} letterSpacing="-0.02em">
+          <text x={C.x} y={C.y + (core?.note ? -4 : 14)} textAnchor="middle" fontSize={40} fontWeight={600} fill={INK} letterSpacing="-0.02em">
             {core?.name}
           </text>
           {core?.note && (
-            <text x={C.x} y={C.y + 38} textAnchor="middle" fontSize={21} fill={DEEP}>
+            <text x={C.x} y={C.y + 38} textAnchor="middle" fontSize={26} fill={DEEP}>
               {core.note}
             </text>
           )}
         </g>
         {outer.map((orbit, i) => (
-          <text key={orbit.name} x={C.x} y={C.y - (radii[i] + radii[i + 1]) / 2 + 10} textAnchor="middle" fontSize={28} fontWeight={500} fill={INK} className="fade" style={at(1900 + i * 600)}>
+          <text key={orbit.name} x={C.x} y={C.y - (radii[i] + radii[i + 1]) / 2 + 9} textAnchor="middle" fontSize={26} fontWeight={500} fill={INK} className="fade" style={at(1900 + i * 600)}>
             {orbit.name}
           </text>
         ))}
@@ -400,9 +400,9 @@ export function NextSlide({ copy, n, total }: { copy: DeckCopy["next"]; n: numbe
       </ol>
       <figure className="rise absolute left-[1024px] top-[300px]" style={at(300)}>
         <Shot src="/deck/call.png" alt={copy.caption} width={784} height={490} position="left top" />
-        <figcaption className="mt-5 text-[24px] leading-none text-dim">{copy.caption}</figcaption>
+        <figcaption className="mt-5 text-[26px] leading-none text-dim">{copy.caption}</figcaption>
       </figure>
-      <p className="rise absolute left-[112px] top-[896px] whitespace-nowrap text-[46px] font-semibold leading-none tracking-[-0.035em]" style={at(1500)}>
+      <p className="rise absolute left-[112px] top-[892px] whitespace-nowrap text-[52px] font-semibold leading-none tracking-[-0.04em]" style={at(1500)}>
         {copy.closing_line}
       </p>
     </Frame>

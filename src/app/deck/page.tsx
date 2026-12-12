@@ -18,6 +18,7 @@ const DECK_CSS = `
 .deck[data-print] [data-active] :is(.rise, .fade, .draw) { animation: none; }
 .deck[data-print] .live { display: none; }
 .deck[data-print] .animate-orbit { animation: none; }
+.deck .animate-float { animation: none; }
 @keyframes deck-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes deck-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes deck-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
