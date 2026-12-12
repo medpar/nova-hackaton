@@ -176,7 +176,8 @@
     "invite_could_give": "Lo que podría ofrecer",
     "invite_search": "Búsqueda que escribió Claude para Nova Recruiter",
     "invite_profile": "Perfil",
-    "invite_open": "Abrir en Nova Recruiter"
+    "invite_open": "Abrir en Nova Recruiter",
+    "present": "Presentar"
   },
   "exchange": {
     "heading": "Por qué el uno a uno falla y el círculo funciona",
@@ -310,5 +311,50 @@
     "Revisar CV, portfolio o perfil": "Revisar CV, portfolio o perfil",
     "Dar trabajo o encargos": "Dar trabajo o encargos",
     "Invertir o asesorar a startups": "Invertir o asesorar a startups"
+  },
+  "present": {
+    "steps": [
+      "Emparejamiento",
+      "Nova House",
+      "La mesa",
+      "El círculo",
+      "Asiento libre",
+      "Primera reunión"
+    ],
+    "hint": "Siguiente",
+    "empty": "Todavía no hay ningún círculo que presentar.",
+    "close": "Cerrar",
+    "match_title": "Dónde encaja {{name}}",
+    "match_needs": "necesidades de la entrevista",
+    "match_offers": "ofertas de {{n}} miembros de la red",
+    "match_links": "vínculos dentro de un círculo, cada uno con su motivo",
+    "match_room": "Sala {{id}} · {{name}}",
+    "house_title": "{{members}} miembros. {{circles}} círculos.",
+    "house_sub": "En cada círculo, cada persona da algo y recibe algo.",
+    "house_complete": "círculos completos",
+    "house_open": "con un asiento libre",
+    "house_you": "{{name}} · sala {{id}}",
+    "table_title": "{{name}} se sienta con {{n}} personas",
+    "table_open": "Asiento libre",
+    "circle_eyebrow": "Quién ayuda a quién · {{i}} de {{n}}",
+    "why": "Por qué encaja",
+    "guest_title_0": "Queda un asiento libre",
+    "guest_title_1": "Orbit busca en Nova Recruiter",
+    "guest_title_2": "{{name}} encaja. Invitación redactada.",
+    "guest_need": "Qué necesita {{name}}",
+    "guest_source": "Nova Recruiter · MCP",
+    "guest_profiles": "perfiles encontrados",
+    "guest_saved": "Búsqueda escrita por Claude y lanzada en Nova Recruiter el {{date}}",
+    "guest_why": "Por qué {{name}}",
+    "guest_invite": "Invitación redactada, sin enviar",
+    "guest_read": "leerla",
+    "meet_title": "Claude dirige la primera reunión",
+    "meet_sub": "Tiene una ficha de cada persona en la mesa: qué da, qué recibe y qué hay que cerrar.",
+    "meet_agenda": "Agenda · 30 minutos",
+    "meet_line": "{{name}}, tus cinco minutos.",
+    "gives": "da",
+    "gets": "recibe",
+    "open_seat": "Asiento libre",
+    "mockup": "Mock-up"
   }
 }

@@ -48,6 +48,8 @@ function Tour({ copy, demo, lang }: Props) {
     setGuest(false);
   }, []);
   const [meter, setMeter] = useState(false);
+  // ?bare draws the 3D alone, without any interface, for still images.
+  const [bare, setBare] = useState(false);
   const go = useCallback(
     (step: number) => {
       close();
@@ -65,6 +67,7 @@ function Tour({ copy, demo, lang }: Props) {
         if (!active) return;
         setLayout(plan(data, demo));
         setMeter(params.has("fps"));
+        setBare(params.has("bare"));
         const step = Number(params.get("step"));
         setStage({
           step: [1, 2, 3, 4, 5, 6].includes(step) ? step : 1,
@@ -112,6 +115,8 @@ function Tour({ copy, demo, lang }: Props) {
       >
         <Scene project={project} plan={layout} sign={c.signs} stage={stage} advance={advance} />
       </Canvas>
+      {!bare && (
+        <>
       {overlay && step === 2 && <Markers {...overlay} dense={dense} onRoom={setRoom} onGuest={() => setGuest(true)} />}
       {overlay && step === 4 && <Exchange {...overlay} onGuest={() => go(5)} />}
       {overlay && step === 5 && <Lobby {...overlay} onGuest={() => setGuest(true)} />}
@@ -220,6 +225,8 @@ function Tour({ copy, demo, lang }: Props) {
           </>
         )}
       </div>
+        </>
+      )}
     </main>
   );
 }

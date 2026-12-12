@@ -176,7 +176,8 @@
     "invite_could_give": "What they could give",
     "invite_search": "Search Claude wrote for Nova Recruiter",
     "invite_profile": "Profile",
-    "invite_open": "Open on Nova Recruiter"
+    "invite_open": "Open on Nova Recruiter",
+    "present": "Present"
   },
   "admin_ui": {
     "sections": [
@@ -514,5 +515,50 @@
       "noGuest": "Sin invitados en la entrada",
       "focusCount": "visibles"
     }
+  },
+  "present": {
+    "steps": [
+      "Placement",
+      "Nova House",
+      "The table",
+      "The circle",
+      "Open seat",
+      "First meeting"
+    ],
+    "hint": "Next",
+    "empty": "There is no circle to present yet.",
+    "close": "Close",
+    "match_title": "Where {{name}} fits",
+    "match_needs": "needs from the interview",
+    "match_offers": "offers from {{n}} members in the network",
+    "match_links": "links into one circle, each with a reason",
+    "match_room": "Room {{id}} · {{name}}",
+    "house_title": "{{members}} members. {{circles}} circles.",
+    "house_sub": "In every circle, each person gives something and gets something.",
+    "house_complete": "complete circles",
+    "house_open": "with one open seat",
+    "house_you": "{{name}} · room {{id}}",
+    "table_title": "{{name}} sits down with {{n}} people",
+    "table_open": "Open seat",
+    "circle_eyebrow": "Who helps whom · {{i}} of {{n}}",
+    "why": "Why it fits",
+    "guest_title_0": "One seat is still open",
+    "guest_title_1": "Orbit searches Nova Recruiter",
+    "guest_title_2": "{{name}} fits. Invitation drafted.",
+    "guest_need": "What {{name}} needs",
+    "guest_source": "Nova Recruiter · MCP",
+    "guest_profiles": "profiles found",
+    "guest_saved": "Search written by Claude, run on Nova Recruiter on {{date}}",
+    "guest_why": "Why {{name}}",
+    "guest_invite": "Invitation drafted, not sent",
+    "guest_read": "read it",
+    "meet_title": "Claude runs the first meeting",
+    "meet_sub": "It holds a brief on everyone at the table: what they give, what they get, what to settle.",
+    "meet_agenda": "Agenda · 30 minutes",
+    "meet_line": "{{name}}, your five minutes.",
+    "gives": "gives",
+    "gets": "gets",
+    "open_seat": "Open seat",
+    "mockup": "Mock-up"
   }
 }

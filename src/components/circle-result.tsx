@@ -48,6 +48,11 @@ export function CircleResult({ circle, members, guests, me, copy, circleCopy, ki
           </Link>
           <div className="flex items-center gap-4">
             <LangSwitch lang={lang} />
+            {circle && (
+              <Link href={`/present${me ? `?member=${me.id}` : ""}`} className={buttonClass("secondary", "sm")}>
+                {copy.present}
+              </Link>
+            )}
             <Link href={houseUrl} className={buttonClass("primary", "sm")}>
               {copy.enter_house} <ArrowUpRight className="size-4" />
             </Link>

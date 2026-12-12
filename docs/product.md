@@ -136,6 +136,7 @@ Newest first. One line each: date, the decision, the reason.
 
 | When | Decision | Why |
 |---|---|---|
+| Sat 12 Dec | The live demo after the interview runs on `/present`: placement, the house as a still, the table, the circle one link at a time, the open seat filled through Nova Recruiter, and Claude mediating. The 3D tour stays, but it is not driven on stage. | The cinematic 3D read as a game and crowded the screen; the jury needs a serious, readable story in large type. |
 | Sat 12 Dec | Start with all 54 circles and keep a 17-circle Focus option for rehearsal. The final stage preference is open. | The full view shows the scale of the network. Focus leaves more space around the presenter without changing the counters. |
 | Sat 12 Dec | Deck cut down after Mario's review: two diagrams (the demo circle on slide 3, who pays as widening orbits on slide 4) and one screenshot (the interview on slide 5). Problem and user slides are type only. The Orbit mark sits top right and the slides carry no footnotes, so the speakers say "simulated" aloud. | The first version had too much text and repeated node-and-arrow diagrams. The speakers carry the detail. |
 | Sat 12 Dec | Pitch deck: five slides (problem, user, product, business, next steps) built as the `/deck` route and exported to `pitch/orbit-deck.pdf`. Opening line: "You need them. They don't need you." The slide text and the script were written with Gemini Neon. | Same design system and real data as the product, one browser on stage, and the PDF is the hand-in. Slide text lives in `data/deck.json`. |
