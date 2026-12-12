@@ -121,7 +121,7 @@
   "transcript": [
     {
       "role": "agent",
-      "text": "Hi, I'm Tessa from Orbit. This takes about two minutes so we can find your circle. To start, what does your work look like right now?",
+      "text": "Hi, I'm Tessa, welcome to Orbit. What are you working on?",
       "at": 0
     },
     {
@@ -131,7 +131,7 @@
     },
     {
       "role": "agent",
-      "text": "Got it, already live with paying customers. What's the biggest professional challenge on your plate at the moment?",
+      "text": "Paying customers, nice. What do you need help with?",
       "at": 18000
     },
     {
@@ -141,7 +141,7 @@
     },
     {
       "role": "agent",
-      "text": "Those are two very clear priorities. Who's the exact kind of person you'd love to meet to help with that?",
+      "text": "Who would you want to meet for that?",
       "at": 36000
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       "role": "agent",
-      "text": "That kind of firsthand view helps. What kind of company or team would you love an insider view into?",
+      "text": "What companies or teams are you curious about?",
       "at": 54000
     },
     {
@@ -161,7 +161,7 @@
     },
     {
       "role": "agent",
-      "text": "Got it, that narrows it down well. Now flipping it around, what's something from your own experience you could help someone else with?",
+      "text": "And what could you help someone else with?",
       "at": 72000
     },
     {
@@ -171,7 +171,7 @@
     },
     {
       "role": "agent",
-      "text": "Don't sell yourself short on that. Could you also advise another early founder from your perspective, or introduce builders from your network in Madrid?",
+      "text": "That counts. Could you also advise someone or introduce Madrid builders?",
       "at": 90000
     },
     {
@@ -181,7 +181,7 @@
     },
     {
       "role": "agent",
-      "text": "Perfect, we have everything we need. Your Orbit profile is ready, and we're forming your circle right now. See you inside.",
+      "text": "All set. Your profile's ready, and your circle's forming.",
       "at": 108000
     }
   ],

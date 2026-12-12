@@ -121,7 +121,7 @@
   "transcript": [
     {
       "role": "agent",
-      "text": "Hola, soy Tessa, de Orbit. Tardamos unos dos minutos y así encontramos tu círculo. Para empezar, ¿en qué punto estás ahora mismo con el trabajo?",
+      "text": "Hola, soy Tessa, de Orbit. Encantada de conocerte. ¿En qué trabajas ahora?",
       "at": 0
     },
     {
@@ -131,7 +131,7 @@
     },
     {
       "role": "agent",
-      "text": "Vale, ya en marcha con clientes de pago. ¿Cuál es el mayor reto profesional que tienes entre manos ahora mismo?",
+      "text": "Ya facturando. ¿En qué te vendría bien una mano?",
       "at": 18000
     },
     {
@@ -141,7 +141,7 @@
     },
     {
       "role": "agent",
-      "text": "Son dos prioridades muy claras. ¿A qué tipo de persona te gustaría conocer exactamente para ayudarte con eso?",
+      "text": "¿A quién te gustaría conocer para eso?",
       "at": 36000
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       "role": "agent",
-      "text": "Esa visión de primera mano ayuda mucho. ¿Qué tipo de empresa o equipo te gustaría conocer por dentro?",
+      "text": "¿Qué empresas o equipos te interesan más?",
       "at": 54000
     },
     {
@@ -161,7 +161,7 @@
     },
     {
       "role": "agent",
-      "text": "Genial, eso lo acota muy bien. Y ahora, dándole la vuelta, ¿en qué podrías ayudar tú a otra persona desde tu experiencia?",
+      "text": "¿Y tú con qué podrías ayudar a alguien?",
       "at": 72000
     },
     {
@@ -171,7 +171,7 @@
     },
     {
       "role": "agent",
-      "text": "No te quites mérito con eso. ¿Podrías también aconsejar desde tu punto de vista a otro fundador que esté empezando, o presentar a gente técnica de tu red en Madrid?",
+      "text": "No es poco. ¿Podrías aconsejar también o presentar gente en Madrid?",
       "at": 90000
     },
     {
@@ -181,7 +181,7 @@
     },
     {
       "role": "agent",
-      "text": "Perfecto, ya tenemos todo lo que necesitamos. Tu perfil de Orbit está listo y estamos formando tu círculo ahora mismo. Nos vemos dentro.",
+      "text": "Tu perfil está listo y estamos formando tu círculo.",
       "at": 108000
     }
   ],
