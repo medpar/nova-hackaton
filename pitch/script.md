@@ -1,5 +1,7 @@
 # Orbit: pitch script
 
+The short version to read on stage, step by step, is [guion.md](guion.md). This file keeps the background: timing, narrative, questions and risks.
+
 Five minutes for slides and live demo together. Two speakers: Mario and Alonso. The deck is `pitch/orbit-deck.pdf` (the file to upload) and, on stage, the same slides live at `/deck` in the app.
 
 The narrative, the slide text and this script were written with Gemini Neon (extra high) from `docs/product.md`, the dataset numbers and the real interface. Every number was recomputed from `scripts/kit.py stats` and `data/` on 12 Dec 2026.
@@ -50,8 +52,6 @@ The narrative, the slide text and this script were written with Gemini Neon (ext
 ---
 
 ### Word for word
-
-How to read it: each block starts with its time, who speaks and how many words. The line in `[brackets]` is what must be on screen and what to click; nobody says it aloud. The plain text under it is said exactly as written. Before every run: `npm run demo -- reset` and open Tab 2 at `/present?open=1`.
 
 **0:00 to 0:15 (15s) | Mario | 32 words**
 `[Tab 1 at localhost:3000/deck (F for full screen, arrow keys to move), Slide 1 on screen. Pause one beat after "They don't need you."]`
@@ -113,7 +113,7 @@ Then Claude mediates their first meeting with a brief on everyone. That part is 
 
 **4:02 to 4:26 (24s) | Alonso | 52 words**
 `[Tab 1, right arrow to Slide 4]`
-That lobby is the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni and companies. 28 of 54 circles have open seats, connecting Nova Recruiter to member growth. Why now? Models can interview and judge text, while AI messages broke cold asks.
+That open seat is the business. 100 of 200 would not pay personally, so we propose communities pay: Nova first beside Gravity, then alumni and companies. 28 of 54 circles have open seats, connecting Nova Recruiter to member growth. Why now? Models can interview and judge text, while AI messages broke cold asks.
 
 **4:26 to 4:46 (20s) | Mario | 44 words**
 `[Right arrow to Slide 5. Pause one beat before "Gravity pairs two people."]`
