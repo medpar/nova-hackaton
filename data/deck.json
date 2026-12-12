@@ -11,8 +11,7 @@
         "value": "64 of 415",
         "label": "relationships open to asking"
       }
-    ],
-    "footnote": "Simulated survey on 200 anonymised career paths in Spain."
+    ]
   },
   "user": {
     "headline": "Professionals in curated networks who avoid cold asks",
@@ -22,7 +21,6 @@
     "needs_line": "A frank talk with an offshore wind production manager.",
     "gives_title": "What he can give",
     "gives_line": "30 years of shop-floor die casting know-how.",
-    "footnote": "Simulated survey on real anonymised career paths in Spain.",
     "member_id": "R127"
   },
   "product": {
@@ -30,22 +28,20 @@
     "name_line": "Gravity pairs two. Beside it, Orbit forms circles of 3 to 5.",
     "mechanism_line": "Like paired kidney exchange: everyone gives and receives, so nobody asks a favour.",
     "arrows": {
-      "graham_to_mario": "Repeatable B2B sales",
       "natalia_to_mario": "Spanish seed round",
       "mario_to_graham": "AI agent review"
     },
     "guest_label": "Nova Recruiter guest",
     "button": "Open live demo",
-    "footnote": "Live solver output: 200 real careers, simulated survey.",
     "button_url": "https://orbit-networking.vercel.app"
   },
   "business": {
     "headline": "Communities pay, not members",
+    "figure": {
+      "value": "100 of 200",
+      "label": "would not pay personally"
+    },
     "rows": [
-      {
-        "title": "Who pays (proposal)",
-        "line": "Nova first beside Gravity, then alumni networks and companies."
-      },
       {
         "title": "How it grows",
         "line": "Every open seat recruits through Nova Recruiter."
@@ -55,10 +51,19 @@
         "line": "Models can now interview and judge fit. AI messages broke cold asks."
       }
     ],
-    "legend_open": "28 with one open seat",
-    "legend_complete": "26 complete circles",
-    "aside": "100 of 200 would not pay personally",
-    "footnote": "Solver output on 200 real careers; survey is simulated."
+    "orbits_title": "Who pays (proposal)",
+    "orbits": [
+      {
+        "name": "Nova",
+        "note": "first, beside Gravity"
+      },
+      {
+        "name": "Alumni networks"
+      },
+      {
+        "name": "Companies"
+      }
+    ]
   },
   "next": {
     "headline": "Built today, ready for one Nova cohort",

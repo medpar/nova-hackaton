@@ -144,5 +144,5 @@ They wait for the next batch or seed new open circles that pull matched guests t
 1. **Tessa's live call runs past 3:00 or stalls on stage audio:** rehearse Mario's 10 to 15 second answers, click `Replay a saved interview` if audio stalls for 10 seconds, and enforce the 3:00 cut skipping the mock-up and 3D revisit.
 2. **3D Nova House lags on the stage projector:** test frame rate during setup and keep the 2D floor fallback at `/house` ready in an open tab.
 3. **Opening slides steal time from the live demo:** keep one entrance per slide with zero mid-slide clicks and cross into Tab 2 by 0:45.
-4. **Simulated survey answers sound like validated demand:** say "simulated" aloud on Slide 1, keep the simulated-data footnote on Slides 1 to 4, and state clearly on Slide 5 that there are no real users yet.
+4. **Simulated survey answers sound like validated demand:** say "simulated" aloud on Slide 1 (the slides no longer carry a simulated-data footnote, so the spoken word is the only caveat), and state clearly on Slide 5 that there are no real users yet.
 5. **Nova jurors hear Orbit as a replacement for Gravity:** state explicitly on Slides 3 and 4 that Orbit sits beside Gravity as a group format for specific needs while Gravity keeps weekly 1-on-1 discovery.

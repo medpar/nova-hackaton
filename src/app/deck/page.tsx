@@ -43,10 +43,6 @@ export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
     newcomer: { id: demo?.memberId ?? "R201", name: demo?.name ?? "Mario" },
     guest: { id: "guest", name: guest?.profile.name ?? "Guest" },
   };
-  // Slide 4 draws one ring per circle, in room order.
-  const open = readJson<{ room: number; status: string }[]>(path.join(DATA_DIR, "circles.json"), [])
-    .sort((a, b) => a.room - b.room)
-    .map((c) => c.status === "open");
   const total = 5;
 
   return (
@@ -56,7 +52,7 @@ export default async function DeckPage({ searchParams }: PageProps<"/deck">) {
         <ProblemSlide copy={copy.problem} n={1} total={total} />
         <UserSlide copy={copy.user} person={{ id: voice?.id ?? copy.user.member_id, name: voice?.name ?? "" }} n={2} total={total} />
         <ProductSlide copy={copy.product} room={room} n={3} total={total} print={print} />
-        <BusinessSlide copy={copy.business} open={open} n={4} total={total} />
+        <BusinessSlide copy={copy.business} n={4} total={total} />
         <NextSlide copy={copy.next} n={5} total={total} />
       </Deck>
     </>
