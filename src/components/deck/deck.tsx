@@ -8,6 +8,10 @@ import { Children, useCallback, useEffect, useLayoutEffect, useState, type React
 export const SLIDE_W = 1920;
 export const SLIDE_H = 1080;
 
+// The same fit in CSS alone (tan(atan2()) turns two lengths into a plain ratio), so the first
+// slide is on screen at the right size before the page's script has loaded.
+const CSS_FIT = `min(tan(atan2(100vw, ${SLIDE_W}px)), tan(atan2(100vh, ${SLIDE_H}px)))`;
+
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function Deck({ children, print = false }: { children: ReactNode; print?: boolean }) {
@@ -74,7 +78,7 @@ export function Deck({ children, print = false }: { children: ReactNode; print?:
       {/* Centred by position, not by a grid: a grid track grows to the slide's 1920 px and stops centring it. */}
       <div
         className="absolute left-1/2 top-1/2 overflow-hidden bg-paper shadow-float"
-        style={{ width: SLIDE_W, height: SLIDE_H, transform: `translate(-50%, -50%) scale(${scale ?? 1})`, visibility: scale == null ? "hidden" : "visible" }}
+        style={{ width: SLIDE_W, height: SLIDE_H, transform: `translate(-50%, -50%) scale(${scale ?? CSS_FIT})` }}
       >
         {slides.map((slide, i) => (
           <section key={i} data-slide data-active={i === index ? "" : undefined} aria-hidden={i !== index} className="absolute inset-0" style={{ display: i === index ? "block" : "none" }}>
