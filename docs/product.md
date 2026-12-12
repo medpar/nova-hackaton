@@ -2,7 +2,7 @@
 
 The single source of truth for what Tokenmaxxers is building. Agents read this before any product work; humans update it whenever a decision changes. Keep it short and current, and delete what stops being true.
 
-**Status (Sat 12 Dec, evening): the app runs end to end locally and on Vercel (https://orbit-networking.vercel.app), in English and Spanish.** Landing page, interview (voice and typed, one entry), give/get card, circle result with briefs and meeting invite, 2D Nova House, guest from Nova Recruiter for the demo room, and an admin for everything. `npm run smoke` proves the demo path. Not built here: the 3D house (Alonso). Not yet verified: a live microphone call end to end, and a Nova Recruiter search run from the app after sign-in. On Vercel the interview is typed (Claude as the interviewer) until an ElevenLabs API key is set there.
+**Status (Sat 12 Dec, evening): the app runs end to end locally and on Vercel (https://orbit-networking.vercel.app), in English and Spanish.** Landing page, interview (voice and typed, one entry), give/get card, circle result with briefs and meeting invite, 2D Nova House, guest from Nova Recruiter for the demo room, and an admin for everything. `npm run smoke` proves the demo path. The 3D house at `/house-3d` has been tested locally. Not yet verified: a live microphone call end to end, and a Nova Recruiter search run from the app after sign-in. On Vercel the interview is typed (Claude as the interviewer) until an ElevenLabs API key is set there.
 
 ## One-liner
 
@@ -45,11 +45,11 @@ Five minutes, live, by us with the dataset. No audience participation.
 | # | Time | What the audience sees | Dataset rows / people involved | Status |
 |---|---|---|---|---|
 | 1 | 0:00–0:40 | The problem: one-way asks. Slide quote plus R188. | R188, R127 | Slides 1 to 3 at `/deck` (problem, user R127, product) |
-| 2 | 0:40–1:10 | Nova House in 3D with 200 avatars already inside, in complete and incomplete groups, with counters. | All 200 | 2D floor at `/house` built; 3D is Alonso's |
+| 2 | 0:40–1:10 | Nova House in 3D with 200 avatars already inside, in complete and incomplete groups, with counters. | All 200 | Built at `/house-3d` with a 2D fallback at `/house` |
 | 3 | 1:10–2:40 | Mario does the screening live: the agent asks the survey's questions with a follow-up and surfaces what he can give; his row and card fill in on screen. | Mario as R201 | Built. Typed path verified live; voice needs a rehearsal with a microphone |
-| 4 | 2:40–3:20 | Placement: Mario's character walks into a group; arrows show who gives what to whom, with the reason for each link. | Pinned room C38: R040, R176, R016, R017 | Built (`/circle`) |
-| 5 | 3:20–3:50 | Room view: Claude's summary, the 30-minute meeting invite, each member's brief, and the mock-up of Claude mediating the meeting. | Same | Built; meeting mock-up is a labelled dialog |
-| 6 | 3:50–4:30 | The lobby: guests from Nova Recruiter, each with a line to a room. One line leads to the speaker's room; we open that guest and their invitation draft. | C38 + saved search 3703 | Built for C38 (guest Luis Z.); other open rooms have no guest yet |
+| 4 | 2:40–3:20 | Placement: Mario's character walks into a group; arrows show who gives what to whom, with the reason for each link. | Pinned room C38: R040, R176, R016, R017 | Built at `/circle` and in scenes 3–4 of `/house-3d` |
+| 5 | 3:20–3:50 | Room view: Claude's summary, the 30-minute meeting invite, each member's brief, and the mock-up of Claude mediating the meeting. | Same | Built with a labelled mock-up in the result and in scene 6 |
+| 6 | 3:50–4:30 | The lobby: guests from Nova Recruiter, each with a line to a room. One line leads to the speaker's room; we open that guest and their invitation draft. | C38 + saved search 3703 | Built for C38 with Luis Z. in scene 5. Other open rooms have no guest yet |
 | 7 | 4:30–5:00 | Business and close. | — | Slides 4 and 5 at `/deck` |
 
 The word-for-word script for both speakers, with the current timings (4:46 in total), questions the jury may ask and the risks, is `pitch/script.md`. Where its timings differ from this table, the script wins. The deck is five slides at `/deck`, exported to `pitch/orbit-deck.pdf` with `npm run deck -- pdf`.
@@ -60,7 +60,7 @@ Fallback if the live demo breaks: typed input instead of voice, a saved transcri
 
 - **In for Sunday:** steps 1–6 above on the demo path; cards and links for all 200, precomputed; a guest and invitation draft for the demo room (other open rooms as time allows, from Admin › Nova Recruiter); one evaluation number; an admin to view and edit members, circles, matching rules, the interview format, the voice agent, the demo run, keys and models.
 - **Explicitly out:** accounts and login, messaging or scheduling between members, sending calendar invites, a working meeting mediator (mock-up only), the four-week programme, audience participation, a Spanish Admin, Nova Recruiter calls from the voice agent, sending any invitation, any Nova Recruiter tool that sends or spends (contact reveal, campaigns, messages).
-- **Build order:** the 3D house comes after the path voice → card → placement works in a plain 2D view. The 2D view stays as the fallback and reads the same room data.
+- **3D rehearsal.** Open `/house-3d`. Space advances the tour, R restarts, and 1–6 jump to the entrance, overview, walk to Milan, exchanges, guest and meeting. Hover an arrow for the reason or click a guest for the unsent draft. The presenter uses the saved demo profile until the interview appears in `/api/house`. Both views use the same local room data.
 
 ## Architecture
 
@@ -68,7 +68,7 @@ One Next.js app, run locally and deployed on Vercel. Precompute scripts turn the
 
 - **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind v4; ElevenLabs Agents for the interview, voice or typed in the same session, with `claude-sonnet-5-5` as the agent's model; the Claude API for cards, link judging, room text, briefs, the guest search and pick. If ElevenLabs cannot be reached, Claude plays the interviewer directly in text.
 - **Models:** every Claude task defaults to `claude-haiku-5-5` to protect the credits. Each task's model can be changed in Admin › Settings; rerun the precompute with a larger model only if quality needs it.
-- **Pages:** `/` landing, `/interview`, `/circle` (result), `/house` (2D floor and lobby), `/admin`. The "Enter Nova House in 3D" button opens the URL set in Admin › Settings, which is where Alonso's build plugs in; it reads `/api/house`.
+- **Pages:** `/` landing, `/interview`, `/circle` (result), `/house` (2D floor and lobby), `/admin`. The "Enter Nova House in 3D" button opens the URL set in Admin › Settings, which can point to `/house-3d` or the 2D fallback.
 - **Where it runs:** local at `http://localhost:3000`, and on Vercel at https://orbit-networking.vercel.app (project `orbit-nova`, deployed with `vercel deploy --prod`; `.vercelignore` keeps secrets and private files out). A deployment's files are read-only, so there the runtime state (interviews, newcomers, the rooms they changed, Admin edits) is written to a temp folder and mirrored in Vercel's Runtime Cache; it is shared between functions but it is a cache, not a database. `/admin` and its API ask for `ADMIN_PASSWORD` when that variable is set.
 - **Languages:** English and Spanish, chosen with the EN/ES switch (cookie `orbit_lang`). Interface text: `data/copy.json` and `data/copy.es.json` (Gemini). Cards, rooms and the guest in Spanish: `data/es/`, built by `npm run translate` (Claude Haiku); the English files stay the source of truth for who is where and the Spanish files only lend their text. One ElevenLabs agent per language (`data/agent.json`, `data/agent.es.json`), each with its own script and voice. A live newcomer's card and room are written in the language of their interview. Admin is English only.
 - **Environment variables (names only):** `ANTHROPIC_API_KEY`; `ELEVENLABS_API_KEY` (set on Vercel; without it the app uses the logged-in ElevenLabs CLI, which only works locally); `ADMIN_PASSWORD` on a public deployment. The two keys can also be set in Admin, which stores them in git-ignored `data/local/`.
@@ -105,7 +105,7 @@ Add run, test and smoke commands to `AGENTS.md` in the same change that scaffold
 - The stage interview asks five questions (the stages marked `demo` in `data/interview-format.json`); the rest of row 201 stays empty.
 - Guests exist only for room C38. Decide on Sunday whether to run the other 27 open rooms from Admin (70–100 s each).
 - Dataset companies are fictional, so Mario cannot name a real target company and match by id. Proposal: he describes the kind of company and Claude matches it to `empresas` by description.
-- Nova House twin: needs photos or a floor plan. Using Nova's logo is fine for a concept shown at their event; label it a hackathon concept.
+- Nova House uses a widened version of the Madrid office. The model and figures are generated locally. See [the layout](../src/components/house3d/LAYOUT.md) for what was inferred.
 
 ## Who owns what
 
@@ -136,6 +136,7 @@ Newest first. One line each: date, the decision, the reason.
 
 | When | Decision | Why |
 |---|---|---|
+| Sat 12 Dec | Start with all 54 circles and keep a 17-circle Focus option for rehearsal. The final stage preference is open. | The full view shows the scale of the network. Focus leaves more space around the presenter without changing the counters. |
 | Sat 12 Dec | Deck cut down after Mario's review: two diagrams (the demo circle on slide 3, who pays as widening orbits on slide 4) and one screenshot (the interview on slide 5). Problem and user slides are type only. The Orbit mark sits top right and the slides carry no footnotes, so the speakers say "simulated" aloud. | The first version had too much text and repeated node-and-arrow diagrams. The speakers carry the detail. |
 | Sat 12 Dec | Pitch deck: five slides (problem, user, product, business, next steps) built as the `/deck` route and exported to `pitch/orbit-deck.pdf`. Opening line: "You need them. They don't need you." The slide text and the script were written with Gemini Neon. | Same design system and real data as the product, one browser on stage, and the PDF is the hand-in. Slide text lives in `data/deck.json`. |
 | Sat 12 Dec | The lobby is prefilled with the demo name ("Mario") on the deployed site too. A visitor who keeps it runs the demo profile; typing another name runs a real interview. | Mario asked for it: one click less on stage. |
