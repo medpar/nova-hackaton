@@ -13,6 +13,8 @@ type Props = {
   empty?: string;
   /** How the person is named before they give a name. */
   you?: string;
+  /** Short facts shown under the name. When given, they stand in for the role line and the headline, which say the same. */
+  facts?: React.ReactNode;
   className?: string;
 };
 
@@ -41,20 +43,20 @@ function Items({ items, tone }: { items: { id: string; text: string }[]; tone: "
   );
 }
 
-export function GiveGetCard({ member, needsLabel, givesLabel, empty, you = "You", className }: Props) {
+export function GiveGetCard({ member, needsLabel, givesLabel, empty, you = "You", facts, className }: Props) {
   const blank = !member || (member.needs.length === 0 && member.offers.length === 0 && !member.role);
   return (
     <div className={className}>
-      {member && (member.role || member.headline) && (
-        <motion.div layout className="flex items-start gap-3">
-          <Avatar id={member.id} name={member.name || you} size={44} />
+      {member && (member.role || member.headline || facts) && (
+        <motion.div layout className={cx("flex gap-3", facts ? "items-center" : "items-start")}>
+          <Avatar id={member.id} name={member.name || you} size={facts ? 36 : 44} />
           <div className="min-w-0">
             <p className="font-semibold leading-tight">{member.name || you}</p>
-            <p className="mt-0.5 text-sm leading-snug text-dim">{[member.role, member.city].filter(Boolean).join(", ")}</p>
+            {!facts && <p className="mt-0.5 text-sm leading-snug text-dim">{[member.role, member.city].filter(Boolean).join(", ")}</p>}
           </div>
         </motion.div>
       )}
-      {member?.headline && <p className="mt-3 text-[15px] leading-relaxed text-dim">{plain(member.headline)}</p>}
+      {facts ? <div className="mt-3">{facts}</div> : member?.headline && <p className="mt-3 text-[15px] leading-relaxed text-dim">{plain(member.headline)}</p>}
       {blank && empty && <p className="text-[15px] leading-relaxed text-dim">{empty}</p>}
       {member && member.needs.length > 0 && (
         <motion.section layout className="mt-5">

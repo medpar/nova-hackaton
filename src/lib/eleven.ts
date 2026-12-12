@@ -205,6 +205,7 @@ export async function callCredential(kind: "voice" | "text", lang: Lang = "en"):
 
 /** Voices ElevenLabs recommends for conversational agents (from their voice design guide). */
 export const VOICES = [
+  { id: "xd8j2LFPw16XKmJ5qeBK", name: "Courtney", note: "Middle-aged, casual, natural conversational tone" },
   { id: "g6xIsTj2HwM6VR4iXFCw", name: "Jessica Anne Bogart", note: "Mature, empathetic, conversational" },
   { id: "kdmDKE6EkgrWrrykO9Qt", name: "Alexandra", note: "Very realistic, young, chatty" },
   { id: "OYTbf65OHHFELVut7v2H", name: "Hope", note: "Bright and uplifting" },
@@ -213,6 +214,7 @@ export const VOICES = [
   { id: "56AoDkrOh6qfVPDXZ7Pt", name: "Cassidy", note: "Engaging and energetic" },
   { id: "L0Dsvb3SLTyegXwtm47J", name: "Archer", note: "Grounded British male" },
   { id: "1SM7GgM6IMuvQlz2BwM3", name: "Mark", note: "Relaxed and laid back" },
+  { id: "MRt19tD6rMokUrV2rr6Z", name: "Carola", note: "Spanish from Spain, warm, like a chat between friends" },
   { id: "UOIqAnmS11Reiei1Ytkc", name: "Carolina", note: "Spanish from Spain, natural and clear" },
   { id: "ERYLdjEaddaiN9sDjaMX", name: "Gabriela Sainz", note: "Spanish from Spain" },
 ];

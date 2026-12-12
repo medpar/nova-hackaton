@@ -134,6 +134,9 @@ Newest first. One line each: date, the decision, the reason.
 
 | When | Decision | Why |
 |---|---|---|
+| Sat 12 Dec | The interviewer says far less: most turns are only the next question, at most twelve words, about 60 spoken words for the five demo questions (was about 150). Normal turn-taking instead of patient; the long silence limits stay. | Mario's review: the demo has to be fast and the reactions sounded like filler. Script by Gemini; a typed run against the live agent came to 59 words. |
+| Sat 12 Dec | Voices: Courtney (English) and Carola (Spanish from Spain), both recorded in a casual conversational style, at stability 0.4 and speed 1.05. Chosen from the library's descriptions and usage, not by ear; Admin › Voice agent switches them. | Mario's review: the previous voices did not sound real enough. |
+| Sat 12 Dec | In the call, the short facts (city, sector, role, situation) sit under the name as tags and replace the role line and the headline. | Mario's review: the same facts appeared twice. |
 | Sat 12 Dec | In the interface the give/get card is called "Your profile" ("Tu perfil"); the interviewer says profile too. Code and docs keep "card". Its survey facts show as pills, tags and icon-led rows, with no heading. | Mario's review: nobody new knows what a "give/get card" is, and the raw list of answers was hard to read. Name chosen by Gemini. |
 | Sat 12 Dec | Hero headline: "You need them, they don't need you" ("Tú los necesitas, ellos a ti no"), set smaller. | Mario's review: the long headline looked heavy. Same pitch, shorter, written by Gemini. |
 | Sat 12 Dec | Choice answers from a live interview are snapped to the survey's own options before they are saved. | The model sometimes invented an option ("Emprendedor/a"), which had no label and broke the row's match with the dataset. |

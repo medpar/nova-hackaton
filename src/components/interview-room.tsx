@@ -553,6 +553,23 @@ function Room({ config }: { config: InterviewConfig }) {
   }
 
   // ---------- the call ----------
+
+  // The profile as it fills in: name, short facts, needs and gives, then the longer answers.
+  const facts = { columns: config.rowColumns, labels: config.rowLabels, options: config.optionLabels };
+  const hasPills = !!row && factColumns(row, facts.columns, "pill").length > 0;
+  const profile = (
+    <>
+      <GiveGetCard
+        member={card}
+        needsLabel={config.needsLabel}
+        givesLabel={config.givesLabel}
+        empty={ui.card_empty}
+        you={ui.you}
+        facts={row && hasPills ? <FactPills row={row} {...facts} /> : undefined}
+      />
+      {row && <FactRows row={row} {...facts} />}
+    </>
+  );
   return (
     <div className="flex h-dvh flex-col bg-fog">
       <header className="flex h-14 shrink-0 items-center justify-between gap-4 px-5">
@@ -629,8 +646,7 @@ function Room({ config }: { config: InterviewConfig }) {
         <aside className="hidden w-[392px] shrink-0 flex-col gap-3 md:flex">
           <SideSection title={ui.card_title} open={side.card} onToggle={() => toggle("card")} grow={5} showLabel={ui.show_section} hideLabel={ui.hide_section}>
             <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-              <GiveGetCard member={card} needsLabel={config.needsLabel} givesLabel={config.givesLabel} empty={ui.card_empty} you={ui.you} />
-              {row && <RowTable row={row} columns={config.rowColumns} labels={config.rowLabels} options={config.optionLabels} />}
+              {profile}
             </div>
           </SideSection>
           <SideSection title={ui.chat_title} open={side.chat} onToggle={() => toggle("chat")} grow={6} showLabel={ui.show_section} hideLabel={ui.hide_section}>
@@ -696,8 +712,7 @@ function Room({ config }: { config: InterviewConfig }) {
             </div>
             {panel === "card" ? (
               <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-5 pb-6">
-                <GiveGetCard member={card} needsLabel={config.needsLabel} givesLabel={config.givesLabel} empty={ui.card_empty} you={ui.you} />
-                {row && <RowTable row={row} columns={config.rowColumns} labels={config.rowLabels} options={config.optionLabels} />}
+                {profile}
               </div>
             ) : (
               <Chat turns={turns} agentName={config.agent.name} waiting={waiting} ui={ui} onSend={send} disabled={channel === "replay"} />
@@ -760,15 +775,14 @@ function SideSection({
           onClick={onToggle}
           aria-expanded={open}
           title={open ? hideLabel : showLabel}
-          className="flex h-12 w-full items-center justify-between rounded-[24px] pl-5 pr-4 text-left font-semibold transition-colors hover:bg-black/[0.02]"
+          className="flex h-12 w-full items-center justify-between rounded-[24px] pl-5 pr-4 text-left font-semibold transition-colors hover:bg-black/[0.02] focus-visible:-outline-offset-2"
         >
           {title}
           <ChevronDown className={cx("size-[18px] text-dim transition-transform duration-300", open && "rotate-180")} />
         </button>
       </h2>
-      <div className={cx("flex min-h-0 flex-1 flex-col transition-opacity duration-200", open ? "opacity-100" : "pointer-events-none opacity-0")} inert={!open} aria-hidden={!open}>
-        {children}
-      </div>
+      {/* A folded section keeps its content mounted (the chat keeps its draft) but out of layout, so nothing can scroll or peek into view. */}
+      <div className={open ? "flex min-h-0 flex-1 animate-fade flex-col" : "hidden"}>{children}</div>
     </section>
   );
 }
@@ -853,76 +867,83 @@ const FACTS: Record<string, { icon: LucideIcon; as: "pill" | "tags" | "text" }> 
   p22_tema_mentoria: { icon: GraduationCap, as: "text" },
 };
 
-/** The new member's survey row, readable at a glance: short facts as pills, the rest as icon-led rows. */
-function RowTable({ row, columns, labels, options }: { row: SurveyRow; columns: string[]; labels: Record<string, string>; options: Record<string, string> }) {
-  const filled = columns.filter((c) => (row[c] ?? "").trim());
-  if (filled.length === 0) return null;
-  // Choice columns hold the survey's own options, separated by semicolons; show each under its display name.
-  const values = (c: string) =>
-    row[c]
-      .split(";")
-      .map((v) => v.trim())
-      .filter(Boolean)
-      .map((v) => options[v] ?? v);
-  const kind = (c: string) => FACTS[c]?.as ?? "text";
-  const pills = filled.filter((c) => kind(c) === "pill");
-  const rows = filled.filter((c) => kind(c) !== "pill");
+// Choice columns hold the survey's own options, separated by semicolons; each shows under its display name.
+function factValues(row: SurveyRow, c: string, options: Record<string, string>): string[] {
+  return (row[c] ?? "")
+    .split(";")
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .map((v) => options[v] ?? v);
+}
+
+function factColumns(row: SurveyRow, columns: string[], as: "pill" | "rest"): string[] {
+  return columns.filter((c) => (row[c] ?? "").trim() && ((FACTS[c]?.as ?? "text") === "pill") === (as === "pill"));
+}
+
+type FactProps = { row: SurveyRow; columns: string[]; labels: Record<string, string>; options: Record<string, string> };
+
+/** The short facts of the survey row (city, sector, role, situation) as pills: they sit under the person's name. */
+function FactPills({ row, columns, labels, options }: FactProps) {
+  const pills = factColumns(row, columns, "pill");
+  if (pills.length === 0) return null;
   return (
-    <section className="mt-6 border-t border-line pt-5">
-      {pills.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5">
-          <AnimatePresence initial={false}>
-            {pills.map((c) => {
-              const Icon = FACTS[c]?.icon ?? Dot;
-              return (
-                <motion.li
-                  key={c}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  title={labels[c] ?? c}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-fog py-1 pl-2 pr-2.5 text-[13px] leading-tight text-ink"
-                >
-                  <Icon className="size-3.5 shrink-0 text-dim" strokeWidth={1.75} aria-hidden />
-                  <span className="sr-only">{labels[c] ?? c}: </span>
-                  <span className="truncate">{values(c).join(", ")}</span>
-                </motion.li>
-              );
-            })}
-          </AnimatePresence>
-        </ul>
-      )}
-      {rows.length > 0 && (
-        <dl className={cx("space-y-3.5", pills.length > 0 && "mt-5")}>
-          <AnimatePresence initial={false}>
-            {rows.map((c) => {
-              const Icon = FACTS[c]?.icon ?? Dot;
-              const list = values(c);
-              const tags = kind(c) === "tags" && list.every((v) => v.length <= 44);
-              return (
-                <motion.div key={c} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
-                  <span className="grid size-7 place-items-center rounded-full bg-nova-wash text-nova-deep" aria-hidden>
-                    <Icon className="size-3.5" strokeWidth={1.75} />
-                  </span>
-                  <div className="min-w-0">
-                    <dt className="text-[12px] font-medium leading-7 text-dim">{labels[c] ?? c}</dt>
-                    {tags ? (
-                      <dd className="flex flex-wrap gap-1">
-                        {list.map((v) => (
-                          <span key={v} className="rounded-md border border-line bg-white px-1.5 py-0.5 text-[12.5px] leading-snug text-ink">
-                            {v}
-                          </span>
-                        ))}
-                      </dd>
-                    ) : (
-                      <dd className="text-[13.5px] leading-snug text-ink">{list.join("; ")}</dd>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </dl>
-      )}
-    </section>
+    <ul className="flex flex-wrap gap-1.5">
+      <AnimatePresence initial={false}>
+        {pills.map((c) => {
+          const Icon = FACTS[c]?.icon ?? Dot;
+          return (
+            <motion.li
+              key={c}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              title={labels[c] ?? c}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-fog py-1 pl-2 pr-2.5 text-[13px] leading-tight text-ink"
+            >
+              <Icon className="size-3.5 shrink-0 text-dim" strokeWidth={1.75} aria-hidden />
+              <span className="sr-only">{labels[c] ?? c}: </span>
+              <span className="truncate">{factValues(row, c, options).join(", ")}</span>
+            </motion.li>
+          );
+        })}
+      </AnimatePresence>
+    </ul>
+  );
+}
+
+/** The rest of the survey row: goals and offers as tags, open answers as a line of text, each led by an icon. */
+function FactRows({ row, columns, labels, options }: FactProps) {
+  const rows = factColumns(row, columns, "rest");
+  if (rows.length === 0) return null;
+  return (
+    <dl className="mt-6 space-y-3.5 border-t border-line pt-5">
+      <AnimatePresence initial={false}>
+        {rows.map((c) => {
+          const Icon = FACTS[c]?.icon ?? Dot;
+          const list = factValues(row, c, options);
+          const tags = FACTS[c]?.as === "tags" && list.every((v) => v.length <= 44);
+          return (
+            <motion.div key={c} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
+              <span className="grid size-7 place-items-center rounded-full bg-nova-wash text-nova-deep" aria-hidden>
+                <Icon className="size-3.5" strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-[12px] font-medium leading-7 text-dim">{labels[c] ?? c}</dt>
+                {tags ? (
+                  <dd className="flex flex-wrap gap-1">
+                    {list.map((v) => (
+                      <span key={v} className="rounded-md border border-line bg-white px-1.5 py-0.5 text-[12.5px] leading-snug text-ink">
+                        {v}
+                      </span>
+                    ))}
+                  </dd>
+                ) : (
+                  <dd className="text-[13.5px] leading-snug text-ink">{list.join("; ")}</dd>
+                )}
+              </div>
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+    </dl>
   );
 }

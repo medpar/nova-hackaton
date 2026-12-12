@@ -294,7 +294,8 @@ export async function finishInterview(
         agentName: format?.agent_name ?? "Interviewer",
         lang,
       });
-      const built = memberFromExtraction(iv.memberId, ex, iv.note || (isDemo ? demo!.name : "") || (lang === "es" ? "Nuevo miembro" : "New member"), lang);
+      const built = memberFromExtraction(iv.memberId, ex, iv.note || (isDemo ? demo!.name : ""), lang);
+      if (!built.member.name) built.member.name = built.row.nombre_ficticio = lang === "es" ? "Nuevo miembro" : "New member";
       if (built.member.needs.length > 0 && built.member.offers.length > 0) {
         member = built.member;
         row = built.row;

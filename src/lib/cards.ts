@@ -114,7 +114,7 @@ export function surveyOptions(): Record<string, string[]> {
 }
 
 const RowSchema = z.object({
-  nombre_ficticio: z.string().describe("First name as given, or empty"),
+  nombre_ficticio: z.string().describe("The interviewed person's own first name if they say it, or empty. Never the interviewer's name"),
   ciudad: z.string(),
   sector: z.string(),
   rol_actual: z.string(),
@@ -201,7 +201,8 @@ export function memberFromExtraction(id: string, ex: InterviewExtraction, fallba
   const member = toMember(
     {
       id,
-      name: ex.row.nombre_ficticio || fallbackName,
+      // The name typed in the lobby wins: a transcript also holds the interviewer's name.
+      name: fallbackName || ex.row.nombre_ficticio,
       city: ex.row.ciudad || "Madrid",
       area: ex.row.sector || "",
       seniority: snap(ex.row.seniority, surveyOptions().seniority, 1),
@@ -221,6 +222,6 @@ export function memberFromExtraction(id: string, ex: InterviewExtraction, fallba
     p10_objetivos: snap(ex.row.p10_objetivos, opts.p10_objetivos, 3),
     p22_puede_ayudar: snap(ex.row.p22_puede_ayudar, opts.p22_puede_ayudar, 6),
   };
-  if (!row.nombre_ficticio) row.nombre_ficticio = fallbackName;
+  if (fallbackName || !row.nombre_ficticio) row.nombre_ficticio = fallbackName;
   return { member, row };
 }

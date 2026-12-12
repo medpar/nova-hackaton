@@ -81,15 +81,16 @@ body {
 }
 
 /* Keyboard focus is a soft teal ring; fields show focus with their own border instead. */
-:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--color-nova) 55%, transparent);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: none;
+@layer base {
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-nova) 55%, transparent);
+    outline-offset: 2px;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
 }
 
 .display {
