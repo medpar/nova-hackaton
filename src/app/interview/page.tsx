@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InterviewRoom, type InterviewConfig } from "@/components/interview-room";
 import { getLang } from "@/lib/lang";
-import { ON_VERCEL, ready, store } from "@/lib/store";
+import { ready, store } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Orbit" };
@@ -41,8 +41,8 @@ export default async function InterviewPage() {
     givesLabel: copy.result_ui.gives_label,
     agent: { ready: Boolean(agent.agentId), name: format?.agent_name ?? "Orbit", firstMessage: format?.first_message ?? "" },
     stages: (format?.stages ?? []).filter((s) => agent.mode === "full" || s.demo).map((s) => ({ id: s.id, title: s.title })),
-    // On the public address the name starts empty: only the person on stage types the demo's name.
-    demo: demo ? { enabled: demo.enabled, name: ON_VERCEL ? "" : demo.name, hasReplay: demo.transcript.length > 0 } : null,
+    // The lobby starts with the demo's name everywhere, so the stage run is one click; a visitor types over it.
+    demo: demo ? { enabled: demo.enabled, name: demo.name, hasReplay: demo.transcript.length > 0 } : null,
     rowColumns: ROW_COLUMNS,
     rowLabels: copy.row_labels,
     optionLabels: copy.option_labels,
