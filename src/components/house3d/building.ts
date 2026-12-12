@@ -1,5 +1,6 @@
 import * as T from "three";
 import { Batch, black, canvas, cream, decal, lettering, PI, random, teal, wood } from "./geometry";
+import { CLAUDE_PATH } from "../claude-mark";
 import type { Copy, Place, Plan } from "./plan";
 
 const steel = "#24282a",
@@ -307,32 +308,153 @@ export function building(plan: Plan, sign: Copy["house3d"]["signs"]) {
     );
   }
   decal(root, lettering(sign.logo, "white", "", true), 4.132, 1.83, -1.99, 1.68, 0.42, -PI / 2);
-  // Freestanding event banner next to the plant wall.
-  const banner = canvas(360, 840, (c) => {
-    c.fillStyle = "#ce734e";
-    c.fillRect(0, 0, 360, 840);
-    c.fillStyle = "#fff6e8";
-    c.textAlign = "center";
-    c.font = "bold 62px Arial";
-    c.fillText("✳", 180, 102);
-    c.font = "500 30px Arial";
-    c.fillText(sign.event, 180, 167, 325);
-    c.fillStyle = "#30221b";
-    c.font = "23px Arial";
-    c.fillText(sign.city, 180, 215);
-    c.strokeStyle = "#37251e";
-    c.lineWidth = 3;
-    for (let j = 0; j < 7; j++) {
+  // The event banner next to the plant wall: the hackathon's poster, redrawn tall.
+  const banner = canvas(720, 1680, (c) => {
+    const ink = "#2a1a14",
+      paper = "#fff4e6",
+      W = 720;
+    const spaced = (px: number) => ((c as unknown as { letterSpacing: string }).letterSpacing = `${px}px`);
+    c.fillStyle = "#d9714e";
+    c.fillRect(0, 0, W, 1680);
+    // the constellation behind everything: thin lines between small rings
+    const stars: [number, number][] = [
+      [40, 250],
+      [190, 215],
+      [330, 262],
+      [520, 205],
+      [690, 248],
+      [110, 820],
+      [300, 880],
+      [470, 815],
+      [650, 900],
+      [60, 1010],
+      [680, 1040],
+    ];
+    c.strokeStyle = "rgba(255, 222, 200, 0.5)";
+    c.lineWidth = 2.5;
+    c.beginPath();
+    for (const [i, j] of [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [5, 6],
+      [6, 7],
+      [7, 8],
+      [5, 9],
+      [8, 10],
+      [2, 7],
+    ]) {
+      c.moveTo(...stars[i]);
+      c.lineTo(...stars[j]);
+    }
+    c.stroke();
+    for (const [x, y] of stars) {
       c.beginPath();
-      c.ellipse(180, 437, 119, 63, (PI * j) / 7, 0, 2 * PI);
+      c.arc(x, y, 7, 0, 2 * PI);
+      c.fillStyle = "#d9714e";
+      c.fill();
       c.stroke();
     }
-    c.font = "48px Georgia";
-    c.fillText(sign.welcome, 180, 702);
+    // who runs it: Claude and Nova on top, the partners under them
+    c.fillStyle = paper;
+    c.save();
+    c.translate(58, 62);
+    c.scale(60 / 24, 60 / 24);
+    c.fill(new Path2D(CLAUDE_PATH));
+    c.restore();
+    c.textBaseline = "middle";
+    c.textAlign = "left";
+    c.font = "500 54px Georgia";
+    c.fillText("Claude", 134, 94);
+    c.textAlign = "right";
+    c.font = "bold 46px Arial";
+    spaced(5);
+    c.fillText(sign.logo, 664, 95);
+    spaced(0);
+    c.beginPath();
+    c.moveTo(482, 62);
+    c.lineTo(508, 122);
+    c.lineTo(452, 122);
+    c.fill();
+    c.textAlign = "center";
+    c.font = "bold 30px Arial";
+    c.fillText(sign.partners, 360, 168);
+    // what it is
+    c.fillStyle = ink;
+    c.font = "500 29px Menlo, Courier New, monospace";
+    spaced(6);
+    c.fillText(`${sign.hack} · ${sign.city}`, 360, 352);
+    spaced(0);
+    c.font = "112px Georgia";
+    c.fillText(sign.title[0], 360, 468, 660);
+    c.fillText(sign.title[1], 360, 588, 660);
+    c.fillStyle = paper;
+    c.font = "98px Georgia";
+    c.fillText(sign.era, 360, 704, 660);
+    c.fillStyle = ink;
+    c.font = "27px Menlo, Courier New, monospace";
+    spaced(4);
+    c.fillText(sign.edition, 360, 790);
+    spaced(0);
+    // the community's name on an arc over the globe
+    const cx = 360,
+      cy = 1345,
+      R = 252;
+    const arc = sign.event.toUpperCase();
+    c.fillStyle = paper;
+    c.font = "bold 58px Arial";
+    const step = 0.168;
+    [...arc].forEach((ch, i) => {
+      const a = (i - (arc.length - 1) / 2) * step;
+      c.save();
+      c.translate(cx + Math.sin(a) * (R + 62), cy - Math.cos(a) * (R + 62));
+      c.rotate(a);
+      c.fillText(ch, 0, 0);
+      c.restore();
+    });
+    // the globe: one circle, two meridians, three parallels, and people where they cross
+    c.strokeStyle = ink;
+    c.lineWidth = 11;
+    c.lineCap = "round";
+    c.beginPath();
+    c.arc(cx, cy, R, 0, 2 * PI);
+    c.moveTo(cx + R * 0.5, cy);
+    c.ellipse(cx, cy, R * 0.5, R, 0, 0, 2 * PI);
+    c.moveTo(cx, cy - R);
+    c.lineTo(cx, cy + R);
+    for (const k of [-0.5, 0, 0.5]) {
+      const half = R * Math.sqrt(1 - k * k);
+      c.moveTo(cx - half, cy + k * R);
+      c.quadraticCurveTo(cx, cy + k * R + (k ? -k * 46 : 0), cx + half, cy + k * R);
+    }
+    c.stroke();
+    c.fillStyle = "#ffffff";
+    c.lineWidth = 9;
+    for (const [dx, dy] of [
+      [0, -0.41],
+      [-1, 0],
+      [-0.5, 0],
+      [0.5, 0],
+      [1, 0],
+      [0, 0.41],
+    ]) {
+      c.beginPath();
+      c.arc(cx + dx * R, cy + dy * R, 23, 0, 2 * PI);
+      c.fill();
+      c.stroke();
+    }
+    // when and where
+    c.fillStyle = ink;
+    c.font = "40px Georgia";
+    c.textAlign = "left";
+    c.fillText(sign.dates, 44, 1634);
+    c.textAlign = "right";
+    c.fillText(sign.place, 676, 1634);
   });
-  box(steel, 3.98, 0.039, -0.516, 0.41, 0.068, 0.88);
-  box("#ce734e", 3.98, 1.108, -0.516, 0.033, 2.16, 0.889);
-  decal(root, banner, 3.955, 1.108, -0.516, 0.896, 2.16, -PI / 2);
+  // It hangs on the wall, high enough for the globe to show over the sofa.
+  box("#d9714e", 3.98, 1.63, -0.516, 0.033, 2.16, 0.889);
+  decal(root, banner, 3.955, 1.63, -0.516, 0.896, 2.16, -PI / 2);
   box(plaster, 4.4, 1.75, -5.2, 0.16, 3.5, 2.4);
   box(plaster, 10.7, 1.75, -6.4, 12.6, 3.5, 0.16);
   box("#d6c5a6", -8.52, 0.011, -3.48, 4.3, 0.018, 4.21);

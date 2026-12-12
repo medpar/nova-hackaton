@@ -54,3 +54,81 @@ export function playDone() {
   note(c, 2093, at + 0.11, 0.7, 0.07);
   note(c, 1046.5, at + 0.11, 0.7, 0.03, "triangle");
 }
+
+// ---- the arrival at Nova House ----
+// These only play once a click has woken the audio up (the interview's Start button does);
+// a page opened cold stays silent instead of asking the browser for sound it will refuse.
+function live(): AudioContext | null {
+  return ctx && ctx.state === "running" ? ctx : null;
+}
+
+/** A burst of filtered noise: the body of a footstep, a door, moving air. */
+function hiss(c: AudioContext, at: number, length: number, peak: number, from: number, to = from, type: BiquadFilterType = "lowpass") {
+  const frames = Math.ceil(c.sampleRate * length);
+  const buffer = c.createBuffer(1, frames, c.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource();
+  src.buffer = buffer;
+  const filter = c.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.setValueAtTime(from, at);
+  filter.frequency.exponentialRampToValueAtTime(to, at + length);
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.03, length / 3));
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  src.connect(filter).connect(gain).connect(c.destination);
+  src.start(at);
+  src.stop(at + length + 0.03);
+}
+
+let foot = 0;
+/** One footfall on a hard floor; left and right differ slightly. */
+export function playStep() {
+  const c = live();
+  if (!c) return;
+  const at = c.currentTime + 0.005;
+  const left = foot++ % 2 === 0;
+  hiss(c, at, 0.06, 0.05, left ? 520 : 440);
+  note(c, left ? 92 : 84, at, 0.09, 0.05);
+}
+
+/** The glass door swinging open. */
+export function playDoor() {
+  const c = live();
+  if (!c) return;
+  const at = c.currentTime + 0.01;
+  hiss(c, at, 0.5, 0.035, 300, 1400, "bandpass");
+  note(c, 196, at + 0.02, 0.12, 0.03, "triangle");
+}
+
+/** Air moving as the view lifts above the house. */
+export function playRise() {
+  const c = live();
+  if (!c) return;
+  const at = c.currentTime + 0.01;
+  hiss(c, at, 1.5, 0.03, 260, 2200, "bandpass");
+  note(c, 392, at + 0.25, 1.2, 0.018);
+  note(c, 587.33, at + 0.6, 1.1, 0.014);
+}
+
+/** Sitting down: the chair takes the weight. */
+export function playSit() {
+  const c = live();
+  if (!c) return;
+  const at = c.currentTime + 0.01;
+  hiss(c, at, 0.16, 0.05, 300, 140);
+  note(c, 70, at, 0.16, 0.05);
+}
+
+/** You are at your table: a warm three-note welcome. */
+export function playArrive() {
+  const c = live();
+  if (!c) return;
+  const at = c.currentTime + 0.05;
+  note(c, 523.25, at, 0.9, 0.045);
+  note(c, 659.25, at + 0.1, 0.9, 0.04);
+  note(c, 783.99, at + 0.2, 1.2, 0.045);
+  note(c, 261.63, at, 1.2, 0.02, "triangle");
+}

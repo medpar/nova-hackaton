@@ -12,7 +12,7 @@ import { Field, Input, Select, Textarea } from "../ui";
 
 export type KeyInfo = { set: boolean; source: "admin" | "env" | "none"; masked: string };
 export type AdminData = {
-  settings: { models: Settings["models"]; matching: Settings["matching"]; houseUrl: string; anthropicKey: KeyInfo; elevenKey: KeyInfo };
+  settings: { models: Settings["models"]; matching: Settings["matching"]; skipButton: boolean; anthropicKey: KeyInfo; elevenKey: KeyInfo };
   models: { id: string; label: string; in: number; out: number }[];
   usage: { model: string; calls: number; input: number; output: number; cacheRead: number; cacheWrite: number; cost: number | null }[];
   format: InterviewFormat | null;

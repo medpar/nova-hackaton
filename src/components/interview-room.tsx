@@ -43,6 +43,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang, Member, SurveyRow, TranscriptTurn } from "@/lib/types";
 import { GiveGetCard } from "./give-get-card";
 import { LangSwitch } from "./lang-switch";
+import { Matchmaking } from "./matchmaking";
 import { Orb, type OrbState } from "./orb";
 import { playDone, playTick, primeSfx } from "@/components/sfx";
 import { cx } from "./style";
@@ -56,6 +57,8 @@ export type InterviewConfig = {
   agent: { ready: boolean; name: string; firstMessage: string };
   stages: { id: string; title: string }[];
   demo: { enabled: boolean; name: string; hasReplay: boolean } | null;
+  /** The rehearsal shortcut that skips the call (Admin › Settings). */
+  skip: boolean;
   rowColumns: string[];
   /** Display names for the survey's columns and, where the interface is not in Spanish, for its options. */
   rowLabels: Record<string, string>;
@@ -75,6 +78,7 @@ async function api<T>(url: string, body: unknown): Promise<T> {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const STEP_MS = 1150; // how long each placement step shows before the next one starts
 
 export function InterviewRoom({ config }: { config: InterviewConfig }) {
   return (
@@ -90,7 +94,7 @@ function Room({ config }: { config: InterviewConfig }) {
   const [phase, setPhase] = useState<Phase>("lobby");
   const [channel, setChannel] = useState<Channel>("voice");
   const [name, setName] = useState(config.demo?.enabled ? config.demo.name : "");
-  const [joining, setJoining] = useState<Channel | null>(null);
+  const [joining, setJoining] = useState<Channel | "skip" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [turns, setTurns] = useState<TranscriptTurn[]>([]);
   const [card, setCard] = useState<Member | null>(null);
@@ -116,6 +120,7 @@ function Room({ config }: { config: InterviewConfig }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [buildStep, setBuildStep] = useState(0);
   const [failure, setFailure] = useState("");
+  const [placed, setPlaced] = useState<string | null>(null); // the circle's name, once placed
 
   const idRef = useRef<string | null>(null);
   const turnsRef = useRef<TranscriptTurn[]>([]);
@@ -178,11 +183,13 @@ function Room({ config }: { config: InterviewConfig }) {
       finishing.current = true;
       setPhase("building");
       setBuildStep(0);
-      router.prefetch("/house-3d"); // the 3D bundle loads while the steps tick
-      const stepper = setInterval(() => setBuildStep((s) => Math.min(s + 1, config.buildingSteps.length - 1)), 1300);
+      router.prefetch("/house"); // the 3D bundle loads while the steps tick
+      setPlaced(null);
+      // The last step stays in progress until the answer is back, however long Claude takes.
+      const stepper = setInterval(() => setBuildStep((s) => Math.min(s + 1, config.buildingSteps.length - 1)), STEP_MS);
       try {
         const [out] = await Promise.all([
-          api<{ id: string; circleId: string | null }>("/api/interview", {
+          api<{ id: string; circleId: string | null; circleName: string | null }>("/api/interview", {
             action: "finish",
             lang,
             id: idRef.current,
@@ -190,12 +197,13 @@ function Room({ config }: { config: InterviewConfig }) {
             conversationId: opts.conversationId ?? null,
             replay: opts.replay ?? false,
           }),
-          wait(config.buildingSteps.length * 1300),
+          wait(config.buildingSteps.length * STEP_MS),
         ]);
         clearInterval(stepper);
         setBuildStep(config.buildingSteps.length);
-        // The house seats the member in 3D; it sends anyone it cannot seat to their circle page.
-        router.push(`/house-3d?interview=${out.id}`);
+        setPlaced(out.circleName);
+        await wait(1700); // long enough to read the circle's name
+        router.push("/house");
       } catch (err) {
         clearInterval(stepper);
         finishing.current = false;
@@ -264,6 +272,20 @@ function Room({ config }: { config: InterviewConfig }) {
     },
     [add, config.agent.firstMessage, showChat, ui.fallback_notice],
   );
+
+  // ---- the rehearsal shortcut: the saved answers, no call, straight to the house ----
+  const skip = async () => {
+    primeSfx();
+    setJoining("skip");
+    setNotice(null);
+    try {
+      await api("/api/interview", { action: "skip", name, lang });
+      router.push("/house");
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "Something went wrong.");
+      setJoining(null);
+    }
+  };
 
   // ---- joining ----
   const join = async (want: Channel) => {
@@ -508,6 +530,12 @@ function Room({ config }: { config: InterviewConfig }) {
                   {ui.replay}
                 </button>
               )}
+              {config.skip && (
+                <button type="button" onClick={skip} disabled={joining != null} className="mt-3 flex items-center gap-2 text-sm text-dim underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+                  {ui.skip}
+                  {joining === "skip" && <Spinner />}
+                </button>
+              )}
             </form>
             {notice && (
               <p role="alert" className="mt-6 max-w-sm rounded-xl bg-danger-wash px-4 py-3 text-sm leading-relaxed text-danger">
@@ -521,44 +549,26 @@ function Room({ config }: { config: InterviewConfig }) {
   }
 
   // ---------- building ----------
-  if (phase === "building" || phase === "failed") {
+  if (phase === "building") {
+    return <Matchmaking steps={config.buildingSteps} step={buildStep} doneLabel={ui.placed} circleName={placed} />;
+  }
+  if (phase === "failed") {
     return (
       <div className="grid min-h-dvh place-items-center bg-mist px-6">
         <div className="w-full max-w-md text-center">
-          <Orb state={phase === "failed" ? "idle" : "thinking"} className="mx-auto size-40" />
-          {phase === "building" ? (
-            <ol className="mt-10 space-y-3 text-left">
-              {config.buildingSteps.map((s, i) => (
-                <li key={s} className={cx("flex items-center gap-3 text-[17px] transition-colors duration-300", i > buildStep ? "text-faint" : "text-ink")}>
-                  <span className="grid size-5 place-items-center">
-                    {i < buildStep ? (
-                      <motion.svg viewBox="0 0 20 20" className="size-5 text-nova-deep" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                        <path d="M4.5 10.5 8.5 14.5 15.5 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                      </motion.svg>
-                    ) : i === buildStep ? (
-                      <Spinner className="text-ink" />
-                    ) : (
-                      <span className="size-1.5 rounded-full bg-faint" />
-                    )}
-                  </span>
-                  {s}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <div className="mt-8">
-              <p className="text-lg font-semibold">{ui.failed_title}</p>
-              <p className="mt-2 leading-relaxed text-dim">{failure}</p>
-              <div className="mt-6 flex justify-center gap-3">
-                <Button onClick={() => finish()}>{ui.try_again}</Button>
-                {config.demo?.hasReplay && (
-                  <Button variant="secondary" onClick={() => finish({ replay: true })}>
-                    {ui.use_prepared}
-                  </Button>
-                )}
-              </div>
+          <Orb state="idle" className="mx-auto size-40" />
+          <div className="mt-8">
+            <p className="text-lg font-semibold">{ui.failed_title}</p>
+            <p className="mt-2 leading-relaxed text-dim">{failure}</p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Button onClick={() => finish()}>{ui.try_again}</Button>
+              {config.demo?.hasReplay && (
+                <Button variant="secondary" onClick={() => finish({ replay: true })}>
+                  {ui.use_prepared}
+                </Button>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
     );

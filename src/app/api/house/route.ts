@@ -5,8 +5,8 @@ import { asLang } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 /**
- * Everything the playground (2D now, the 3D Nova House next) needs in one call:
- * every room with its members and links, the lobby guests, and who is unplaced.
+ * Nova House in one call, for the 3D: every room with its members and links,
+ * the guests waiting in the lobby, and who is not placed yet.
  * English by default; add ?lang=es for the Spanish text.
  */
 export const GET = withState(async (req: Request) => {

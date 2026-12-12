@@ -209,5 +209,30 @@ export type Settings = {
     restarts: number;
     preferStrangers: boolean;
   };
-  houseUrl: string; // where "Enter Nova House" goes (Alonso's 3D view)
+  skipButton: boolean; // the lobby's "Skip the interview" shortcut, for rehearsals; hide it for the stage
+};
+
+/** What a member does in the app after joining. Runtime state, one per member. */
+export type ChatMessage = { id: string; from: string; to: string; text: string; at: string };
+
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  start: string; // ISO date-time
+  minutes: number;
+  kind: "circle" | "one_to_one" | "house"; // the circle's meeting, a 1:1 with a member, an event at Nova House
+  withId?: string; // the other member of a 1:1
+  place?: string;
+  rsvp?: "yes" | "no" | null;
+};
+
+/** Ids of the two events every member starts with; their titles follow the page's language. */
+export const FIRST_MEETING = "first-meeting";
+export const DEMO_DAY = "demo-day";
+
+export type Workspace = {
+  messages: ChatMessage[];
+  events: CalendarEvent[];
+  /** The Nova Recruiter guest the member invited to the open seat, by profile id. */
+  invitedGuest: string | null;
 };

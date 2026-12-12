@@ -1,19 +1,13 @@
-import type { Circle, DemoConfig, Guest, Member } from "@/lib/types";
+import type { Circle, Guest, Member } from "@/lib/types";
 import type copy from "../../../data/copy.json";
 
-export type Copy = Pick<typeof copy, "result_ui"> & {
-  house3d: typeof copy.house3d.en & { kinds: typeof copy.kind_labels };
-};
-export type Demo = Pick<DemoConfig, "member" | "links" | "circle" | "memberId" | "pinnedCircleId" | "name">;
+export type Copy = { house3d: typeof copy.house3d.en };
 export type Data = {
   members: Pick<Member, "id" | "name" | "role" | "city" | "headline" | "needs" | "offers" | "source">[];
   rooms: Circle[];
   lobby: Guest[];
   unplaced: string[];
-  newcomer: { memberId: string; circleId: string; joined: boolean } | null;
 };
-export const DENSITY = "full";
-export type Density = "full" | "focus";
 export const guestSpot = [-1.57, -2] as const;
 export const waiting: [number, number][] = [
   [-6.17, -0.82],
@@ -125,21 +119,16 @@ function seating(kind: Kind, count: number) {
   }
   return sides.slice(0, count);
 }
-export function plan(data: Data, demo: Demo) {
-  const id = data.newcomer?.memberId ?? demo.memberId,
-    target = data.newcomer?.circleId ?? demo.pinnedCircleId;
+/** Where everyone sits, with the signed-in member's circle as the featured table. */
+export function plan(data: Data, me: { id: string; circleId: string }) {
+  const id = me.id,
+    target = me.circleId;
   const base = data.rooms.find((c) => c.id === target)!;
   const ids = base.memberIds.filter((m) => m !== id);
-  const joined = base.memberIds.includes(id);
-  const person = data.members.find((m) => m.id === id) ?? { ...demo.member, id, name: demo.name };
   const members = new Map(data.members.map((m) => [m.id, m]));
-  members.set(id, person);
-  const circle = {
-    ...base,
-    ...(!joined ? demo.circle : null),
-    memberIds: [...ids, id],
-    links: joined ? base.links : [...base.links, ...demo.links.filter((l) => l.to === id || l.from === id)],
-  };
+  const person = members.get(id)!;
+  // The member takes the last seat, the one the walk ends on.
+  const circle = { ...base, memberIds: [...ids, id] };
   const places: Place[] = sites.map(([n, x, d, kind]) => {
     const room = data.rooms.find((c) => c.room === n)!;
     const featured = room.id === target;

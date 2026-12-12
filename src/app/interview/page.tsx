@@ -43,6 +43,7 @@ export default async function InterviewPage() {
     stages: (format?.stages ?? []).filter((s) => agent.mode === "full" || s.demo).map((s) => ({ id: s.id, title: s.title })),
     // The lobby starts with the demo's name everywhere, so the stage run is one click; a visitor types over it.
     demo: demo ? { enabled: demo.enabled, name: demo.name, hasReplay: demo.transcript.length > 0 } : null,
+    skip: Boolean(demo?.transcript.length) && store.settings().skipButton,
     rowColumns: ROW_COLUMNS,
     rowLabels: copy.row_labels,
     optionLabels: copy.option_labels,

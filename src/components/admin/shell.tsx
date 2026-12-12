@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Settings } from "@/lib/types";
 import { cx } from "../style";
-import { Button, Field, Input, Select, Spinner, ToastProvider, useToast, Wordmark } from "../ui";
+import { Button, Field, Input, Select, Spinner, Switch, ToastProvider, useToast, Wordmark } from "../ui";
 import { CirclesSection, MatchingSection, MembersSection, RecruiterSection } from "./community";
 import { AgentSection, DemoSection, FormatSection, InterviewsSection } from "./interviews";
 import { AdminCtx, Dot, money, Panel, Stat, useAdmin, when } from "./kit";
@@ -245,7 +245,6 @@ function SettingsSection() {
   const [claudeKey, setClaudeKey] = useState("");
   const [elevenKey, setElevenKey] = useState("");
   const [models, setModels] = useState(data.settings.models);
-  const [houseUrl, setHouseUrl] = useState(data.settings.houseUrl);
   const tasks: [keyof Settings["models"], string, string][] = [
     ["live", "Live card during the call", "Runs after every answer; keep it fast."],
     ["profile", "Final card and survey row", "Runs once, when the call ends."],
@@ -312,7 +311,7 @@ function SettingsSection() {
         title="Claude models"
         hint="One model per kind of work. Haiku keeps tests and rehearsals cheap; move a task to Sonnet or Opus for the stage if it needs it."
         actions={
-          <Button size="sm" busy={busy === "settings"} onClick={() => act({ action: "settings", models, houseUrl })}>
+          <Button size="sm" busy={busy === "settings"} onClick={() => act({ action: "settings", models })}>
             Save
           </Button>
         }
@@ -329,9 +328,20 @@ function SettingsSection() {
               </Select>
             </Field>
           ))}
-          <Field label="Where “Enter Nova House” goes" hint="The 2D floor plan lives at /house. Point this at the 3D house when it is ready.">
-            <Input value={houseUrl} onChange={(e) => setHouseUrl(e.target.value)} />
-          </Field>
+        </div>
+      </Panel>
+
+      <Panel title="Rehearsal" hint="Shortcuts for working on the product. Switch them off before the stage run.">
+        <div className="flex items-center justify-between gap-6">
+          <div>
+            <p className="font-medium">“Skip the interview” button in the lobby</p>
+            <p className="mt-1 text-[13px] text-dim">Uses the saved demo answers and goes straight to Nova House, without the call or the placement steps.</p>
+          </div>
+          <Switch
+            checked={data.settings.skipButton}
+            onChange={(skipButton) => act({ action: "settings", skipButton }, { toast: skipButton ? "The lobby shows the skip button." : "The skip button is hidden." })}
+            label="Show the skip button in the lobby"
+          />
         </div>
       </Panel>
 

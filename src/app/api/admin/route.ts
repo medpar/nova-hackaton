@@ -32,7 +32,7 @@ function bundle() {
     settings: {
       models: settings.models,
       matching: settings.matching,
-      houseUrl: settings.houseUrl,
+      skipButton: settings.skipButton,
       anthropicKey: keyInfo(settings.anthropicApiKey, process.env.ANTHROPIC_API_KEY),
       elevenKey: { ...keyInfo(settings.elevenlabsApiKey, process.env.ELEVENLABS_API_KEY), cli: true },
     },
@@ -67,7 +67,7 @@ export const GET = withState(async (req: Request) => {
 
 type Body =
   | { action: "login"; password: string }
-  | { action: "settings"; models?: Settings["models"]; matching?: Settings["matching"]; houseUrl?: string }
+  | { action: "settings"; models?: Settings["models"]; matching?: Settings["matching"]; skipButton?: boolean }
   | { action: "key"; which: "anthropic" | "elevenlabs"; value: string }
   | { action: "key_test" }
   | { action: "format"; format: InterviewFormat }
@@ -165,7 +165,7 @@ export const POST = withState(async (req: Request) => {
           ...s,
           models: { ...s.models, ...(body.models ?? {}) },
           matching: { ...s.matching, ...(body.matching ?? {}) },
-          houseUrl: body.houseUrl ?? s.houseUrl,
+          skipButton: body.skipButton ?? s.skipButton,
         });
         break;
       }

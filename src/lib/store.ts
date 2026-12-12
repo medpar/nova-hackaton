@@ -20,6 +20,7 @@ import type {
   Link,
   Member,
   Settings,
+  Workspace,
 } from "./types";
 
 const ROOT = process.cwd();
@@ -206,7 +207,7 @@ export const DEFAULT_SETTINGS: Settings = {
     writer: "claude-haiku-5-5",
   },
   matching: { minScore: 3, minSize: 3, maxSize: 5, restarts: 300, preferStrangers: true },
-  houseUrl: "/house",
+  skipButton: true,
 };
 
 export const DEFAULT_AGENT: AgentConfig = {
@@ -300,6 +301,16 @@ export const store = {
   /** Circle changes made at runtime (a new member joining), layered over circles.json. */
   circleOverrides: (lang: Lang = "en") => readJson<Record<string, Circle>>(perLang("circle-overrides", lang), {}),
   saveCircleOverrides: (v: Record<string, Circle>, lang: Lang = "en") => writeJson(perLang("circle-overrides", lang), v),
+
+  /** What each member did in the app (chats, calendar, invited guest), by member id. */
+  workspaces: () => readJson<Record<string, Workspace>>(local("workspaces.json"), {}),
+  workspace: (memberId: string): Workspace | null => store.workspaces()[memberId] ?? null,
+  saveWorkspace: (memberId: string, v: Workspace | null) => {
+    const all = store.workspaces();
+    if (v) all[memberId] = v;
+    else delete all[memberId];
+    writeJson(local("workspaces.json"), all);
+  },
 };
 
 /** All members, dataset first, then interviewees. */

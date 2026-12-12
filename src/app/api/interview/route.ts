@@ -1,6 +1,7 @@
 import { ClaudeError } from "@/lib/claude";
 import { callCredential, ElevenError } from "@/lib/eleven";
 import { finishInterview, liveExtract, startInterview } from "@/lib/interview";
+import { sessionCookie } from "@/lib/session";
 import { store, withState } from "@/lib/store";
 import { asLang, type TranscriptTurn } from "@/lib/types";
 
@@ -13,6 +14,7 @@ type Body = { lang?: string } & (
   | { action: "extract"; id: string; transcript: TranscriptTurn[] }
   | { action: "finish"; id: string; transcript: TranscriptTurn[]; conversationId?: string | null; replay?: boolean }
   | { action: "replay" }
+  | { action: "skip"; name?: string }
 );
 
 export const POST = withState(async (req: Request) => {
@@ -31,7 +33,19 @@ export const POST = withState(async (req: Request) => {
     }
     if (body.action === "finish") {
       const out = await finishInterview(body.id, body.transcript, { conversationId: body.conversationId, replay: body.replay, lang: body.lang ? lang : undefined });
-      return Response.json({ id: out.interview.id, member: out.member, circleId: out.circle?.id ?? null, usedFallback: out.usedFallback });
+      // The finished interview is the member's session from here on.
+      return Response.json(
+        { id: out.interview.id, member: out.member, circleId: out.circle?.id ?? null, circleName: out.circle?.name ?? null, usedFallback: out.usedFallback },
+        { headers: { "Set-Cookie": sessionCookie(out.interview.id) } },
+      );
+    }
+    if (body.action === "skip") {
+      // Rehearsal shortcut (Admin › Settings): the saved interview's answers, no call, straight to the house.
+      const demo = store.demo(lang);
+      if (!demo || !store.settings().skipButton) return Response.json({ error: "Skipping the interview is switched off." }, { status: 400 });
+      const iv = startInterview(body.name?.trim() || demo.name, "replay", lang);
+      const out = await finishInterview(iv.id, demo.transcript, { replay: true, lang });
+      return Response.json({ id: out.interview.id, circleId: out.circle?.id ?? null }, { headers: { "Set-Cookie": sessionCookie(out.interview.id) } });
     }
     if (body.action === "replay") {
       // Fallback for the stage: the saved transcript and the prepared profile.

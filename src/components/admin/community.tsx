@@ -225,9 +225,6 @@ function CircleEditor({ saved, busy, act }: { saved: Circle; busy: string | null
         hint={`${c.status === "complete" ? "Complete: everyone gives and receives." : "Open: one member receives nothing yet."}${dirty ? " You have changes that are not saved." : ""}`}
         actions={
           <>
-            <Link href={`/circle?id=${c.id}`} className={buttonClass("secondary", "sm")}>
-              Open the room
-            </Link>
             <Button size="sm" variant="secondary" busy={busy === "circle_rewrite"} onClick={() => act({ action: "circle_rewrite", id: c.id }, { toast: "Claude rewrote the summary, meeting and briefs." })}>
               Rewrite with Claude
             </Button>

@@ -55,11 +55,6 @@ export function InterviewsSection() {
           hint={`${iv.transcript.length} turns by ${iv.channel}, started ${when(iv.startedAt)}. ${circle ? `Placed in ${circle.name}.` : iv.status === "failed" ? iv.note : "Not placed in a circle."}`}
           actions={
             <>
-              {circle && (
-                <Link href={`/circle?interview=${iv.id}`} className={buttonClass("secondary", "sm")}>
-                  Open the room
-                </Link>
-              )}
               <Button size="sm" variant="secondary" busy={busy === "interview_reprofile"} onClick={() => act({ action: "interview_reprofile", id: iv.id }, { toast: "Card rebuilt from the transcript." })}>
                 Rebuild the card
               </Button>

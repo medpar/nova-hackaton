@@ -5,18 +5,17 @@ import { extractFromTranscript, memberFromExtraction } from "./cards";
 import { hasClaude, inLanguage, structured } from "./claude";
 import { isComplete, judgeNeed, judgeSystem, offersCatalog, writeCircle } from "./matching";
 import { allMembers, liveCircles, store } from "./store";
+import { workspaceFor } from "./workspace";
 import { LANGS, type Circle, type DemoConfig, type Interview, type Lang, type Link, type Member, type OpenNeed, type SurveyRow, type TranscriptTurn } from "./types";
 
-const firstName = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-
 /**
- * The stage run: with the demo on, the person who joins under the demo's name (or
- * plays the saved interview) is the demo member and lands in the prepared room.
- * Anyone else is a new member and is placed for real.
+ * The stage run: while the demo is on, whoever is interviewed takes the demo seat and
+ * lands in the prepared room, whatever name they type, so a slip on stage cannot send
+ * them elsewhere. With the demo off, each person is a new member and is placed for real.
  */
-function nextMemberId(name: string, channel: Interview["channel"]): string {
+function nextMemberId(): string {
   const demo = store.demo();
-  if (demo?.enabled && (channel === "replay" || (firstName(name) !== "" && firstName(name) === firstName(demo.name)))) return demo.memberId;
+  if (demo?.enabled) return demo.memberId;
   const taken = new Set(allMembers().map((m) => m.id));
   let n = 201;
   if (demo) taken.add(demo.memberId);
@@ -27,7 +26,7 @@ function nextMemberId(name: string, channel: Interview["channel"]): string {
 export function startInterview(name: string, channel: Interview["channel"], lang: Lang = "en"): Interview {
   const iv: Interview = {
     id: `iv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-    memberId: nextMemberId(name, channel),
+    memberId: nextMemberId(),
     lang,
     startedAt: new Date().toISOString(),
     endedAt: null,
@@ -354,12 +353,16 @@ export async function finishInterview(
     status: circle ? "placed" : "profiled",
   };
   store.upsertInterview(done);
+  // A new arrival starts with an empty app: no chats, a fresh calendar, nobody invited.
+  store.saveWorkspace(member.id, null);
+  workspaceFor(member.id, Boolean(circle));
   return { interview: done, member, row, circle, usedFallback };
 }
 
 /** Takes a newcomer out of the house in every language: their interviews, their card and the room they changed. */
 export function removeNewcomer(memberId: string) {
   store.saveInterviews(store.interviews().filter((i) => i.memberId !== memberId));
+  store.saveWorkspace(memberId, null);
   for (const l of LANGS) {
     const members = store.newMembers(l);
     if (members.some((m) => m.id === memberId)) store.saveNewMembers(members.filter((m) => m.id !== memberId), l);
