@@ -8,7 +8,7 @@ Team **Tokenmaxxers** (Mario, team lead, and Alonso) at the **Claude Community �
 
 Everything here exists to ship one thing by **Sunday 13 Dec, 15:30 CET**: a product that works live in a 5-minute demo. There is no "after the hackathon" to design for, so prefer the simplest thing that works on stage over anything extensible.
 
-**Current state:** the idea is chosen: **Orbit**, a voice interview that places each person in a circle of 3–5 where everyone gives something and receives something. There is no application code yet. [docs/product.md](docs/product.md) is the single source of truth for what we are building. Read it before writing product code.
+**Current state:** the product is **Orbit**, a voice interview that places each person in a circle of 3–5 where everyone gives something and receives something. The app runs end to end locally: landing page, interview (voice and typed), circle result, 2D Nova House, admin. The 3D house is Alonso's and lives outside this app. [docs/product.md](docs/product.md) is the single source of truth for what we are building. Read it before writing product code.
 
 ## How the work is judged
 
@@ -34,8 +34,12 @@ What that means for day-to-day decisions:
 | `scripts/kit.py` | Stdlib-only helper to query the dataset (stats, one person, warm paths, interview prompt). |
 | `.mcp.json` | Shared MCP config: `nova-recruiter` (Nova Recruiter staging, OAuth). Connection steps in [docs/agent-workflow.md](docs/agent-workflow.md#nova-recruiter-mcp). |
 | `Nova_Hackathon_The_Challenge.pdf` | The official challenge slides. Summarised in `docs/hackathon-brief.md`. |
-
-Application code does not exist yet. When the stack is chosen, add its layout here and its commands under "Commands".
+| `src/app/` | Next.js App Router pages: `/` landing, `/interview`, `/circle`, `/house` (2D floor), `/admin`, and `api/*` routes. |
+| `src/lib/` | Server logic: `claude.ts` (all Claude calls), `cards.ts`, `matching.ts` (solver), `interview.ts`, `eleven.ts` (voice agent), `nova.ts` (Nova Recruiter MCP client), `store.ts` (reads and writes `data/`). |
+| `src/components/` | UI. `orb.tsx` (WebGL orb), `circle-diagram.tsx`, `interview-room.tsx`, `landing-diagrams.tsx`, `admin/`. |
+| `data/` | Derived data built from the kit by the scripts: member cards, judged links, circles, stats, the interview format, the demo run, guests, saved Nova Recruiter results, and `copy.json` (all interface text). Committed. |
+| `data/local/` | Runtime state: interviews, settings and keys set in Admin, Nova OAuth tokens. Git-ignored, never commit. |
+| `scripts/*.ts` | `precompute` (kit → cards, links, circles), `agent` (ElevenLabs agent), `demo` (stage run), `guest` (Nova Recruiter guest for an open circle), `smoke` (demo path check). |
 
 ## Docs: read the one that matches the task
 
@@ -59,7 +63,17 @@ python3 scripts/kit.py paths R026       # who at R026's target companies they ca
 python3 scripts/kit.py interview R129   # ready-to-paste persona interview prompt
 ```
 
-No build, test or dev-server commands exist yet. Whoever scaffolds the app adds them here in the same change, including the one command that proves the demo path works.
+```bash
+npm run dev                         # the app at http://localhost:3000
+npm run smoke                       # proves the demo path against the running dev server (19 checks, then resets the demo)
+npm run typecheck && npm run lint && npm run build
+npm run precompute -- all           # rebuild data/ from the kit (Claude calls; resumable, see the script header)
+npm run agent -- push               # create or update the ElevenLabs interviewer from data/interview-format.json
+npm run demo -- reset               # forget the demo member so the stage run starts clean
+npm run guest -- query C38          # write the Nova Recruiter search for a circle's open need
+```
+
+Interface text lives in `data/copy.json` and was written with Gemini (`agy` CLI); edit it there or in Admin, not in components. Claude tasks default to `claude-haiku-5-5` to protect the credits; change the model per task in Admin › Settings.
 
 ## Working with the dataset
 
@@ -94,3 +108,21 @@ Before writing code that calls the Claude API, read the current SDK docs (in Cla
 ## Keeping this file useful
 
 Keep it under about 200 lines. It should hold what every session needs: goal, constraints, layout, commands, gotchas. Procedures and reference material belong in `docs/`. Delete lines that stop being true, the "not decided yet" notes first.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
