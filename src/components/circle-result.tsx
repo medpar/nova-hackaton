@@ -6,9 +6,10 @@ import { ArrowUpRight, CalendarDays, Clock } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
-import type { Circle, Guest, Member } from "@/lib/types";
+import type { Circle, Guest, Lang, Member } from "@/lib/types";
 import { CircleShowcase } from "./circle-showcase";
 import { GiveGetCard } from "./give-get-card";
+import { LangSwitch } from "./lang-switch";
 import { Orb } from "./orb";
 import { buttonClass, cx, plain } from "./style";
 import { Avatar, Button, Dialog, Wordmark } from "./ui";
@@ -19,10 +20,14 @@ type Props = {
   guests: Guest[];
   me: Member | null; // the member this page is about, if any
   copy: Record<string, string>;
+  /** Labels shared with the landing page's circle: gives, needs, why, open seat, guest seat. */
+  circleCopy: Record<string, string>;
+  kinds: Record<string, string>;
+  lang: Lang;
   houseUrl: string;
 };
 
-export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Props) {
+export function CircleResult({ circle, members, guests, me, copy, circleCopy, kinds, lang, houseUrl }: Props) {
   const [briefOf, setBriefOf] = useState<string>(me?.id ?? circle?.memberIds[0] ?? "");
   const [mock, setMock] = useState(false);
   const [invite, setInvite] = useState(false);
@@ -38,12 +43,15 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
-          <Link href="/" className="text-lg" aria-label="Orbit home">
+          <Link href="/" className="text-lg" aria-label="Orbit">
             <Wordmark />
           </Link>
-          <Link href={houseUrl} className={buttonClass("primary", "sm")}>
-            {copy.enter_house} <ArrowUpRight className="size-4" />
-          </Link>
+          <div className="flex items-center gap-4">
+            <LangSwitch lang={lang} />
+            <Link href={houseUrl} className={buttonClass("primary", "sm")}>
+              {copy.enter_house} <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -51,13 +59,10 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
         {!circle ? (
           <section className="grid gap-12 py-20 lg:grid-cols-2">
             <div>
-              <h1 className="title">No circle yet</h1>
-              <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-dim">
-                Orbit found nobody among the members who both gives what you need and needs what you give. Your card is saved, and you are placed as soon as
-                a circle opens a seat that fits.
-              </p>
+              <h1 className="title">{copy.no_circle_title}</h1>
+              <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-dim">{copy.no_circle_body}</p>
             </div>
-            {me && <GiveGetCard member={me} needsLabel={copy.needs_label} givesLabel={copy.gives_label} className="rounded-[var(--radius-card)] border border-line p-7" />}
+            {me && <GiveGetCard member={me} needsLabel={copy.needs_label} givesLabel={copy.gives_label} you={copy.you} className="rounded-[var(--radius-card)] border border-line p-7" />}
           </section>
         ) : (
           <>
@@ -73,12 +78,9 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
                 links={circle.links}
                 highlightId={me?.id}
                 guest={guest && needer ? { name: guest.profile.name, toMemberId: needer.id } : null}
-                caption={copy.link_caption}
-                hint={
-                  circle.status === "complete" || !openMember
-                    ? copy.circle_body
-                    : `Each arrow links one member's offer to another member's need. ${openMember.name} gives but receives nothing yet, so one seat is open.`
-                }
+                kinds={kinds}
+                labels={{ gives: circleCopy.gives, needs: circleCopy.needs, why: circleCopy.why, caption: copy.link_caption, openSeat: circleCopy.open_seat, guestSeat: circleCopy.guest_seat }}
+                hint={circle.status === "complete" || !openMember ? copy.circle_body : copy.open_hint.replace("{{name}}", openMember.name)}
               />
             </section>
 
@@ -87,13 +89,13 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
               {me && (
                 <div>
                   <h2 className="text-2xl font-semibold tracking-tight">{copy.card_heading}</h2>
-                  <GiveGetCard member={me} needsLabel={copy.needs_label} givesLabel={copy.gives_label} className="mt-6" />
+                  <GiveGetCard member={me} needsLabel={copy.needs_label} givesLabel={copy.gives_label} you={copy.you} className="mt-6" />
                 </div>
               )}
               <div className={cx(!me && "lg:col-span-2 lg:max-w-[720px]")}>
                 <h2 className="text-2xl font-semibold tracking-tight">{copy.brief_heading}</h2>
                 <p className="mt-3 max-w-[52ch] leading-relaxed text-dim">{copy.brief_body}</p>
-                <div role="tablist" aria-label="Members" className="mt-6 flex flex-wrap gap-2">
+                <div role="tablist" aria-label={copy.members_tabs} className="mt-6 flex flex-wrap gap-2">
                   {members.map((m) => (
                     <button
                       key={m.id}
@@ -123,9 +125,9 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
                     >
                       {(
                         [
-                          ["Gives", brief.gives],
-                          ["Receives", brief.receives],
-                          ["To settle in the call", brief.settle],
+                          [copy.brief_gives, brief.gives],
+                          [copy.brief_receives, brief.receives],
+                          [copy.brief_settle, brief.settle],
                         ] as const
                       ).map(([label, text]) => (
                         <div key={label} className="grid gap-1 border-t border-line pt-4 sm:grid-cols-[140px_1fr] sm:gap-6">
@@ -149,10 +151,10 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
                     <p className="font-semibold leading-snug">{plain(circle.meeting.title)}</p>
                     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-dim">
                       <span className="flex items-center gap-1.5">
-                        <Clock className="size-4" /> 30 minutes
+                        <Clock className="size-4" /> {copy.meeting_length}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <CalendarDays className="size-4" /> Time agreed by the circle
+                        <CalendarDays className="size-4" /> {copy.meeting_time}
                       </span>
                     </p>
                     <div className="mt-4 flex items-center">
@@ -161,7 +163,7 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
                           <Avatar id={m.id} name={m.name} size={32} ring />
                         </span>
                       ))}
-                      <span className="ml-3 text-sm text-dim">and Claude as mediator</span>
+                      <span className="ml-3 text-sm text-dim">{copy.meeting_mediator}</span>
                     </div>
                     <ol className="mt-5 space-y-2 border-t border-line pt-4 text-[15px] leading-snug">
                       {circle.meeting.agenda.map((a, i) => (
@@ -199,7 +201,7 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
                     <p className="mt-4 text-[15px] leading-relaxed">{guest.reason}</p>
                     {needer && (
                       <p className="mt-3 text-[15px] leading-relaxed text-dim">
-                        For {needer.name}: {plain(guest.needText)}
+                        {copy.guest_for.replace("{{name}}", needer.name)} {plain(guest.needText)}
                       </p>
                     )}
                   </div>
@@ -211,10 +213,8 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
                 open &&
                 openMember && (
                   <article className="min-w-0 rounded-[var(--radius-card)] border border-dashed border-line-strong p-5 sm:p-7">
-                    <h2 className="text-2xl font-semibold tracking-tight">One seat is open</h2>
-                    <p className="mt-3 leading-relaxed text-dim">
-                      Nobody inside can give {openMember.name} this yet: {plain(open.text)} Orbit looks for an outside guest on Nova Recruiter for every open seat.
-                    </p>
+                    <h2 className="text-2xl font-semibold tracking-tight">{copy.open_title}</h2>
+                    <p className="mt-3 leading-relaxed text-dim">{copy.open_body.replace("{{name}}", openMember.name).replace("{{need}}", plain(open.text))}</p>
                   </article>
                 )
               )}
@@ -225,7 +225,7 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
 
       {/* Mock-up of the mediated meeting */}
       {circle && (
-        <Dialog open={mock} onClose={() => setMock(false)} title={plain(circle.meeting?.title) || "First meeting"} wide>
+        <Dialog open={mock} onClose={() => setMock(false)} title={plain(circle.meeting?.title) || copy.meeting_default_title} wide>
           <p className="rounded-xl bg-amber-wash px-3.5 py-2.5 text-sm leading-relaxed text-amber">{copy.mockup_note}</p>
           <div className="mt-4 grid gap-3 md:grid-cols-[1.4fr_1fr]">
             <div className="grid grid-cols-3 gap-2 rounded-2xl bg-fog p-2">
@@ -240,17 +240,17 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
               ))}
             </div>
             <div className="space-y-3 text-[15px] leading-snug">
-              <p className="text-[13px] font-medium text-nova-deep">Claude, mediator</p>
+              <p className="text-[13px] font-medium text-nova-deep">{copy.mediator_label}</p>
               {members.slice(0, 3).map((m) => (
                 <p key={m.id} className="rounded-2xl bg-fog px-3.5 py-2.5">
-                  {m.name.split(" ")[0]}, your five minutes. {plain(circle.briefs[m.id]?.settle) || "What is the one thing you want to leave with?"}
+                  {copy.mediator_turn.replace("{{name}}", m.name.split(" ")[0])} {plain(circle.briefs[m.id]?.settle) || copy.mediator_default}
                 </p>
               ))}
             </div>
           </div>
           <div className="mt-6 flex justify-end">
             <Button variant="secondary" onClick={() => setMock(false)}>
-              Close
+              {copy.close}
             </Button>
           </div>
         </Dialog>
@@ -258,24 +258,24 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
 
       {/* Invitation draft */}
       {guest && (
-        <Dialog open={invite} onClose={() => setInvite(false)} title={`Invitation draft for ${guest.profile.name}`} wide>
+        <Dialog open={invite} onClose={() => setInvite(false)} title={copy.invite_title.replace("{{name}}", guest.profile.name)} wide>
           <p className="rounded-xl bg-amber-wash px-3.5 py-2.5 text-sm leading-relaxed text-amber">{copy.invite_note}</p>
           <p className="mt-5 whitespace-pre-line text-[16px] leading-relaxed">{guest.invitation}</p>
           <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm leading-relaxed">
             <div>
-              <dt className="text-dim">What they could give</dt>
+              <dt className="text-dim">{copy.invite_could_give}</dt>
               <dd>{guest.couldGive}</dd>
             </div>
             <div>
-              <dt className="text-dim">Search Claude wrote for Nova Recruiter</dt>
+              <dt className="text-dim">{copy.invite_search}</dt>
               <dd>{guest.search.query}</dd>
             </div>
             {guest.profile.novaUrl && (
               <div>
-                <dt className="text-dim">Profile</dt>
+                <dt className="text-dim">{copy.invite_profile}</dt>
                 <dd>
                   <a href={guest.profile.novaUrl} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-4 hover:text-nova-deep">
-                    Open on Nova Recruiter
+                    {copy.invite_open}
                   </a>
                 </dd>
               </div>
@@ -283,7 +283,7 @@ export function CircleResult({ circle, members, guests, me, copy, houseUrl }: Pr
           </dl>
           <div className="mt-6 flex justify-end">
             <Button variant="secondary" onClick={() => setInvite(false)}>
-              Close
+              {copy.close}
             </Button>
           </div>
         </Dialog>

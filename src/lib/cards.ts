@@ -3,10 +3,10 @@
 import { z } from "zod";
 import { structured } from "./claude";
 import { kit, type KitRow } from "./store";
-import { NEED_KINDS, OFFER_KINDS, type Member, type SurveyRow, type TranscriptTurn } from "./types";
+import { NEED_KINDS, OFFER_KINDS, type Lang, type Member, type SurveyRow, type TranscriptTurn } from "./types";
 
 const CardSchema = z.object({
-  role: z.string().describe("Current role in English, as a job title"),
+  role: z.string().describe("Current role as a job title, in the language of the card"),
   headline: z.string().describe("Who this person is professionally, at most 12 words, no name"),
   situation: z.string().describe("Their situation right now, at most 18 words"),
   needs: z
@@ -108,7 +108,7 @@ export async function cardFromDatasetRow(row: KitRow, history: KitRow[], model: 
 export function surveyOptions(): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const q of kit.cuestionario()) {
-    if (q.tabla === "respuestas" && q.opciones) out[String(q.columna)] = String(q.opciones).split(" · ").map((s) => s.trim());
+    if (String(q.tabla).toLowerCase() === "respuestas" && q.opciones) out[String(q.columna)] = String(q.opciones).split(" · ").map((s) => s.trim());
   }
   return out;
 }
@@ -136,25 +136,28 @@ const InterviewSchema = z.object({
 });
 export type InterviewExtraction = z.infer<typeof InterviewSchema>;
 
-function interviewSystem(stageIds: string[]) {
+function interviewSystem(stageIds: string[], lang: Lang) {
   const opts = surveyOptions();
-  return `You read the transcript of a short voice screening interview for Orbit and fill in two things for the person interviewed: a survey row with the same columns as Orbit's 200 existing members, and an English give/get card. Orbit places people in circles of 3 to 5 where everyone gives something and receives something.
+  const language = lang === "es" ? "Spanish" : "English";
+  const rules = lang === "es" ? CARD_RULES.replace("- English only, plain and specific.", "- Spanish only, as written in Spain today, plain and specific.") : CARD_RULES;
+  return `You read the transcript of a short voice screening interview for Orbit and fill in two things for the person interviewed: a survey row with the same columns as Orbit's 200 existing members, and a give/get card in ${language}. Orbit places people in circles of 3 to 5 where everyone gives something and receives something.
 
 The transcript may be partial: the interview may still be running. Fill in what has been said so far and leave everything else as an empty string or an empty list. Never guess ahead of the conversation. Speech recognition makes mistakes; read through them.
 
-${CARD_RULES}
+${rules}
 - While the interview is still running it is fine for needs or offers to be empty lists.
 - Write the card in the third person without the person's name.
 
 The survey row:
-- Free-text columns: write in English, close to the person's own words, one or two sentences.
-- Choice columns must use the dataset's own Spanish option values, exactly:
+- ciudad, sector and rol_actual: a few words each, in ${language} (the city under its usual name).
+- The other free-text columns (p02, p09, p11, p22_tema_mentoria, p26): write in ${language}, close to the person's own words, one or two sentences.
+- Only these four choice columns are in Spanish whatever the language of the rest: they must use the dataset's own option values, exactly:
   - p01_situacion_laboral: ${opts.p01_situacion_laboral?.join(" | ")}
   - p10_objetivos (up to 3): ${opts.p10_objetivos?.join(" | ")}
   - p22_puede_ayudar (any that apply): ${opts.p22_puede_ayudar?.join(" | ")}
   - seniority: Junior | Intermedio | Senior | Mánager | Director/a | C-level
 
-covered_stages: the interview has these stages, in order: ${stageIds.join(", ")}. List the ids the person has already answered.`;
+covered_stages: the interview has these stages, in order: ${stageIds.join(", ")}. List the ids the person has already answered.${lang === "es" ? `\n\nThe card's role, headline, situation, needs, offers and wants_to_meet are all in Spanish. Tags stay lowercase English.` : ""}`;
 }
 
 export async function extractFromTranscript(opts: {
@@ -163,6 +166,7 @@ export async function extractFromTranscript(opts: {
   model: string;
   final: boolean;
   agentName: string;
+  lang?: Lang;
 }): Promise<InterviewExtraction> {
   const lines = opts.transcript
     .map((t) => `${t.role === "agent" ? opts.agentName : "Person"}: ${t.text}`)
@@ -170,7 +174,7 @@ export async function extractFromTranscript(opts: {
   const user = `${opts.final ? "The interview has ended. This is the full transcript." : "The interview is still running. Transcript so far:"}\n\n${lines}`;
   return structured({
     model: opts.model,
-    system: interviewSystem(opts.stageIds),
+    system: interviewSystem(opts.stageIds, opts.lang ?? "en"),
     user,
     schema: InterviewSchema,
     cache: true,
@@ -179,20 +183,44 @@ export async function extractFromTranscript(opts: {
   });
 }
 
-export function memberFromExtraction(id: string, ex: InterviewExtraction, fallbackName: string): { member: Member; row: SurveyRow } {
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** Keeps only the survey's own options in a choice column, spelled as the survey spells them. */
+function snap(value: string | undefined, options: string[] | undefined, max: number): string {
+  if (!value || !options?.length) return value ?? "";
+  const known = new Map(options.map((o) => [plain(o), o]));
+  const out: string[] = [];
+  for (const part of value.split(";")) {
+    const hit = known.get(plain(part));
+    if (hit && !out.includes(hit)) out.push(hit);
+  }
+  return out.slice(0, max).join("; ");
+}
+
+export function memberFromExtraction(id: string, ex: InterviewExtraction, fallbackName: string, lang: Lang = "en"): { member: Member; row: SurveyRow } {
   const member = toMember(
     {
       id,
       name: ex.row.nombre_ficticio || fallbackName,
       city: ex.row.ciudad || "Madrid",
       area: ex.row.sector || "",
-      seniority: ex.row.seniority || "",
+      seniority: snap(ex.row.seniority, surveyOptions().seniority, 1),
       years: null,
       source: "interview",
     },
     ex.card,
   );
-  const row: SurveyRow = { id, fecha_respuesta: new Date().toISOString().slice(0, 10), idioma_respuesta: "en", ...ex.row };
+  const opts = surveyOptions();
+  const row: SurveyRow = {
+    id,
+    fecha_respuesta: new Date().toISOString().slice(0, 10),
+    idioma_respuesta: lang,
+    ...ex.row,
+    seniority: snap(ex.row.seniority, opts.seniority, 1),
+    p01_situacion_laboral: snap(ex.row.p01_situacion_laboral, opts.p01_situacion_laboral, 1),
+    p10_objetivos: snap(ex.row.p10_objetivos, opts.p10_objetivos, 3),
+    p22_puede_ayudar: snap(ex.row.p22_puede_ayudar, opts.p22_puede_ayudar, 6),
+  };
   if (!row.nombre_ficticio) row.nombre_ficticio = fallbackName;
   return { member, row };
 }

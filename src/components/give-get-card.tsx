@@ -11,6 +11,8 @@ type Props = {
   needsLabel: string;
   givesLabel: string;
   empty?: string;
+  /** How the person is named before they give a name. */
+  you?: string;
   className?: string;
 };
 
@@ -39,15 +41,15 @@ function Items({ items, tone }: { items: { id: string; text: string }[]; tone: "
   );
 }
 
-export function GiveGetCard({ member, needsLabel, givesLabel, empty, className }: Props) {
+export function GiveGetCard({ member, needsLabel, givesLabel, empty, you = "You", className }: Props) {
   const blank = !member || (member.needs.length === 0 && member.offers.length === 0 && !member.role);
   return (
     <div className={className}>
       {member && (member.role || member.headline) && (
         <motion.div layout className="flex items-start gap-3">
-          <Avatar id={member.id} name={member.name || "You"} size={44} />
+          <Avatar id={member.id} name={member.name || you} size={44} />
           <div className="min-w-0">
-            <p className="font-semibold leading-tight">{member.name || "You"}</p>
+            <p className="font-semibold leading-tight">{member.name || you}</p>
             <p className="mt-0.5 text-sm leading-snug text-dim">{[member.role, member.city].filter(Boolean).join(", ")}</p>
           </div>
         </motion.div>

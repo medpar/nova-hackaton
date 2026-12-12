@@ -2,14 +2,21 @@
 // Every model step has a prepared fallback so the stage demo cannot stall.
 import { z } from "zod";
 import { extractFromTranscript, memberFromExtraction } from "./cards";
-import { hasClaude, structured } from "./claude";
+import { hasClaude, inLanguage, structured } from "./claude";
 import { isComplete, judgeNeed, judgeSystem, offersCatalog, writeCircle } from "./matching";
 import { allMembers, liveCircles, store } from "./store";
-import type { Circle, Interview, Link, Member, SurveyRow, TranscriptTurn } from "./types";
+import { LANGS, type Circle, type DemoConfig, type Interview, type Lang, type Link, type Member, type OpenNeed, type SurveyRow, type TranscriptTurn } from "./types";
 
-function nextMemberId(): string {
+const firstName = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+
+/**
+ * The stage run: with the demo on, the person who joins under the demo's name (or
+ * plays the saved interview) is the demo member and lands in the prepared room.
+ * Anyone else is a new member and is placed for real.
+ */
+function nextMemberId(name: string, channel: Interview["channel"]): string {
   const demo = store.demo();
-  if (demo?.enabled) return demo.memberId;
+  if (demo?.enabled && (channel === "replay" || (firstName(name) !== "" && firstName(name) === firstName(demo.name)))) return demo.memberId;
   const taken = new Set(allMembers().map((m) => m.id));
   let n = 201;
   if (demo) taken.add(demo.memberId);
@@ -17,10 +24,11 @@ function nextMemberId(): string {
   return `R${n}`;
 }
 
-export function startInterview(name: string, channel: Interview["channel"]): Interview {
+export function startInterview(name: string, channel: Interview["channel"], lang: Lang = "en"): Interview {
   const iv: Interview = {
     id: `iv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-    memberId: nextMemberId(),
+    memberId: nextMemberId(name, channel),
+    lang,
     startedAt: new Date().toISOString(),
     endedAt: null,
     channel,
@@ -43,18 +51,20 @@ function stageIds() {
 }
 
 /** Called after each turn while the call is running. Cheap model, partial output. */
-export async function liveExtract(id: string, transcript: TranscriptTurn[]) {
+export async function liveExtract(id: string, transcript: TranscriptTurn[], langOpt?: Lang) {
   const iv = store.interview(id);
   if (!iv) throw new Error("Interview not found.");
-  const format = store.format();
+  const lang = langOpt ?? iv.lang ?? "en";
+  const format = store.format(lang);
   const ex = await extractFromTranscript({
     transcript,
     stageIds: stageIds(),
     model: store.settings().models.live,
     final: false,
     agentName: format?.agent_name ?? "Interviewer",
+    lang,
   });
-  const { member, row } = memberFromExtraction(iv.memberId, ex, iv.note || "You");
+  const { member, row } = memberFromExtraction(iv.memberId, ex, iv.note, lang);
   return { member, row, covered: ex.covered_stages };
 }
 
@@ -72,7 +82,7 @@ const OfferJudgeSchema = z.object({
 });
 
 /** Which needs in the community can the new member's offers meet? */
-async function judgeOffers(member: Member, candidates: { ref: string; text: string; owner: Member }[], model: string): Promise<Link[]> {
+async function judgeOffers(member: Member, candidates: { ref: string; text: string; owner: Member }[], model: string, lang: Lang): Promise<Link[]> {
   if (candidates.length === 0 || member.offers.length === 0) return [];
   const system = `You are the matching judge for Orbit, a product that places professionals in circles of 3 to 5 where everyone gives something and receives something. A new member has joined. Decide which of the listed needs their offers would truly meet in a 30-minute conversation.
 
@@ -83,7 +93,7 @@ Offers:
 ${member.offers.map((o) => `  ${o.id} [${o.kind}] ${o.text}`).join("\n")}
 
 NEEDS
-${candidates.map((c) => `  ${c.ref} | ${c.owner.name}, ${c.owner.role}, ${c.owner.city} | ${c.text}`).join("\n")}`;
+${candidates.map((c) => `  ${c.ref} | ${c.owner.name}, ${c.owner.role}, ${c.owner.city} | ${c.text}`).join("\n")}${inLanguage(lang)}`;
   const out = await structured({ model, system, user, schema: OfferJudgeSchema, maxTokens: 3000 });
   const valid = new Set(candidates.map((c) => c.ref));
   const offerIds = new Set(member.offers.map((o) => o.id));
@@ -96,17 +106,17 @@ ${candidates.map((c) => `  ${c.ref} | ${c.owner.name}, ${c.owner.role}, ${c.owne
 }
 
 /** Real placement: judge both directions, then pick the circle where the new member gives and receives most. */
-async function placeByJudging(member: Member): Promise<Circle | null> {
+async function placeByJudging(member: Member, lang: Lang): Promise<Circle | null> {
   const settings = store.settings();
-  const dataset = store.members();
-  const circles = liveCircles().filter((c) => c.memberIds.length < settings.matching.maxSize && !c.memberIds.includes(member.id));
+  const dataset = store.members(lang);
+  const circles = liveCircles(lang).filter((c) => c.memberIds.length < settings.matching.maxSize && !c.memberIds.includes(member.id));
   const byId = new Map(dataset.map((m) => [m.id, m]));
 
   // Who can give the new member what they need.
   const system = judgeSystem(offersCatalog(dataset));
   const validRefs = new Set(dataset.flatMap((m) => m.offers.map((o) => `${m.id}/${o.id}`)));
   const incoming = (
-    await Promise.all(member.needs.map((n) => judgeNeed({ system, needer: member, needId: n.id, model: settings.models.judge, validRefs })))
+    await Promise.all(member.needs.map((n) => judgeNeed({ system, needer: member, needId: n.id, model: settings.models.judge, validRefs, lang })))
   ).flat();
 
   // What the new member can give: open needs first, then every need inside an open circle.
@@ -125,7 +135,7 @@ async function placeByJudging(member: Member): Promise<Circle | null> {
       }
     }
   }
-  const outgoing = await judgeOffers(member, candidates.slice(0, 160), settings.models.judge);
+  const outgoing = await judgeOffers(member, candidates.slice(0, 160), settings.models.judge, lang);
 
   let best: { circle: Circle; links: Link[]; score: number } | null = null;
   for (const c of circles) {
@@ -145,16 +155,30 @@ async function placeByJudging(member: Member): Promise<Circle | null> {
       best = { circle: c, links: [...keep.values()], score };
     }
   }
-  if (!best) return null;
+  // Nobody in one room both needs and gives? Then the newcomer joins the room they can
+  // give to, and their own need becomes that room's open seat, for an outside guest.
+  let unmet: OpenNeed[] = [];
+  if (!best) {
+    for (const c of circles) {
+      const inside = new Set(c.memberIds);
+      const gives = outgoing.filter((l) => inside.has(l.to));
+      if (gives.length === 0) continue;
+      const strongest = gives.reduce((a, b) => (b.score > a.score ? b : a));
+      const score = strongest.score + (c.openNeeds.some((o) => o.memberId === strongest.to && o.needId === strongest.needId) ? 2 : 0);
+      if (!best || score > best.score) best = { circle: c, links: [strongest], score };
+    }
+    if (!best || !member.needs[0]) return null;
+    unmet = [{ memberId: member.id, needId: member.needs[0].id, text: member.needs[0].text }];
+  }
 
   const memberIds = [...best.circle.memberIds, member.id];
   const links = [...best.circle.links, ...best.links];
-  const openNeeds = best.circle.openNeeds.filter((o) => !best!.links.some((l) => l.to === o.memberId && l.needId === o.needId));
+  const openNeeds = [...best.circle.openNeeds.filter((o) => !best!.links.some((l) => l.to === o.memberId && l.needId === o.needId)), ...unmet];
   const status = isComplete(memberIds, links) ? "complete" : "open";
   const members = new Map([...dataset, member].map((m) => [m.id, m]));
   let written: Pick<Circle, "name" | "summary" | "meeting" | "briefs"> = best.circle;
   try {
-    written = await writeCircle({ memberIds, links, openNeeds, status, members, model: settings.models.writer });
+    written = await writeCircle({ memberIds, links, openNeeds, status, members, model: settings.models.writer, lang });
     written.name = best.circle.name || written.name;
   } catch {
     // Keep the circle's existing text; the new member's brief is filled from their links below.
@@ -163,10 +187,11 @@ async function placeByJudging(member: Member): Promise<Circle | null> {
   if (!briefs[member.id]) {
     const g = best.links.find((l) => l.from === member.id);
     const r = best.links.find((l) => l.to === member.id);
+    const es = lang === "es";
     briefs[member.id] = {
-      gives: g ? `Gives ${members.get(g.to)?.name}: ${member.offers.find((o) => o.id === g.offerId)?.text ?? ""}` : "",
-      receives: r ? `Receives from ${members.get(r.from)?.name}: ${members.get(r.from)?.offers.find((o) => o.id === r.offerId)?.text ?? ""}` : "",
-      settle: "Agree the one concrete next step each person leaves with.",
+      gives: g ? `${es ? "Da a" : "Gives"} ${members.get(g.to)?.name}: ${member.offers.find((o) => o.id === g.offerId)?.text ?? ""}` : "",
+      receives: r ? `${es ? "Recibe de" : "Receives from"} ${members.get(r.from)?.name}: ${members.get(r.from)?.offers.find((o) => o.id === r.offerId)?.text ?? ""}` : "",
+      settle: es ? "Acordad el siguiente paso concreto con el que se va cada persona." : "Agree the one concrete next step each person leaves with.",
     };
   }
   return { ...best.circle, memberIds, links, openNeeds, status, name: written.name, summary: written.summary, meeting: written.meeting, briefs };
@@ -207,13 +232,13 @@ function alignLinks(links: Link[], prepared: Member, live: Member): Link[] {
   });
 }
 
-function saveMember(member: Member) {
-  const others = store.newMembers().filter((m) => m.id !== member.id);
-  store.saveNewMembers([...others, member]);
+function saveMember(member: Member, lang: Lang) {
+  const others = store.newMembers(lang).filter((m) => m.id !== member.id);
+  store.saveNewMembers([...others, member], lang);
 }
 
-function saveCircle(circle: Circle) {
-  const overrides = store.circleOverrides();
+function saveCircle(circle: Circle, lang: Lang) {
+  const overrides = store.circleOverrides(lang);
   // A member can sit in one circle only: drop them from any earlier override.
   for (const [id, c] of Object.entries(overrides)) {
     if (id !== circle.id && circle.memberIds.some((m) => c.memberIds.includes(m) && !store.circles().find((x) => x.id === id)?.memberIds.includes(m))) {
@@ -221,7 +246,22 @@ function saveCircle(circle: Circle) {
     }
   }
   overrides[circle.id] = circle;
-  store.saveCircleOverrides(overrides);
+  store.saveCircleOverrides(overrides, lang);
+}
+
+/** The prepared room once the demo member has taken their seat. */
+function joinPinned(base: Circle, demo: DemoConfig, member: Member): Circle {
+  const memberIds = [...base.memberIds.filter((m) => m !== member.id), member.id];
+  const joined = alignLinks(demo.links, demo.member, member);
+  const links = [...base.links, ...joined];
+  return {
+    ...base,
+    ...(demo.circle ?? {}),
+    memberIds,
+    links,
+    openNeeds: base.openNeeds.filter((o) => !joined.some((l) => l.to === o.memberId && l.needId === o.needId)),
+    status: isComplete(memberIds, links) ? "complete" : "open",
+  };
 }
 
 export type FinishResult = { interview: Interview; member: Member; row: SurveyRow; circle: Circle | null; usedFallback: string[] };
@@ -230,13 +270,14 @@ export type FinishResult = { interview: Interview; member: Member; row: SurveyRo
 export async function finishInterview(
   id: string,
   transcript: TranscriptTurn[],
-  opts: { conversationId?: string | null; replay?: boolean } = {},
+  opts: { conversationId?: string | null; replay?: boolean; lang?: Lang } = {},
 ): Promise<FinishResult> {
   const iv = store.interview(id);
   if (!iv) throw new Error("Interview not found.");
-  const demo = store.demo();
+  const lang = opts.lang ?? iv.lang ?? "en";
+  const demo = store.demo(lang);
   const isDemo = Boolean(demo?.enabled && iv.memberId === demo.memberId);
-  const format = store.format();
+  const format = store.format(lang);
   const usedFallback: string[] = [];
 
   let member: Member | null = null;
@@ -251,8 +292,9 @@ export async function finishInterview(
         model: store.settings().models.profile,
         final: true,
         agentName: format?.agent_name ?? "Interviewer",
+        lang,
       });
-      const built = memberFromExtraction(iv.memberId, ex, iv.note || demo?.name || "New member");
+      const built = memberFromExtraction(iv.memberId, ex, iv.note || (isDemo ? demo!.name : "") || (lang === "es" ? "Nuevo miembro" : "New member"), lang);
       if (built.member.needs.length > 0 && built.member.offers.length > 0) {
         member = built.member;
         row = built.row;
@@ -263,42 +305,44 @@ export async function finishInterview(
   }
 
   if (!member || !row) {
-    if (!demo) throw new Error("The interview was too short to build a card, and no demo profile is prepared.");
+    // Only the demo member may fall back to the prepared profile.
+    if (!demo || !isDemo) throw new Error(lang === "es" ? "La entrevista fue demasiado corta para crear tu ficha." : "The interview was too short to build a card.");
     member = { ...demo.member, id: iv.memberId, name: iv.note || demo.member.name };
     row = { ...demo.row, id: iv.memberId };
     usedFallback.push("profile");
   }
 
+  // The house is read in two languages, so the newcomer and their room are saved in both.
   let circle: Circle | null = null;
+  const saved: { lang: Lang; member: Member; circle: Circle | null }[] = [];
   if (isDemo && demo) {
     // Prearranged room: the circle and the links were prepared for this profile.
-    const base = store.circles().find((c) => c.id === demo.pinnedCircleId);
-    if (base) {
-      const memberIds = [...base.memberIds.filter((m) => m !== member!.id), member.id];
-      const joined = alignLinks(demo.links, demo.member, member);
-      const links = [...base.links, ...joined];
-      circle = {
-        ...base,
-        ...(demo.circle ?? {}),
-        memberIds,
-        links,
-        openNeeds: base.openNeeds.filter((o) => !joined.some((l) => l.to === o.memberId && l.needId === o.needId)),
-        status: isComplete(memberIds, links) ? "complete" : "open",
-      };
+    for (const l of LANGS) {
+      const d = l === lang ? demo : (store.demo(l) ?? demo);
+      const m = l === lang ? member : { ...d.member, id: member.id, name: member.name };
+      const base = store.circles(l).find((c) => c.id === d.pinnedCircleId);
+      saved.push({ lang: l, member: m, circle: base ? joinPinned(base, d, m) : null });
     }
-  } else if (hasClaude()) {
-    try {
-      circle = await placeByJudging(member);
-    } catch {
-      usedFallback.push("placement");
+    circle = saved.find((x) => x.lang === lang)?.circle ?? null;
+  } else {
+    if (hasClaude()) {
+      try {
+        circle = await placeByJudging(member, lang);
+      } catch {
+        usedFallback.push("placement");
+      }
     }
+    for (const l of LANGS) saved.push({ lang: l, member, circle });
   }
 
-  saveMember(member);
-  if (circle) saveCircle(circle);
+  for (const x of saved) {
+    saveMember(x.member, x.lang);
+    if (x.circle) saveCircle(x.circle, x.lang);
+  }
 
   const done: Interview = {
     ...iv,
+    lang,
     endedAt: new Date().toISOString(),
     conversationId: opts.conversationId ?? iv.conversationId,
     channel: opts.replay ? "replay" : iv.channel,
@@ -312,12 +356,38 @@ export async function finishInterview(
   return { interview: done, member, row, circle, usedFallback };
 }
 
+/** Takes a newcomer out of the house in every language: their interviews, their card and the room they changed. */
+export function removeNewcomer(memberId: string) {
+  store.saveInterviews(store.interviews().filter((i) => i.memberId !== memberId));
+  for (const l of LANGS) {
+    const members = store.newMembers(l);
+    if (members.some((m) => m.id === memberId)) store.saveNewMembers(members.filter((m) => m.id !== memberId), l);
+    const overrides = store.circleOverrides(l);
+    let changed = false;
+    for (const [id, c] of Object.entries(overrides)) {
+      if (c.memberIds.includes(memberId)) {
+        delete overrides[id];
+        changed = true;
+      }
+    }
+    if (changed) store.saveCircleOverrides(overrides, l);
+  }
+}
+
+/** Removes everything the demo member left behind, so the stage run starts clean. */
+export function resetDemo() {
+  const demo = store.demo();
+  if (!demo) return false;
+  removeNewcomer(demo.memberId);
+  return true;
+}
+
 /** Everything a room view needs: the circle, its people, and its guest if any. */
-export function circleView(circleId: string) {
-  const circle = liveCircles().find((c) => c.id === circleId);
+export function circleView(circleId: string, lang: Lang = "en") {
+  const circle = liveCircles(lang).find((c) => c.id === circleId);
   if (!circle) return null;
-  const members = allMembers();
+  const members = allMembers(lang);
   const people = circle.memberIds.map((id) => members.find((m) => m.id === id)).filter((m): m is Member => Boolean(m));
-  const guests = store.guests().filter((g) => g.circleId === circleId);
+  const guests = store.guests(lang).filter((g) => g.circleId === circleId);
   return { circle, members: people, guests };
 }

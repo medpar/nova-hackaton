@@ -19,8 +19,8 @@ uniform vec3 uA;
 uniform vec3 uB;
 uniform vec3 uC;
 
-// A round body of light with no hard surface: three slow fields of colour fold into
-// each other and the outline dissolves into mist. The voice brightens its middle.
+// A round, translucent body of light with a crisp edge: three slow fields of colour fold
+// into each other inside it. The voice brightens its middle and fills it in.
 float glow(vec2 p, vec2 c, float s){ vec2 d = p - c; return exp(-dot(d, d) / (s * s)); }
 mat2 rot(float a){ float c = cos(a); float s = sin(a); return mat2(c, -s, s, c); }
 float swirl(vec2 q, float t){
@@ -31,7 +31,7 @@ float swirl(vec2 q, float t){
 
 void main(){
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y) * 2.0;
-  float R = 0.88 + 0.04 * uOut + 0.012 * uIn + 0.006 * sin(uTime * 0.9);
+  float R = 0.78 + 0.04 * uOut + 0.012 * uIn + 0.006 * sin(uTime * 0.9);
   vec2 s = uv / R;
   float r = length(s);
   float t = uTime * (0.50 + 0.95 * uEnergy);
@@ -45,16 +45,19 @@ void main(){
 
   vec3 col = mix(uB, uA, smoothstep(0.0, 1.0, deep));
   col = mix(col, uC, smoothstep(0.15, 1.0, flow * (1.0 - deep)) * 0.50);
-  col = mix(col, vec3(0.97, 1.0, 0.99), veil * veil * (0.40 + 0.25 * flow));
+  col = mix(col, vec3(0.97, 1.0, 0.99), veil * veil * (0.26 + 0.20 * flow));
   // Light from inside: a soft bright heart that drifts, and swells with the voice.
   float ember = glow(s, 0.16 * vec2(cos(t * 0.9), sin(t * 1.2)), 0.46 + 0.30 * uOut);
   col = mix(col, vec3(0.92, 1.0, 0.98), ember * (0.26 + 0.55 * uOut + 0.22 * uIn));
-  // A little more of the main colour where the body thins out.
-  col = mix(col, uA, smoothstep(0.55, 1.0, r) * 0.28);
+  // A deeper rim gives the body a readable edge without a glass highlight.
+  col = mix(col, mix(uA, uC, 0.22), smoothstep(0.55, 0.98, r) * 0.58);
 
-  // Round, with no edge: the body dissolves over its outer third.
-  float alpha = 1.0 - smoothstep(0.66 + 0.03 * (flow - 0.5), 1.0, r);
-  alpha = alpha * alpha * (3.0 - 2.0 * alpha);
+  // A crisp edge, antialiased over about two pixels whatever the size.
+  float px = 2.0 / (min(uRes.x, uRes.y) * R);
+  float edge = 1.0 - smoothstep(1.0 - 2.0 * px, 1.0, r);
+  // Translucent: the middle lets the page through, the body gathers toward the rim, and the voice fills it in.
+  float body = mix(0.50, 0.94, smoothstep(0.10, 1.0, r * r)) + 0.16 * uOut + 0.08 * uIn;
+  float alpha = edge * clamp(body, 0.0, 1.0);
   gl_FragColor = vec4(col * alpha, alpha);
 }`;
 
@@ -164,8 +167,6 @@ export function Orb({
   return (
     <div className={`relative aspect-square ${className}`}>
       <div className="animate-float absolute inset-0">
-        {/* the light it sheds around itself */}
-        <div aria-hidden className="absolute inset-[6%] rounded-full bg-[radial-gradient(circle,#0eb0a4_0%,transparent_68%)] opacity-30 blur-2xl" />
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
       </div>
     </div>

@@ -6,6 +6,7 @@
 //   npm run demo -- reset      forget the demo member so the stage run starts clean
 import path from "node:path";
 import { extractFromTranscript, memberFromExtraction } from "../src/lib/cards";
+import { resetDemo } from "../src/lib/interview";
 import { DATA_DIR, readJson, store } from "../src/lib/store";
 import type { DemoConfig, Link, Member, TranscriptTurn } from "../src/lib/types";
 
@@ -62,12 +63,7 @@ async function build() {
 
 function reset() {
   const demo = store.demo();
-  if (!demo) return console.log("No demo profile.");
-  store.saveNewMembers(store.newMembers().filter((m) => m.id !== demo.memberId));
-  store.saveInterviews(store.interviews().filter((iv) => iv.memberId !== demo.memberId));
-  const overrides = store.circleOverrides();
-  for (const [id, c] of Object.entries(overrides)) if (c.memberIds.includes(demo.memberId)) delete overrides[id];
-  store.saveCircleOverrides(overrides);
+  if (!resetDemo() || !demo) return console.log("No demo profile.");
   console.log(`Demo reset: ${demo.memberId} is out of the house.`);
 }
 

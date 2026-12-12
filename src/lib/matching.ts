@@ -1,8 +1,8 @@
 // Link judging (Claude reads a need against every offer in the community),
 // the circle solver (plain code) and the writing around a circle (Claude).
 import { z } from "zod";
-import { structured } from "./claude";
-import type { Brief, Circle, Link, Meeting, Member, OpenNeed, Settings } from "./types";
+import { inLanguage, structured } from "./claude";
+import type { Brief, Circle, Lang, Link, Meeting, Member, OpenNeed, Settings } from "./types";
 
 // ---------- judging ----------
 
@@ -49,6 +49,7 @@ export async function judgeNeed(opts: {
   needId: string;
   model: string;
   validRefs: Set<string>;
+  lang?: Lang;
 }): Promise<Link[]> {
   const need = opts.needer.needs.find((n) => n.id === opts.needId);
   if (!need) return [];
@@ -56,7 +57,7 @@ export async function judgeNeed(opts: {
   const user = `NEED ${m.id}/${need.id} [${need.kind}]: ${need.text}
 
 About ${m.name} (${m.id}): ${m.role}, ${m.seniority || "n/a"}, ${m.city}. ${m.headline}. ${m.situation}
-They want to meet: ${m.wantsToMeet}`;
+They want to meet: ${m.wantsToMeet}${inLanguage(opts.lang)}`;
   const out = await structured({ model: opts.model, system: opts.system, user, schema: JudgeSchema, cache: true, maxTokens: 3000 });
   const links: Link[] = [];
   for (const match of out.matches) {
@@ -304,6 +305,7 @@ export async function writeCircle(opts: {
   status: "complete" | "open";
   members: Map<string, Member>;
   model: string;
+  lang?: Lang;
 }): Promise<{ name: string; summary: string; meeting: Meeting; briefs: Record<string, Brief> }> {
   const people = opts.memberIds.map((id) => {
     const m = opts.members.get(id)!;
@@ -323,7 +325,7 @@ export async function writeCircle(opts: {
   const out = await structured({
     model: opts.model,
     system: WRITE_SYSTEM,
-    user: JSON.stringify({ status: opts.status, members: people, links, open_needs: opts.openNeeds }, null, 1),
+    user: JSON.stringify({ status: opts.status, members: people, links, open_needs: opts.openNeeds }, null, 1) + inLanguage(opts.lang),
     schema: CircleWriteSchema,
     cache: true,
     maxTokens: 4000,

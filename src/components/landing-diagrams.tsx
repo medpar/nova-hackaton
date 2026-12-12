@@ -3,12 +3,9 @@
 // The drawings that explain Orbit on the landing page:
 //   ExchangeDiagram   why a pair is a favour and a circle is not
 //   PipelineDiagram   the five steps from a call to a first meeting
-//   OpenSeatFlow      how an unmet need becomes an invitation (real circle, real search)
 //   ClosingRings      the orbit behind the last call to action
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
-import type { Link, Member } from "@/lib/types";
-import { CircleDiagram } from "./circle-diagram";
 import { Avatar, cx, tint } from "./ui";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -20,6 +17,8 @@ type ExchangeCopy = {
   pair_caption: string;
   pair_ask: string;
   pair_nothing: string;
+  you?: string;
+  them?: string;
   circle_title: string;
   circle_caption: string;
   circle_gives: string;
@@ -76,11 +75,11 @@ export function ExchangeDiagram({ copy, className }: { copy: ExchangeCopy; class
           <Traveller d={ask} color="var(--color-ink)" />
           <circle cx={100} cy={125} r={34} fill="var(--color-ink)" />
           <text x={100} y={125} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill="white">
-            You
+            {copy.you ?? "You"}
           </text>
           <circle cx={300} cy={125} r={34} fill="var(--color-fog)" stroke="var(--color-line-strong)" />
           <text x={300} y={125} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={600} fill="var(--color-ink)">
-            Them
+            {copy.them ?? "Them"}
           </text>
         </svg>
         <figcaption className="mt-6">
@@ -112,7 +111,7 @@ export function ExchangeDiagram({ copy, className }: { copy: ExchangeCopy; class
               <g key={i}>
                 <circle cx={s.x} cy={s.y} r={C.node} fill="var(--color-ink)" />
                 <text x={s.x} y={s.y} textAnchor="middle" dominantBaseline="central" fontSize={14} fontWeight={600} fill="white">
-                  You
+                  {copy.you ?? "You"}
                 </text>
               </g>
             ) : (
@@ -138,20 +137,15 @@ function StepGlyph({ index }: { index: number }) {
   const soft = "var(--color-fog)";
   const faint = "var(--color-faint)";
   if (index === 0) {
-    // the interviewer and a voice
+    // a spoken question and a typed answer
     return (
       <svg viewBox="0 0 120 90" className="h-full w-full" aria-hidden>
-        <defs>
-          <radialGradient id="pg-orb" cx="38%" cy="32%" r="75%">
-            <stop offset="0" stopColor="#eafffb" />
-            <stop offset="0.55" stopColor={nova} />
-            <stop offset="1" stopColor={deep} />
-          </radialGradient>
-        </defs>
-        <circle cx={38} cy={45} r={19} fill="url(#pg-orb)" />
-        {[16, 30, 42, 24, 34].map((h, i) => (
-          <rect key={i} x={70 + i * 8.5} y={45 - h / 2} width={3.6} height={h} rx={1.8} fill={ink} className="animate-wave" style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${i * -0.21}s` }} />
+        <path d="M 24 13 H 72 a 10 10 0 0 1 10 10 V 37 a 10 10 0 0 1 -10 10 H 34 L 22 55 V 47 a 10 10 0 0 1 -8 -10 V 23 a 10 10 0 0 1 10 -10 Z" fill={deep} />
+        {[10, 20, 14, 24, 12, 18].map((h, i) => (
+          <rect key={i} x={28 + i * 8.2} y={30 - h / 2} width={3.4} height={h} rx={1.7} fill="white" className="animate-wave" style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${i * -0.21}s` }} />
         ))}
+        <path d="M 52 50 H 96 a 9 9 0 0 1 9 9 V 68 a 9 9 0 0 1 -9 9 H 52 a 9 9 0 0 1 -9 -9 V 59 a 9 9 0 0 1 9 -9 Z" fill="white" stroke="var(--color-line-strong)" />
+        <path d="M 54 60 H 92 M 54 68 H 78" stroke={soft} strokeWidth={4.5} strokeLinecap="round" />
       </svg>
     );
   }
@@ -224,118 +218,36 @@ function StepGlyph({ index }: { index: number }) {
   );
 }
 
-export function PipelineDiagram({ steps, className }: { steps: { title: string; body: string; detail: string }[]; className?: string }) {
+export function PipelineDiagram({ steps, className }: { steps: { title: string; body: string }[]; className?: string }) {
   const ref = useRef<HTMLOListElement>(null);
   const seen = useInView(ref, { once: true, margin: "-15% 0px" });
   return (
-    <ol ref={ref} className={cx("grid gap-x-6 gap-y-10 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-5", className)}>
+    // From the two-column width up every step is three rows (drawing, title, text) on shared tracks, so the rows line up.
+    <ol ref={ref} className={cx("grid gap-y-9 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-14 lg:grid-cols-5 lg:gap-x-12", className)}>
       {steps.map((s, i) => (
         <motion.li
           key={s.title}
-          className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-5 sm:block"
+          className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-5 sm:row-span-3 sm:grid-cols-1 sm:grid-rows-subgrid sm:items-start sm:gap-y-0"
           initial={{ opacity: 0, y: 12 }}
           animate={seen ? { opacity: 1, y: 0 } : undefined}
           transition={{ delay: i * 0.12, duration: 0.5, ease: EASE }}
         >
-          <div className="relative">
-            <div className="aspect-[4/3] rounded-2xl border border-line bg-white p-2 sm:p-3">
+          <div className="relative row-span-2 sm:row-span-1">
+            <div className="aspect-[4/3] rounded-2xl border border-line bg-white p-2 sm:p-4">
               <StepGlyph index={i} />
             </div>
-            {/* the rail to the next step */}
+            {/* the way to the next step */}
             {i < steps.length - 1 && (
-              <span aria-hidden className="absolute left-full top-1/2 hidden w-6 -translate-y-1/2 items-center lg:flex">
-                <span className="h-px flex-1 bg-line-strong" />
-                <span className="size-1 rounded-full bg-ink" />
-              </span>
+              <svg aria-hidden viewBox="0 0 48 12" className="absolute left-full top-1/2 hidden h-3 w-12 -translate-y-1/2 text-faint lg:block">
+                <path d="M 12 6 H 34 M 30 2.5 L 34.5 6 L 30 9.5" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             )}
           </div>
-          <div>
-            <p className="tabular text-sm font-medium text-nova-deep sm:mt-6">{i + 1}</p>
-            <h3 className="mt-1 text-lg font-semibold tracking-tight">{s.title}</h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-dim">{s.body}</p>
-            <p className="mt-3 text-sm font-medium">{s.detail}</p>
-          </div>
-        </motion.li>
-      ))}
-    </ol>
-  );
-}
-
-/* --------------------------------------------------------------- open seat */
-
-export type OpenSeatData = {
-  circleName: string;
-  members: Pick<Member, "id" | "name" | "role">[];
-  links: Link[];
-  /** The member whose need nobody inside can meet. */
-  openFor: string;
-  needer: string;
-  need: string;
-  query?: string;
-  total?: number;
-  results?: { title: string; where: string; picked: boolean }[];
-  guestName?: string;
-};
-
-export function OpenSeatFlow({ steps, data, seatLabel, className }: { steps: { title: string; body: string }[]; data: OpenSeatData; seatLabel: string; className?: string }) {
-  const ref = useRef<HTMLOListElement>(null);
-  const seen = useInView(ref, { once: true, margin: "-15% 0px" });
-  const artefacts = [
-    <div key="need" className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-      <div className="w-[128px] shrink-0">
-        <CircleDiagram members={data.members} links={data.links} openFor={data.openFor} openLabel={seatLabel} compact size={150} animate={false} />
-      </div>
-      <p className="min-w-0 text-[15px] leading-relaxed">
-        <span className="text-dim">
-          {data.circleName}. {data.needer} needs:
-        </span>{" "}
-        {data.need}
-      </p>
-    </div>,
-    data.query ? (
-      <div key="query" className="rounded-2xl bg-fog px-4 py-3">
-        <p className="line-clamp-3 text-[15px] leading-relaxed">{data.query}</p>
-      </div>
-    ) : null,
-    data.results?.length ? (
-      <ul key="results" className="divide-y divide-line border-y border-line">
-        {data.results.map((r) => (
-          <li key={r.title + r.where} className="flex items-baseline gap-3 py-2.5 text-[15px] leading-snug">
-            <span className={cx("size-2 shrink-0 -translate-y-px rounded-full", r.picked ? "bg-nova" : "border border-line-strong")} />
-            <span className="min-w-0 flex-1">
-              <span className={cx(r.picked && "font-medium")}>{r.title}</span>
-              <span className="text-dim">, {r.where}</span>
-            </span>
-          </li>
-        ))}
-        {data.total ? <li className="py-2.5 text-sm text-dim">{data.total} profiles matched on Nova Recruiter</li> : null}
-      </ul>
-    ) : null,
-    <div key="seat" className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
-      <div className="w-[128px] shrink-0">
-        <CircleDiagram members={data.members} links={data.links} guest={data.guestName ? { name: data.guestName, toMemberId: data.openFor } : null} openFor={data.openFor} compact size={150} animate={false} />
-      </div>
-      <p className="min-w-0 text-[15px] leading-relaxed text-dim">The seat fills and the circle closes: {data.members.length + 1} members, each giving and receiving.</p>
-    </div>,
-  ];
-
-  return (
-    <ol ref={ref} className={cx("relative", className)}>
-      {steps.map((s, i) => (
-        <motion.li
-          key={s.title}
-          className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 pb-10 last:pb-0"
-          initial={{ opacity: 0, y: 10 }}
-          animate={seen ? { opacity: 1, y: 0 } : undefined}
-          transition={{ delay: i * 0.16, duration: 0.5, ease: EASE }}
-        >
-          {i < steps.length - 1 && <span aria-hidden className="absolute bottom-0 left-4 top-8 w-px -translate-x-1/2 bg-line-strong" />}
-          <span className={cx("tabular grid size-8 place-items-center rounded-full text-sm font-medium", i === steps.length - 1 ? "bg-nova-deep text-white" : "border border-line-strong bg-white")}>{i + 1}</span>
-          <div className="min-w-0">
-            <h3 className="pt-1 text-lg font-semibold tracking-tight">{s.title}</h3>
-            <p className="mt-1 leading-relaxed text-dim">{s.body}</p>
-            {artefacts[i] && <div className="mt-4">{artefacts[i]}</div>}
-          </div>
+          <h3 className="flex items-baseline gap-2.5 self-end text-lg font-semibold tracking-tight sm:mt-6 sm:self-auto">
+            <span className="tabular text-sm font-medium text-nova-deep">{i + 1}</span>
+            {s.title}
+          </h3>
+          <p className="col-start-2 mt-1 self-start text-[15px] leading-relaxed text-dim sm:col-start-auto sm:mt-2">{s.body}</p>
         </motion.li>
       ))}
     </ol>

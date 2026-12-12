@@ -1,20 +1,48 @@
 "use client";
 
 // The screening interview as a call: the interviewer's orb, your own tile, a
-// control bar, live captions, chat and the give/get card filling in.
+// control bar, live captions, chat and the profile filling in.
 // Four ways through it, in order of preference:
 //   voice  ElevenLabs agent over WebRTC
 //   text   the same agent, typed (WebSocket, text only)
 //   local  Claude plays the interviewer directly when ElevenLabs cannot be reached
 //   replay the saved transcript, for the stage
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
-import { Captions, CaptionsOff, IdCard, MessageSquare, Mic, MicOff, PhoneOff, SendHorizontal, Video, VideoOff, X } from "lucide-react";
+import {
+  Building,
+  Building2,
+  BriefcaseBusiness,
+  Captions,
+  CaptionsOff,
+  ChevronDown,
+  Dot,
+  GraduationCap,
+  HeartHandshake,
+  IdCard,
+  MapPin,
+  MessageSquare,
+  Mic,
+  MicOff,
+  Mountain,
+  NotebookText,
+  PhoneOff,
+  SendHorizontal,
+  Signal,
+  Target,
+  UserRound,
+  Users,
+  Video,
+  VideoOff,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Member, SurveyRow, TranscriptTurn } from "@/lib/types";
+import type { Lang, Member, SurveyRow, TranscriptTurn } from "@/lib/types";
 import { GiveGetCard } from "./give-get-card";
+import { LangSwitch } from "./lang-switch";
 import { Orb, type OrbState } from "./orb";
 import { cx } from "./style";
 import { Avatar, Button, Dialog, IconButton, Input, Spinner, Wordmark } from "./ui";
@@ -28,6 +56,10 @@ export type InterviewConfig = {
   stages: { id: string; title: string }[];
   demo: { enabled: boolean; name: string; hasReplay: boolean } | null;
   rowColumns: string[];
+  /** Display names for the survey's columns and, where the interface is not in Spanish, for its options. */
+  rowLabels: Record<string, string>;
+  optionLabels: Record<string, string>;
+  lang: Lang;
 };
 
 type Channel = "voice" | "text" | "local" | "replay";
@@ -52,7 +84,7 @@ export function InterviewRoom({ config }: { config: InterviewConfig }) {
 }
 
 function Room({ config }: { config: InterviewConfig }) {
-  const { ui } = config;
+  const { ui, lang } = config;
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("lobby");
   const [channel, setChannel] = useState<Channel>("voice");
@@ -63,8 +95,9 @@ function Room({ config }: { config: InterviewConfig }) {
   const [card, setCard] = useState<Member | null>(null);
   const [row, setRow] = useState<SurveyRow | null>(null);
   const [covered, setCovered] = useState<string[]>([]);
-  // Wide screens: the card and the chat sit together on the right. Phones: one sheet at a time.
-  const [side, setSide] = useState({ card: true, chat: true });
+  // Wide screens: the card and the chat sit together on the right, each one collapsible.
+  // Phones: one sheet at a time.
+  const [side, setSide] = useState({ card: true, chat: false });
   const [panel, setPanel] = useState<"card" | "chat" | null>(null);
   const toggle = (which: "card" | "chat") => {
     setSide((v) => ({ ...v, [which]: !v[which] }));
@@ -117,6 +150,7 @@ function Room({ config }: { config: InterviewConfig }) {
     try {
       const out = await api<{ member: Member; row: SurveyRow; covered: string[] }>("/api/interview", {
         action: "extract",
+        lang,
         id: idRef.current,
         transcript: turnsRef.current,
       });
@@ -134,7 +168,7 @@ function Room({ config }: { config: InterviewConfig }) {
         void extract();
       }
     }
-  }, []);
+  }, [lang]);
 
   // ---- the end of the call ----
   const finish = useCallback(
@@ -148,6 +182,7 @@ function Room({ config }: { config: InterviewConfig }) {
         const [out] = await Promise.all([
           api<{ id: string; circleId: string | null }>("/api/interview", {
             action: "finish",
+            lang,
             id: idRef.current,
             transcript: turnsRef.current,
             conversationId: opts.conversationId ?? null,
@@ -165,7 +200,7 @@ function Room({ config }: { config: InterviewConfig }) {
         setPhase("failed");
       }
     },
-    [config.buildingSteps.length, router],
+    [config.buildingSteps.length, router, lang],
   );
 
   // ---- ElevenLabs ----
@@ -190,7 +225,10 @@ function Room({ config }: { config: InterviewConfig }) {
       void finish();
     },
     onError: (message) => {
-      if (phaseRef.current === "call" && turnsRef.current.length === 0) void fallBackToLocal(String(message || ui.error_connection));
+      if (phaseRef.current === "call" && turnsRef.current.length === 0) {
+        console.warn("Voice call failed:", message);
+        void fallBackToLocal(ui.error_connection);
+      }
     },
   });
   const convRef = useRef(conversation);
@@ -200,7 +238,7 @@ function Room({ config }: { config: InterviewConfig }) {
   const localReply = useCallback(async () => {
     setWaiting(true);
     try {
-      const out = await api<{ reply: string; interview_complete: boolean }>("/api/chat", { transcript: turnsRef.current });
+      const out = await api<{ reply: string; interview_complete: boolean }>("/api/chat", { transcript: turnsRef.current, lang });
       setWaiting(false);
       setLocalMode("speaking");
       add("agent", out.reply);
@@ -211,17 +249,17 @@ function Room({ config }: { config: InterviewConfig }) {
       setWaiting(false);
       setNotice(err instanceof Error ? err.message : "Something went wrong.");
     }
-  }, [add, finish]);
+  }, [add, finish, lang]);
 
   const fallBackToLocal = useCallback(
     async (why: string) => {
-      setNotice(`${why} Continuing in text with Claude as the interviewer.`);
+      setNotice(`${why} ${ui.fallback_notice}`);
       setChannel("local");
       channelRef.current = "local";
       showChat();
       if (turnsRef.current.length === 0) add("agent", config.agent.firstMessage);
     },
-    [add, config.agent.firstMessage, showChat],
+    [add, config.agent.firstMessage, showChat, ui.fallback_notice],
   );
 
   // ---- joining ----
@@ -229,7 +267,7 @@ function Room({ config }: { config: InterviewConfig }) {
     setJoining(want);
     setNotice(null);
     try {
-      const started = await api<{ id: string }>("/api/interview", { action: "start", name, channel: want === "local" ? "text" : want });
+      const started = await api<{ id: string }>("/api/interview", { action: "start", name, lang, channel: want === "local" ? "text" : want });
       idRef.current = started.id;
       turnsRef.current = [];
       setTurns([]);
@@ -239,7 +277,7 @@ function Room({ config }: { config: InterviewConfig }) {
       channelRef.current = want;
 
       if (want === "replay") {
-        const saved = await api<{ transcript: TranscriptTurn[] }>("/api/interview", { action: "replay" });
+        const saved = await api<{ transcript: TranscriptTurn[] }>("/api/interview", { action: "replay", lang });
         setPhase("call");
         phaseRef.current = "call";
         void playSaved(saved.transcript);
@@ -248,7 +286,7 @@ function Room({ config }: { config: InterviewConfig }) {
       if (!config.agent.ready) {
         setPhase("call");
         phaseRef.current = "call";
-        await fallBackToLocal("The voice agent has not been created yet.");
+        await fallBackToLocal(ui.voice_unavailable ?? ui.agent_missing);
         return;
       }
       if (want === "voice") {
@@ -266,11 +304,12 @@ function Room({ config }: { config: InterviewConfig }) {
       }
       let credential: { conversationToken?: string; signedUrl?: string };
       try {
-        credential = await api("/api/interview", { action: "credential", kind: want });
+        credential = await api("/api/interview", { action: "credential", kind: want, lang });
       } catch (err) {
         setPhase("call");
         phaseRef.current = "call";
-        await fallBackToLocal(err instanceof Error ? err.message : ui.error_connection);
+        console.warn("Voice is unavailable:", err);
+        await fallBackToLocal(ui.voice_unavailable ?? ui.error_connection);
         return;
       }
       setPhase("call");
@@ -370,7 +409,7 @@ function Room({ config }: { config: InterviewConfig }) {
       streamRef.current = stream;
       setCamera(true);
     } catch {
-      setNotice("Orbit cannot reach your camera. The interview works without it.");
+      setNotice(ui.camera_error);
     }
   };
   useEffect(() => {
@@ -415,16 +454,17 @@ function Room({ config }: { config: InterviewConfig }) {
   const lastTurn = turns[turns.length - 1];
   const done = config.stages.filter((s) => covered.includes(s.id)).length;
   const current = config.stages.find((s) => !covered.includes(s.id));
-  const selfName = name.trim() || "You";
+  const selfName = name.trim() || ui.you;
 
   // ---------- lobby ----------
   if (phase === "lobby") {
     return (
       <div className="flex min-h-dvh flex-col bg-mist">
-        <header className="flex h-16 items-center px-6">
-          <Link href="/" className="text-lg" aria-label="Orbit home">
+        <header className="flex h-16 items-center justify-between px-6">
+          <Link href="/" className="text-lg" aria-label="Orbit">
             <Wordmark />
           </Link>
+          <LangSwitch lang={lang} />
         </header>
         <main className="mx-auto grid w-full max-w-[1080px] flex-1 items-center gap-10 px-6 pb-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px] border border-line bg-white shadow-float">
@@ -453,7 +493,7 @@ function Room({ config }: { config: InterviewConfig }) {
               <p className="mt-4 text-sm text-dim">{ui.mic_hint}</p>
               {config.demo?.hasReplay && (
                 <button type="button" onClick={() => join("replay")} disabled={joining != null} className="mt-6 text-sm text-dim underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
-                  Play the saved interview
+                  {ui.replay}
                 </button>
               )}
             </form>
@@ -495,13 +535,13 @@ function Room({ config }: { config: InterviewConfig }) {
             </ol>
           ) : (
             <div className="mt-8">
-              <p className="text-lg font-semibold">The card could not be built</p>
+              <p className="text-lg font-semibold">{ui.failed_title}</p>
               <p className="mt-2 leading-relaxed text-dim">{failure}</p>
               <div className="mt-6 flex justify-center gap-3">
-                <Button onClick={() => finish()}>Try again</Button>
+                <Button onClick={() => finish()}>{ui.try_again}</Button>
                 {config.demo?.hasReplay && (
                   <Button variant="secondary" onClick={() => finish({ replay: true })}>
-                    Use the prepared profile
+                    {ui.use_prepared}
                   </Button>
                 )}
               </div>
@@ -521,8 +561,8 @@ function Room({ config }: { config: InterviewConfig }) {
           <span className="h-4 w-px bg-line-strong" />
           <span className="tabular text-dim">{clock(seconds)}</span>
         </div>
-        <div className="flex min-w-0 items-center gap-3 text-sm" aria-label={`${done} of ${config.stages.length} topics covered`}>
-          <span className="hidden truncate text-dim sm:block">{current ? current.title : "All topics covered"}</span>
+        <div className="flex min-w-0 items-center gap-3 text-sm" aria-label={ui.topics_progress.replace("{{done}}", String(done)).replace("{{total}}", String(config.stages.length))}>
+          <span className="hidden truncate text-dim sm:block">{current ? current.title : ui.topics_done}</span>
           <span className="flex gap-1">
             {config.stages.map((s) => (
               <span key={s.id} className={cx("h-1.5 w-6 rounded-full transition-colors duration-500", covered.includes(s.id) ? "bg-nova" : "bg-black/12")} />
@@ -556,7 +596,7 @@ function Room({ config }: { config: InterviewConfig }) {
             <span className="absolute bottom-1.5 left-2.5 rounded-md bg-white/85 px-1.5 py-0.5 text-[13px] font-medium backdrop-blur">{selfName}</span>
           </div>
 
-          {/* captions */}
+          {/* captions: centred under the orb, clear of the self tile (above it on narrow stages) */}
           <AnimatePresence>
             {captions && lastTurn && (
               <motion.div
@@ -565,7 +605,7 @@ function Room({ config }: { config: InterviewConfig }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="absolute bottom-5 left-5 right-[calc(clamp(120px,18vw,220px)+2.25rem)] flex justify-center"
+                className="absolute inset-x-4 bottom-[calc(clamp(120px,18vw,220px)*0.75+1.75rem)] flex justify-center lg:inset-x-[calc(clamp(120px,18vw,220px)+2.25rem)] lg:bottom-5"
               >
                 <p className="max-w-[640px] rounded-2xl bg-ink/90 px-4 py-3 text-center text-[17px] leading-snug text-white backdrop-blur">
                   <span className="text-white/60">{lastTurn.role === "agent" ? config.agent.name : selfName}: </span>
@@ -578,54 +618,25 @@ function Room({ config }: { config: InterviewConfig }) {
           {notice && (
             <div role="alert" className="absolute left-1/2 top-14 flex w-[min(520px,calc(100%-2rem))] -translate-x-1/2 items-start gap-3 rounded-2xl bg-amber-wash px-4 py-3 text-sm leading-relaxed text-amber">
               <span className="flex-1">{notice}</span>
-              <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} className="mt-0.5 rounded-md p-0.5 hover:bg-black/5">
+              <button type="button" aria-label={ui.dismiss} onClick={() => setNotice(null)} className="mt-0.5 rounded-md p-0.5 hover:bg-black/5">
                 <X className="size-4" />
               </button>
             </div>
           )}
         </div>
 
-        {/* side: the card on top, the chat under it */}
-        <AnimatePresence initial={false}>
-          {(side.card || side.chat) && (
-            <motion.aside
-              key="side"
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 392, opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="hidden shrink-0 overflow-hidden md:block"
-            >
-              <div className="flex h-full w-[392px] flex-col gap-3">
-                {side.card && (
-                  <section className="flex min-h-0 flex-[5] flex-col rounded-[24px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-                    <div className="flex h-12 shrink-0 items-center justify-between pl-5 pr-3">
-                      <h2 className="font-semibold">{ui.card_title}</h2>
-                      <button type="button" aria-label={`Hide ${ui.card_title}`} onClick={() => toggle("card")} className="rounded-full p-1.5 text-dim transition-colors hover:bg-fog hover:text-ink">
-                        <X className="size-[18px]" />
-                      </button>
-                    </div>
-                    <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-                      <GiveGetCard member={card} needsLabel={config.needsLabel} givesLabel={config.givesLabel} empty={ui.card_empty} />
-                      {row && <RowTable row={row} columns={config.rowColumns} />}
-                    </div>
-                  </section>
-                )}
-                {side.chat && (
-                  <section className="flex min-h-0 flex-[6] flex-col rounded-[24px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
-                    <div className="flex h-12 shrink-0 items-center justify-between pl-5 pr-3">
-                      <h2 className="font-semibold">{ui.chat_title}</h2>
-                      <button type="button" aria-label={`Hide ${ui.chat_title}`} onClick={() => toggle("chat")} className="rounded-full p-1.5 text-dim transition-colors hover:bg-fog hover:text-ink">
-                        <X className="size-[18px]" />
-                      </button>
-                    </div>
-                    <Chat turns={turns} agentName={config.agent.name} waiting={waiting} placeholder={ui.chat_placeholder} onSend={send} disabled={channel === "replay"} />
-                  </section>
-                )}
-              </div>
-            </motion.aside>
-          )}
-        </AnimatePresence>
+        {/* side: the card on top, the chat under it; each one folds down to its title */}
+        <aside className="hidden w-[392px] shrink-0 flex-col gap-3 md:flex">
+          <SideSection title={ui.card_title} open={side.card} onToggle={() => toggle("card")} grow={5} showLabel={ui.show_section} hideLabel={ui.hide_section}>
+            <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+              <GiveGetCard member={card} needsLabel={config.needsLabel} givesLabel={config.givesLabel} empty={ui.card_empty} you={ui.you} />
+              {row && <RowTable row={row} columns={config.rowColumns} labels={config.rowLabels} options={config.optionLabels} />}
+            </div>
+          </SideSection>
+          <SideSection title={ui.chat_title} open={side.chat} onToggle={() => toggle("chat")} grow={6} showLabel={ui.show_section} hideLabel={ui.hide_section}>
+            <Chat turns={turns} agentName={config.agent.name} waiting={waiting} ui={ui} onSend={send} disabled={channel === "replay"} />
+          </SideSection>
+        </aside>
       </div>
 
       {/* control bar */}
@@ -639,7 +650,7 @@ function Room({ config }: { config: InterviewConfig }) {
             {conversation.isMuted ? <MicOff className="size-5" /> : <Mic className="size-5" />}
           </IconButton>
         )}
-        <IconButton label={camera ? "Turn off camera" : "Turn on camera"} onClick={toggleCamera}>
+        <IconButton label={camera ? ui.camera_off : ui.camera_on} onClick={toggleCamera}>
           {camera ? <Video className="size-5" /> : <VideoOff className="size-5" />}
         </IconButton>
         <IconButton label={ui.tooltip_captions} active={captions} onClick={() => setCaptions((v) => !v)}>
@@ -679,16 +690,17 @@ function Room({ config }: { config: InterviewConfig }) {
           >
             <div className="flex h-12 shrink-0 items-center justify-between px-5">
               <h2 className="font-semibold">{panel === "card" ? ui.card_title : ui.chat_title}</h2>
-              <button type="button" aria-label="Close panel" onClick={() => setPanel(null)} className="rounded-full p-1.5 text-dim">
+              <button type="button" aria-label={ui.close} onClick={() => setPanel(null)} className="rounded-full p-1.5 text-dim">
                 <X className="size-[18px]" />
               </button>
             </div>
             {panel === "card" ? (
               <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-5 pb-6">
-                <GiveGetCard member={card} needsLabel={config.needsLabel} givesLabel={config.givesLabel} empty={ui.card_empty} />
+                <GiveGetCard member={card} needsLabel={config.needsLabel} givesLabel={config.givesLabel} empty={ui.card_empty} you={ui.you} />
+                {row && <RowTable row={row} columns={config.rowColumns} labels={config.rowLabels} options={config.optionLabels} />}
               </div>
             ) : (
-              <Chat turns={turns} agentName={config.agent.name} waiting={waiting} placeholder={ui.chat_placeholder} onSend={send} disabled={channel === "replay"} />
+              <Chat turns={turns} agentName={config.agent.name} waiting={waiting} ui={ui} onSend={send} disabled={channel === "replay"} />
             )}
           </motion.div>
         )}
@@ -696,7 +708,7 @@ function Room({ config }: { config: InterviewConfig }) {
 
       <Dialog open={confirmEnd} onClose={() => setConfirmEnd(false)} title={ui.leave_confirm_title}>
         <p className="leading-relaxed text-dim">
-          Orbit has heard {done} of {config.stages.length} topics. It will build your card from what you have said so far; a short interview gives a thinner card.
+          {ui.leave_progress.replace("{{done}}", String(done)).replace("{{total}}", String(config.stages.length))}
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setConfirmEnd(false)}>
@@ -719,21 +731,64 @@ function safeId(c: { getId: () => string }): string | null {
   }
 }
 
+/** One part of the side column: a title that folds its content away. */
+function SideSection({
+  title,
+  open,
+  onToggle,
+  grow,
+  showLabel,
+  hideLabel,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  grow: number;
+  showLabel: string;
+  hideLabel: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      className="flex min-h-12 shrink-0 basis-12 flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[flex-grow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      style={{ flexGrow: open ? grow : 0 }}
+    >
+      <h2 className="shrink-0">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          title={open ? hideLabel : showLabel}
+          className="flex h-12 w-full items-center justify-between rounded-[24px] pl-5 pr-4 text-left font-semibold transition-colors hover:bg-black/[0.02]"
+        >
+          {title}
+          <ChevronDown className={cx("size-[18px] text-dim transition-transform duration-300", open && "rotate-180")} />
+        </button>
+      </h2>
+      <div className={cx("flex min-h-0 flex-1 flex-col transition-opacity duration-200", open ? "opacity-100" : "pointer-events-none opacity-0")} inert={!open} aria-hidden={!open}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function Chat({
   turns,
   agentName,
   waiting,
-  placeholder,
+  ui,
   onSend,
   disabled,
 }: {
   turns: TranscriptTurn[];
   agentName: string;
   waiting: boolean;
-  placeholder: string;
+  ui: Record<string, string>;
   onSend: (text: string) => void;
   disabled?: boolean;
 }) {
+  const placeholder = ui.chat_placeholder;
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -751,7 +806,7 @@ function Chat({
           </motion.div>
         ))}
         {waiting && (
-          <div className="flex gap-1 px-1 py-2" aria-label={`${agentName} is writing`}>
+          <div className="flex gap-1 px-1 py-2" aria-label={ui.writing.replace("{{name}}", agentName)}>
             {[0, 1, 2].map((i) => (
               <span key={i} className="size-1.5 animate-bounce rounded-full bg-faint" style={{ animationDelay: `${i * 120}ms` }} />
             ))}
@@ -770,7 +825,7 @@ function Chat({
         <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} disabled={disabled} aria-label={placeholder} className="h-11 rounded-full px-4" />
         <button
           type="submit"
-          aria-label="Send"
+          aria-label={ui.send}
           disabled={disabled || !text.trim()}
           className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white transition-[transform,opacity] duration-150 active:scale-95 disabled:opacity-30"
         >
@@ -781,23 +836,93 @@ function Chat({
   );
 }
 
-/** The new member's row, in the dataset's own columns. */
-function RowTable({ row, columns }: { row: SurveyRow; columns: string[] }) {
+// How each survey column is shown on the card: a pill for a short fact, a row of small tags
+// for a list of choices, a line of text for an open answer.
+const FACTS: Record<string, { icon: LucideIcon; as: "pill" | "tags" | "text" }> = {
+  ciudad: { icon: MapPin, as: "pill" },
+  sector: { icon: Building2, as: "pill" },
+  rol_actual: { icon: BriefcaseBusiness, as: "pill" },
+  seniority: { icon: Signal, as: "pill" },
+  p01_situacion_laboral: { icon: UserRound, as: "pill" },
+  p02_situacion_detalle: { icon: NotebookText, as: "text" },
+  p09_reto_profesional: { icon: Mountain, as: "text" },
+  p10_objetivos: { icon: Target, as: "tags" },
+  p11_conexiones_que_buscas: { icon: Users, as: "text" },
+  p26_empresas_objetivo: { icon: Building, as: "tags" },
+  p22_puede_ayudar: { icon: HeartHandshake, as: "tags" },
+  p22_tema_mentoria: { icon: GraduationCap, as: "text" },
+};
+
+/** The new member's survey row, readable at a glance: short facts as pills, the rest as icon-led rows. */
+function RowTable({ row, columns, labels, options }: { row: SurveyRow; columns: string[]; labels: Record<string, string>; options: Record<string, string> }) {
   const filled = columns.filter((c) => (row[c] ?? "").trim());
   if (filled.length === 0) return null;
+  // Choice columns hold the survey's own options, separated by semicolons; show each under its display name.
+  const values = (c: string) =>
+    row[c]
+      .split(";")
+      .map((v) => v.trim())
+      .filter(Boolean)
+      .map((v) => options[v] ?? v);
+  const kind = (c: string) => FACTS[c]?.as ?? "text";
+  const pills = filled.filter((c) => kind(c) === "pill");
+  const rows = filled.filter((c) => kind(c) !== "pill");
   return (
-    <section className="mt-7 border-t border-line pt-5">
-      <h3 className="text-[13px] font-medium text-dim">Your row in the survey&apos;s columns</h3>
-      <dl className="mt-3 space-y-2.5">
-        <AnimatePresence initial={false}>
-          {filled.map((c) => (
-            <motion.div key={c} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[13px] leading-snug">
-              <dt className="font-mono text-[12px] text-faint">{c}</dt>
-              <dd className="mt-0.5 text-ink">{row[c]}</dd>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </dl>
+    <section className="mt-6 border-t border-line pt-5">
+      {pills.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5">
+          <AnimatePresence initial={false}>
+            {pills.map((c) => {
+              const Icon = FACTS[c]?.icon ?? Dot;
+              return (
+                <motion.li
+                  key={c}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  title={labels[c] ?? c}
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-fog py-1 pl-2 pr-2.5 text-[13px] leading-tight text-ink"
+                >
+                  <Icon className="size-3.5 shrink-0 text-dim" strokeWidth={1.75} aria-hidden />
+                  <span className="sr-only">{labels[c] ?? c}: </span>
+                  <span className="truncate">{values(c).join(", ")}</span>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
+      )}
+      {rows.length > 0 && (
+        <dl className={cx("space-y-3.5", pills.length > 0 && "mt-5")}>
+          <AnimatePresence initial={false}>
+            {rows.map((c) => {
+              const Icon = FACTS[c]?.icon ?? Dot;
+              const list = values(c);
+              const tags = kind(c) === "tags" && list.every((v) => v.length <= 44);
+              return (
+                <motion.div key={c} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
+                  <span className="grid size-7 place-items-center rounded-full bg-nova-wash text-nova-deep" aria-hidden>
+                    <Icon className="size-3.5" strokeWidth={1.75} />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-[12px] font-medium leading-7 text-dim">{labels[c] ?? c}</dt>
+                    {tags ? (
+                      <dd className="flex flex-wrap gap-1">
+                        {list.map((v) => (
+                          <span key={v} className="rounded-md border border-line bg-white px-1.5 py-0.5 text-[12.5px] leading-snug text-ink">
+                            {v}
+                          </span>
+                        ))}
+                      </dd>
+                    ) : (
+                      <dd className="text-[13.5px] leading-snug text-ink">{list.join("; ")}</dd>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </dl>
+      )}
     </section>
   );
 }

@@ -1,20 +1,23 @@
 // Nova Recruiter from inside Orbit: connection status, sign-in, guest search.
+import { adminAllowed, adminDenied } from "@/lib/auth";
 import { ClaudeError } from "@/lib/claude";
 import { findGuest, novaConnect, novaDisconnect, NovaError, novaStatus } from "@/lib/nova";
-import { store } from "@/lib/store";
+import { store, withState } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const origin = (req: Request) => new URL(req.url).origin;
 
-export async function GET(req: Request) {
+export const GET = withState(async (req: Request) => {
+  if (!(await adminAllowed())) return adminDenied();
   return Response.json({ ...(await novaStatus(origin(req))), guests: store.guests() });
-}
+});
 
 type Body = { action: "connect" } | { action: "disconnect" } | { action: "find_guest"; circleId: string };
 
-export async function POST(req: Request) {
+export const POST = withState(async (req: Request) => {
+  if (!(await adminAllowed())) return adminDenied();
   const body = (await req.json()) as Body;
   try {
     if (body.action === "connect") {
@@ -34,4 +37,4 @@ export async function POST(req: Request) {
     const message = err instanceof Error ? err.message : "Something went wrong.";
     return Response.json({ error: message }, { status: known ? 502 : 500 });
   }
-}
+});

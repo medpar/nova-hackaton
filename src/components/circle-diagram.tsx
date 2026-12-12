@@ -20,6 +20,7 @@ type Props = {
   /** With no guest yet: draws the empty seat next to this member. */
   openFor?: string | null;
   openLabel?: string;
+  guestLabel?: string;
   selected?: number | null;
   onSelect?: (index: number | null) => void;
   size?: number;
@@ -32,7 +33,7 @@ const TAU = Math.PI * 2;
 const SEAT = "__seat__";
 
 /** Seats the members so that as many links as possible go to the next seat clockwise. */
-function seatOrder(ids: string[], links: Link[]): string[] {
+export function seatOrder(ids: string[], links: Link[]): string[] {
   if (ids.length < 3 || ids.length > 7) return ids;
   const gives = new Set(links.map((l) => `${l.from}>${l.to}`));
   let best = ids;
@@ -67,6 +68,7 @@ export function CircleDiagram({
   guest,
   openFor,
   openLabel = "Open seat",
+  guestLabel = "Guest for the open seat",
   selected: selectedProp,
   onSelect,
   size = 520,
@@ -162,7 +164,7 @@ export function CircleDiagram({
   const short = (s: string, max: number) => (s.length > max ? s.slice(0, max - 1).trimEnd() + "…" : s);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={cx("h-auto w-full select-none overflow-visible", className)} role="group" aria-label="Circle diagram: who gives what to whom">
+    <svg viewBox={`0 0 ${W} ${H}`} className={cx("h-auto w-full select-none overflow-visible", className)} role="group" aria-label={members.map((m) => m.name).join(", ")}>
       <defs>
         <marker id="orbit-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth={compact ? 5 : 6} markerHeight={compact ? 5 : 6} orient="auto-start-reverse">
           <path d="M 1 1 L 9 5 L 1 9 Z" fill="context-stroke" />
@@ -193,7 +195,7 @@ export function CircleDiagram({
                   </text>
                   {guest && (
                     <text x={l.x} y={l.y + 19} textAnchor={l.anchor} fontSize={14} fill="var(--color-nova-deep)">
-                      Guest for the open seat
+                      {guestLabel}
                     </text>
                   )}
                 </>
@@ -231,7 +233,7 @@ export function CircleDiagram({
               strokeWidth={24}
               tabIndex={0}
               role="button"
-              aria-label={`Why ${members.find((m) => m.id === l.from)?.name} can help ${members.find((m) => m.id === l.to)?.name}`}
+              aria-label={`${members.find((m) => m.id === l.from)?.name} → ${members.find((m) => m.id === l.to)?.name}`}
               className="cursor-pointer outline-none"
               onMouseEnter={() => select(index)}
               onMouseLeave={() => select(null)}

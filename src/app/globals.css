@@ -34,8 +34,8 @@
   --animate-fade: fade 0.3s ease-out both;
   --animate-orbit: orbit 60s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
-  --animate-pulse-ring: pulse-ring 1.8s var(--ease-out-quint) infinite;
   --animate-wave: wave 1.3s ease-in-out infinite;
+  --animate-progress: progress 4.2s linear both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(10px); }
@@ -80,10 +80,16 @@ body {
   background: var(--color-nova-wash);
 }
 
+/* Keyboard focus is a soft teal ring; fields show focus with their own border instead. */
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid color-mix(in oklab, var(--color-nova) 55%, transparent);
   outline-offset: 2px;
   border-radius: 6px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 .display {
@@ -127,6 +133,11 @@ dialog[open] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @keyframes nav-line {

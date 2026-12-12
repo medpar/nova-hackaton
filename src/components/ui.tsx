@@ -65,7 +65,7 @@ export function IconButton({
 
 const FIELD =
   "w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint " +
-  "transition-[border-color,box-shadow] duration-150 hover:border-black/30 focus:border-ink focus:outline-none focus:ring-4 focus:ring-black/5";
+  "transition-[border-color,box-shadow] duration-150 hover:border-black/25 focus:border-black/30 focus:outline-none focus:ring-4 focus:ring-black/[0.04]";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...rest} className={cx(FIELD, "h-10", className)} />;

@@ -1,9 +1,12 @@
 // OAuth redirect target for Nova Recruiter. Exchanges the code and returns to Admin.
+import { adminAllowed, adminDenied } from "@/lib/auth";
 import { novaFinish } from "@/lib/nova";
+import { withState } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export const GET = withState(async (req: Request) => {
+  if (!(await adminAllowed())) return adminDenied();
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   const back = new URL("/admin", url.origin);
@@ -19,4 +22,4 @@ export async function GET(req: Request) {
     back.searchParams.set("nova", err instanceof Error ? err.message : "Sign-in failed.");
   }
   return Response.redirect(back);
-}
+});

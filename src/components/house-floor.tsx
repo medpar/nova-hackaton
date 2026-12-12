@@ -4,8 +4,9 @@
 // This is the 2D view; the 3D house reads the same data from /api/house.
 import Link from "next/link";
 import { useState } from "react";
-import type { Circle, Guest, Member } from "@/lib/types";
+import type { Circle, Guest, Lang, Member } from "@/lib/types";
 import { CircleDiagram } from "./circle-diagram";
+import { LangSwitch } from "./lang-switch";
 import { cx } from "./style";
 import { Avatar, Segmented, Wordmark } from "./ui";
 
@@ -15,20 +16,22 @@ type Props = {
   guests: Guest[];
   unplaced: string[];
   newcomerId: string | null;
+  copy: Record<string, string>;
+  lang: Lang;
 };
 
-export function HouseFloor({ circles, members, guests, unplaced, newcomerId }: Props) {
+export function HouseFloor({ circles, members, guests, unplaced, newcomerId, copy, lang }: Props) {
   const [show, setShow] = useState<"all" | "complete" | "open">("all");
   const byId = new Map(members.map((m) => [m.id, m]));
   const complete = circles.filter((c) => c.status === "complete");
   const inside = circles.reduce((s, c) => s + c.memberIds.length, 0);
   const rooms = circles.filter((c) => show === "all" || c.status === show);
   const counts = [
-    [inside, "members in a room"],
-    [complete.length, "complete circles"],
-    [circles.length - complete.length, "circles with an open seat"],
-    [guests.length, guests.length === 1 ? "guest in the lobby" : "guests in the lobby"],
-    [unplaced.length, "members not placed yet"],
+    [inside, copy.count_inside],
+    [complete.length, copy.count_complete],
+    [circles.length - complete.length, copy.count_open],
+    [guests.length, guests.length === 1 ? copy.count_guest_one : copy.count_guest_many],
+    [unplaced.length, copy.count_unplaced],
   ] as const;
 
   return (
@@ -36,22 +39,25 @@ export function HouseFloor({ circles, members, guests, unplaced, newcomerId }: P
       <header className="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3">
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-lg" aria-label="Orbit home">
+            <Link href="/" className="text-lg" aria-label="Orbit">
               <Wordmark />
             </Link>
             <span className="h-4 w-px bg-line-strong" />
-            <span className="whitespace-nowrap font-medium">Nova House</span>
+            <span className="whitespace-nowrap font-medium">{copy.title}</span>
           </div>
-          <Segmented
-            size="sm"
-            value={show}
-            onChange={setShow}
-            options={[
-              { value: "all", label: "All rooms" },
-              { value: "complete", label: "Complete" },
-              { value: "open", label: "Open seat" },
-            ]}
-          />
+          <div className="flex items-center gap-4">
+            <Segmented
+              size="sm"
+              value={show}
+              onChange={setShow}
+              options={[
+                { value: "all", label: copy.filter_all },
+                { value: "complete", label: copy.filter_complete },
+                { value: "open", label: copy.filter_open },
+              ]}
+            />
+            <LangSwitch lang={lang} />
+          </div>
         </div>
       </header>
 
@@ -67,8 +73,8 @@ export function HouseFloor({ circles, members, guests, unplaced, newcomerId }: P
 
         {guests.length > 0 && show !== "complete" && (
           <section className="mt-10 rounded-[var(--radius-card)] border border-dashed border-nova-deep/50 bg-white p-5">
-            <h2 className="font-semibold">Lobby</h2>
-            <p className="mt-1 text-sm text-dim">Outside professionals found on Nova Recruiter, each for one room&apos;s open seat. Invitations are drafts and are never sent.</p>
+            <h2 className="font-semibold">{copy.lobby_title}</h2>
+            <p className="mt-1 text-sm text-dim">{copy.lobby_body}</p>
             <ul className="mt-4 flex flex-wrap gap-3">
               {guests.map((g) => {
                 const room = circles.find((c) => c.id === g.circleId);
@@ -87,7 +93,7 @@ export function HouseFloor({ circles, members, guests, unplaced, newcomerId }: P
                       </span>
                       <span>
                         <span className="font-medium">{g.profile.name}</span>
-                        <span className="text-dim"> for {room?.name ?? g.circleId}</span>
+                        <span className="text-dim"> {copy.guest_for.replace("{{room}}", room?.name ?? g.circleId)}</span>
                       </span>
                     </Link>
                   </li>
@@ -116,8 +122,9 @@ export function HouseFloor({ circles, members, guests, unplaced, newcomerId }: P
                   </div>
                   <p className="mt-3 line-clamp-2 min-h-[2.6em] text-[15px] font-medium leading-snug">{c.name}</p>
                   <p className="mt-1 text-[13px] text-dim">
-                    Room {c.room}, {c.memberIds.length} members{c.status === "open" ? ", one seat open" : ""}
-                    {here ? ", you are here" : ""}
+                    {copy.room_line.replace("{{room}}", String(c.room)).replace("{{count}}", String(c.memberIds.length))}
+                    {c.status === "open" ? `, ${copy.room_open}` : ""}
+                    {here ? `, ${copy.room_here}` : ""}
                   </p>
                 </Link>
               </li>
@@ -127,8 +134,8 @@ export function HouseFloor({ circles, members, guests, unplaced, newcomerId }: P
 
         {unplaced.length > 0 && show === "all" && (
           <section className="mt-12">
-            <h2 className="font-semibold">Not placed yet</h2>
-            <p className="mt-1 max-w-[70ch] text-sm text-dim">Nobody in the community both gives what these members need and needs what they give. They wait for the next people to join.</p>
+            <h2 className="font-semibold">{copy.unplaced_title}</h2>
+            <p className="mt-1 max-w-[70ch] text-sm text-dim">{copy.unplaced_body}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {unplaced.map((id) => {
                 const m = byId.get(id);

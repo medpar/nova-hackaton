@@ -5,7 +5,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { store } from "./store";
-import type { AgentConfig, InterviewFormat } from "./types";
+import type { AgentConfig, InterviewFormat, Lang } from "./types";
 
 const run = promisify(execFile);
 const API = "https://api.elevenlabs.io";
@@ -48,13 +48,35 @@ async function rest(method: string, path: string, body?: unknown): Promise<Recor
 
 // ---------- prompt ----------
 
-export function composePrompt(format: InterviewFormat, mode: AgentConfig["mode"]): string {
+const GUIDE = {
+  en: {
+    stage: "Stage",
+    ask: "Ask",
+    capture: "Capture before moving on",
+    follow: "Follow-ups, only when needed",
+    intro: (short: boolean, n: number) => `This is the ${short ? "short demo guide" : "full guide"}: ${n} stages, in this order. Your first message has already asked the Stage 1 question.`,
+    closing: "When every stage is captured, say this, then call end_call:",
+    language: "",
+  },
+  es: {
+    stage: "Fase",
+    ask: "Pregunta",
+    capture: "Recoge esto antes de seguir",
+    follow: "Repreguntas, solo si hacen falta",
+    intro: (short: boolean, n: number) => `Esta es la ${short ? "guía corta de la demo" : "guía completa"}: ${n} fases, en este orden. Tu primer mensaje ya ha hecho la pregunta de la fase 1.`,
+    closing: "Cuando tengas todas las fases, di esto y después llama a end_call:",
+    language: "Habla siempre en español de España (castellano peninsular), con naturalidad y tuteando. No cambies de idioma aunque la persona use palabras en inglés.",
+  },
+};
+
+export function composePrompt(format: InterviewFormat, mode: AgentConfig["mode"], lang: Lang = "en"): string {
+  const t = GUIDE[lang];
   const stages = format.stages.filter((s) => mode === "full" || s.demo);
   const guide = stages
     .map((s, i) => {
-      const lines = [`## Stage ${i + 1}: ${s.title}`, `Ask: "${s.ask}"`];
-      if (s.listen_for.length) lines.push(`Capture before moving on:\n${s.listen_for.map((x) => `- ${x}`).join("\n")}`);
-      if (s.follow_ups.length) lines.push(`Follow-ups, only when needed:\n${s.follow_ups.map((x) => `- ${x}`).join("\n")}`);
+      const lines = [`## ${t.stage} ${i + 1}: ${s.title}`, `${t.ask}: "${s.ask}"`];
+      if (s.listen_for.length) lines.push(`${t.capture}:\n${s.listen_for.map((x) => `- ${x}`).join("\n")}`);
+      if (s.follow_ups.length) lines.push(`${t.follow}:\n${s.follow_ups.map((x) => `- ${x}`).join("\n")}`);
       return lines.join("\n");
     })
     .join("\n\n");
@@ -62,23 +84,25 @@ export function composePrompt(format: InterviewFormat, mode: AgentConfig["mode"]
   return [
     `# Personality\n${p.personality}`,
     `# Environment\n${p.environment}`,
-    `# Tone\n${p.tone}`,
+    `# Tone\n${p.tone}${t.language ? `\n${t.language}` : ""}`,
     `# Goal\n${p.goal}`,
     `# Guardrails\n${p.guardrails}`,
     `# Community context\n${p.community_context}`,
-    `# Interview guide\nThis is the ${mode === "demo" ? "short demo guide" : "full guide"}: ${stages.length} stages, in this order. Your first message has already asked the Stage 1 question.\n\n${guide}`,
-    `# Closing\nWhen every stage is captured, say this, then call end_call:\n"${format.closing_message}"`,
+    `# Interview guide\n${t.intro(mode === "demo", stages.length)}\n\n${guide}`,
+    `# Closing\n${t.closing}\n"${format.closing_message}"`,
   ].join("\n\n");
 }
 
-export function conversationConfig(format: InterviewFormat, a: AgentConfig) {
+export function conversationConfig(format: InterviewFormat, a: AgentConfig, lang: Lang = "en") {
+  const fillers = format.voice?.soft_timeout?.length ? format.voice.soft_timeout : ["Hmm…", "Right…", "Let me think…"];
+  const keywords = format.voice?.asr_keywords ?? ["mentoring", "freelance", "founder"];
   return {
     agent: {
       first_message: format.first_message,
-      language: "en",
+      language: lang,
       disable_first_message_interruptions: true,
       prompt: {
-        prompt: composePrompt(format, a.mode),
+        prompt: composePrompt(format, a.mode, lang),
         llm: a.llm,
         ignore_default_personality: true,
         built_in_tools: {
@@ -92,7 +116,7 @@ export function conversationConfig(format: InterviewFormat, a: AgentConfig) {
         },
       },
     },
-    asr: { provider: "scribe_realtime", quality: "high", keywords: ["Orbit", "Nova", format.agent_name, "mentoring", "freelance", "founder"] },
+    asr: { provider: "scribe_realtime", quality: "high", keywords: ["Orbit", "Nova", format.agent_name, ...keywords] },
     tts: {
       model_id: a.ttsModel,
       voice_id: a.voiceId,
@@ -106,13 +130,14 @@ export function conversationConfig(format: InterviewFormat, a: AgentConfig) {
       turn_timeout: a.turnTimeout,
       turn_eagerness: a.turnEagerness,
       speculative_turn: true,
-      silence_end_call_timeout: 45,
-      interruption_ignore_term_languages: ["en"],
+      // A quiet person is thinking, not gone: the call survives three minutes of silence.
+      silence_end_call_timeout: 180,
+      interruption_ignore_term_languages: [lang],
       merge_with_default_ignore_terms: true,
       soft_timeout_config: {
         timeout_seconds: 3,
-        message: "Hmm…",
-        additional_soft_timeout_messages: ["Right…", "Let me think…"],
+        message: fillers[0],
+        additional_soft_timeout_messages: fillers.slice(1),
         randomize_fillers: true,
         disable_until_first_user_message: true,
       },
@@ -141,12 +166,12 @@ function platformSettings() {
 }
 
 /** Creates the agent the first time, updates it afterwards. Returns the agent id. */
-export async function pushAgent(): Promise<AgentConfig> {
-  const format = store.format();
+export async function pushAgent(lang: Lang = "en"): Promise<AgentConfig> {
+  const format = store.format(lang);
   if (!format) throw new ElevenError("There is no interview format yet.");
-  const a = store.agent();
-  const cfg = conversationConfig(format, a);
-  const name = `Orbit · ${format.agent_name} (screening interview)`;
+  const a = store.agent(lang);
+  const cfg = conversationConfig(format, a, lang);
+  const name = `Orbit · ${format.agent_name} (screening interview${lang === "en" ? "" : `, ${lang.toUpperCase()}`})`;
   let agentId = a.agentId;
   if (key()) {
     if (agentId) await rest("PATCH", `/v1/convai/agents/${agentId}`, { name, conversation_config: cfg, platform_settings: platformSettings() });
@@ -157,13 +182,14 @@ export async function pushAgent(): Promise<AgentConfig> {
     else agentId = String((await cli(["agents", "create", ...common])).agent_id);
   }
   const next = { ...a, agentId, lastPushedAt: new Date().toISOString() };
-  store.saveAgent(next);
+  // The other languages keep only what is theirs: the voice and the agent id.
+  store.saveAgent(lang === "en" ? next : ({ agentId, voiceId: a.voiceId, voiceName: a.voiceName, lastPushedAt: next.lastPushedAt } as AgentConfig), lang);
   return next;
 }
 
 /** Short-lived credential for one call: a WebRTC token for voice, a signed URL for text. */
-export async function callCredential(kind: "voice" | "text"): Promise<{ conversationToken?: string; signedUrl?: string }> {
-  const { agentId } = store.agent();
+export async function callCredential(kind: "voice" | "text", lang: Lang = "en"): Promise<{ conversationToken?: string; signedUrl?: string }> {
+  const { agentId } = store.agent(lang);
   if (!agentId) throw new ElevenError("The voice agent has not been created yet. Push it from Admin, Voice agent.");
   if (kind === "voice") {
     const out = key()
@@ -179,12 +205,14 @@ export async function callCredential(kind: "voice" | "text"): Promise<{ conversa
 
 /** Voices ElevenLabs recommends for conversational agents (from their voice design guide). */
 export const VOICES = [
+  { id: "g6xIsTj2HwM6VR4iXFCw", name: "Jessica Anne Bogart", note: "Mature, empathetic, conversational" },
   { id: "kdmDKE6EkgrWrrykO9Qt", name: "Alexandra", note: "Very realistic, young, chatty" },
-  { id: "g6xIsTj2HwM6VR4iXFCw", name: "Jessica Anne Bogart", note: "Empathetic and expressive" },
   { id: "OYTbf65OHHFELVut7v2H", name: "Hope", note: "Bright and uplifting" },
   { id: "dj3G1R1ilKoFKhBnWOzG", name: "Eryn", note: "Friendly and relatable" },
   { id: "PT4nqlKZfc06VW1BuClj", name: "Angela", note: "Down to earth, a good listener" },
   { id: "56AoDkrOh6qfVPDXZ7Pt", name: "Cassidy", note: "Engaging and energetic" },
   { id: "L0Dsvb3SLTyegXwtm47J", name: "Archer", note: "Grounded British male" },
   { id: "1SM7GgM6IMuvQlz2BwM3", name: "Mark", note: "Relaxed and laid back" },
+  { id: "UOIqAnmS11Reiei1Ytkc", name: "Carolina", note: "Spanish from Spain, natural and clear" },
+  { id: "ERYLdjEaddaiN9sDjaMX", name: "Gabriela Sainz", note: "Spanish from Spain" },
 ];

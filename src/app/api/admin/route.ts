@@ -2,12 +2,13 @@
 // Local demo tool, no login (see docs/product.md); keys are never sent back in full.
 import path from "node:path";
 import { z } from "zod";
+import { adminAllowed, adminDenied, adminLogin } from "@/lib/auth";
 import { ClaudeError, hasClaude, MODELS, structured, usageReport } from "@/lib/claude";
 import { composePrompt, ElevenError, pushAgent, VOICES } from "@/lib/eleven";
-import { finishInterview } from "@/lib/interview";
+import { finishInterview, removeNewcomer, resetDemo } from "@/lib/interview";
 import { draftToCircle, isComplete, solve, writeCircle } from "@/lib/matching";
-import { acquaintedPairs, allMembers, DATA_DIR, kit, liveCircles, readJson, store, writeJson } from "@/lib/store";
-import type { AgentConfig, Circle, DemoConfig, Guest, InterviewFormat, Member, Settings } from "@/lib/types";
+import { acquaintedPairs, allMembers, DATA_DIR, kit, liveCircles, readJson, store, withState, writeJson } from "@/lib/store";
+import { LANGS, type AgentConfig, type Circle, type DemoConfig, type Guest, type InterviewFormat, type Member, type Settings } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -51,7 +52,8 @@ function bundle() {
   };
 }
 
-export async function GET(req: Request) {
+export const GET = withState(async (req: Request) => {
+  if (!(await adminAllowed())) return adminDenied();
   const memberId = new URL(req.url).searchParams.get("member");
   if (memberId) {
     // The dataset behind one card: the survey row and the work history.
@@ -61,9 +63,10 @@ export async function GET(req: Request) {
     return Response.json({ row, history, links });
   }
   return Response.json(bundle());
-}
+});
 
 type Body =
+  | { action: "login"; password: string }
   | { action: "settings"; models?: Settings["models"]; matching?: Settings["matching"]; houseUrl?: string }
   | { action: "key"; which: "anthropic" | "elevenlabs"; value: string }
   | { action: "key_test" }
@@ -93,18 +96,6 @@ function saveCircle(circle: Circle) {
   return next;
 }
 
-/** Removes everything the demo member left behind, so the stage run starts clean. */
-function resetDemo() {
-  const demo = store.demo();
-  if (!demo) return;
-  store.saveNewMembers(store.newMembers().filter((m) => m.id !== demo.memberId));
-  store.saveInterviews(store.interviews().filter((i) => i.memberId !== demo.memberId));
-  const overrides = store.circleOverrides();
-  for (const [id, c] of Object.entries(overrides)) {
-    if (c.memberIds.includes(demo.memberId)) delete overrides[id];
-  }
-  store.saveCircleOverrides(overrides);
-}
 
 async function applyMatching(matching: Settings["matching"]) {
   const members = store.members();
@@ -160,8 +151,12 @@ async function applyMatching(matching: Settings["matching"]) {
   return { stats, written: todo.length - failed, failed, demoMoved };
 }
 
-export async function POST(req: Request) {
+export const POST = withState(async (req: Request) => {
   const body = (await req.json()) as Body;
+  if (body.action === "login") {
+    return (await adminLogin(String(body.password ?? ""))) ? Response.json({ ok: true }) : Response.json({ error: "That is not the password." }, { status: 401 });
+  }
+  if (!(await adminAllowed())) return adminDenied();
   try {
     switch (body.action) {
       case "settings": {
@@ -195,7 +190,7 @@ export async function POST(req: Request) {
         break;
       case "agent": {
         store.saveAgent({ ...store.agent(), ...body.agent });
-        if (body.push) await pushAgent();
+        if (body.push) for (const lang of LANGS) await pushAgent(lang);
         break;
       }
       case "member": {
@@ -222,9 +217,14 @@ export async function POST(req: Request) {
         const result = await applyMatching(body.matching);
         return Response.json({ result, ...bundle() });
       }
-      case "interview_delete":
-        store.saveInterviews(store.interviews().filter((i) => i.id !== body.id));
+      case "interview_delete": {
+        // Deleting an interview also takes the member it created out of the house.
+        const iv = store.interview(body.id);
+        const others = store.interviews().filter((i) => i.id !== body.id);
+        if (iv && !others.some((i) => i.memberId === iv.memberId) && !store.members().some((m) => m.id === iv.memberId)) removeNewcomer(iv.memberId);
+        else store.saveInterviews(others);
         break;
+      }
       case "interview_reprofile": {
         const iv = store.interview(body.id);
         if (!iv) return Response.json({ error: "That interview does not exist." }, { status: 404 });
@@ -252,4 +252,4 @@ export async function POST(req: Request) {
     const message = err instanceof Error ? err.message : "Something went wrong.";
     return Response.json({ error: message }, { status: known ? 502 : 500 });
   }
-}
+});

@@ -9,7 +9,7 @@ import { Avatar, cx } from "./ui";
 
 type Person = { id: string; name: string };
 
-export function HeroOrb({ people, hint, className }: { people: Person[]; hint: string; className?: string }) {
+export function HeroOrb({ people, hint, audio: src = "/audio/tessa-hello.mp3", className }: { people: Person[]; hint: string; audio?: string; className?: string }) {
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const analyser = useRef<AnalyserNode | null>(null);
@@ -20,7 +20,7 @@ export function HeroOrb({ people, hint, className }: { people: Person[]; hint: s
   const toggle = async () => {
     let a = audio.current;
     if (!a) {
-      a = new Audio("/audio/tessa-hello.mp3");
+      a = new Audio(src);
       a.onended = () => setPlaying(false);
       audio.current = a;
       try {
@@ -84,7 +84,8 @@ export function HeroOrb({ people, hint, className }: { people: Person[]; hint: s
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? "Stop the interviewer's greeting" : hint}
+        aria-label={hint}
+        aria-pressed={playing}
         className="group absolute inset-[17%] cursor-pointer rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] active:scale-[0.98]"
       >
         <Orb state={playing ? "speaking" : "idle"} levels={levels} className="size-full" />

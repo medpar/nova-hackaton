@@ -1,6 +1,11 @@
 // Shared shapes for Orbit's derived data. Dataset column names stay in Spanish
 // (see AGENTS.md); everything Orbit derives for the UI is in English.
 
+export const LANGS = ["en", "es"] as const;
+export type Lang = (typeof LANGS)[number];
+export const LANG_COOKIE = "orbit_lang";
+export const asLang = (v: unknown): Lang => (v === "es" ? "es" : "en");
+
 export const NEED_KINDS = [
   "insider_access", // wants to know someone inside a company or team
   "interview_prep",
@@ -117,6 +122,8 @@ export type Stage = {
 export type InterviewFormat = {
   agent_name: string;
   first_message: string;
+  /** Speech details that differ by language: thinking fillers and words the recogniser should expect. */
+  voice?: { soft_timeout: string[]; asr_keywords: string[] };
   prompt_sections: {
     personality: string;
     environment: string;
@@ -165,6 +172,7 @@ export type Interview = {
   circleId: string | null;
   status: "live" | "profiled" | "placed" | "failed";
   note: string;
+  lang?: Lang; // the language the interview ran in
 };
 
 export type DemoConfig = {

@@ -5,7 +5,8 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import path from "node:path";
 import type { z } from "zod";
-import { LOCAL_DIR, readJson, store, writeJson } from "./store";
+import { LOCAL_DIR, ON_VERCEL, readJson, store, writeJson } from "./store";
+import type { Lang } from "./types";
 
 export const MODELS = [
   { id: "claude-haiku-5-5", label: "Claude Haiku 5.5", in: 0.1, out: 0.5 },
@@ -33,6 +34,7 @@ type Usage = { calls: number; input: number; output: number; cacheRead: number; 
 const USAGE_FILE = path.join(LOCAL_DIR, "usage.json");
 
 function recordUsage(model: string, u: Anthropic.Usage | Anthropic.Beta.BetaUsage) {
+  if (ON_VERCEL) return; // the ledger is a local convenience
   try {
     const ledger = readJson<Record<string, Usage>>(USAGE_FILE, {});
     const row = ledger[model] ?? { calls: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -60,6 +62,13 @@ export function usageReport() {
 }
 
 export class ClaudeError extends Error {}
+
+/** Appended to a request when the reader's language is not English. */
+export function inLanguage(lang: Lang | undefined): string {
+  return lang === "es"
+    ? "\n\nWrite every text you produce in Spanish as written in Spain today: plain, natural, never a literal translation. Keep ids, references, field names and the survey's option values exactly as given."
+    : "";
+}
 
 type Effort = "low" | "medium" | "high";
 

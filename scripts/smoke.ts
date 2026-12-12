@@ -1,7 +1,7 @@
 // Proves the demo path against a running server (npm run dev, then npm run smoke):
 // pages answer, the saved interview goes through the real pipeline, the demo member lands
 // in the pinned room with links in both directions, the guest is there, and the state is reset.
-// One Claude call at most (the card extraction, on the model set in Admin).
+// No Claude call: the saved interview uses the prepared profile.
 const base = process.argv[2] ?? "http://localhost:3000";
 
 let failed = 0;
@@ -34,6 +34,13 @@ async function main() {
   const cred = await post("/api/interview", { action: "credential", kind: "voice" });
   check("ElevenLabs gives a call token", cred.status === 200, cred.json.error ?? "");
 
+  const credEs = await post("/api/interview", { action: "credential", kind: "voice", lang: "es" });
+  check("the Spanish agent gives a call token", credEs.status === 200, credEs.json.error ?? "");
+
+  const stranger = await post("/api/interview", { action: "start", name: "Somebody Else", channel: "text" });
+  check("only the demo's name takes the demo seat", Boolean(stranger.json.memberId) && stranger.json.memberId !== demo.memberId, stranger.json.memberId);
+  if (stranger.json.id) await post("/api/admin", { action: "interview_delete", id: stranger.json.id });
+
   const started = await post("/api/interview", { action: "start", name: demo.name, channel: "replay" });
   check("interview starts", started.status === 200 && Boolean(started.json.id));
   const saved = await post("/api/interview", { action: "replay" });
@@ -46,6 +53,13 @@ async function main() {
   check("demo member receives", links.some((l) => l.to === demo.memberId));
   check("room has text and briefs", Boolean(room.circle?.summary && room.circle?.briefs?.[demo.memberId]));
   check("guest from Nova Recruiter waits for the room", (room.guests ?? []).length > 0, room.guests?.[0]?.profile?.name ?? "none");
+
+  const roomEs = await get(`/api/circle?interview=${started.json.id}&lang=es`);
+  check(
+    "the room reads in Spanish too",
+    Boolean(roomEs.circle?.summary) && roomEs.circle.summary !== room.circle?.summary && (roomEs.circle.memberIds ?? []).includes(demo.memberId),
+    roomEs.circle?.name ?? "",
+  );
 
   const house = await get("/api/house");
   check("house shows the newcomer", house.newcomer?.joined === true && house.newcomer?.circleId === demo.pinnedCircleId);
