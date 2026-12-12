@@ -16,8 +16,10 @@ type SavedSearch = {
 };
 
 /**
- * The stage view: one full-screen step per click, from placement to the
- * mediated meeting. /present?interview=iv_…, ?member=R201 or nothing (the demo member).
+ * The stage view: one full-screen step per click. /present?interview=iv_…,
+ * ?member=R201 or nothing (the demo member). Default is the short run for the
+ * pitch; ?full=1 shows every frame (for questions); ?open=1 is the house
+ * before the interview, and moving on from it opens /interview.
  */
 export default async function PresentPage({ searchParams }: PageProps<"/present">) {
   const q = await searchParams;
@@ -96,7 +98,8 @@ export default async function PresentPage({ searchParams }: PageProps<"/present"
       copy={all.present}
       kinds={all.kind_labels}
       notes={{ mockup: all.result_ui.mockup_note, invite: all.result_ui.invite_note }}
-      back={interview ? `/circle?interview=${interview.id}` : memberId ? `/circle?member=${memberId}` : "/"}
+      back={interview ? `/circle?interview=${interview.id}&view=page` : memberId ? `/circle?member=${memberId}&view=page` : "/"}
+      mode={one(q.open) ? "open" : one(q.full) ? "full" : "stage"}
     />
   );
 }

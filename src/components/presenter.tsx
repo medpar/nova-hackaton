@@ -70,6 +70,8 @@ type Props = {
   kinds: Record<string, string>;
   notes: { mockup: string; invite: string };
   back: string;
+  /** stage: the short run for the 5-minute pitch. full: every frame, for questions. open: the house before the interview. */
+  mode: "stage" | "full" | "open";
 };
 
 type Frame = { step: "match" | "house" | "table" | "circle" | "guest" | "meet"; i: number };
@@ -97,15 +99,40 @@ function chain(story: Link[], start?: string | null): Link[] {
 }
 
 export function Presenter(props: Props) {
-  const { me, circle, members, guest, copy, back } = props;
+  const { me, circle, members, guest, copy, back, mode } = props;
   const router = useRouter();
   const story = useMemo(() => {
     if (!circle) return [];
     return chain(storyLinks(members, circle.links, me?.id), guest?.forMemberId ?? circle.openNeeds[0]?.memberId);
   }, [circle, members, me, guest]);
+  // The newcomer's own links: what they get first, then what they give.
+  const mine = useMemo(() => {
+    if (!circle || !me) return [];
+    const best = new Map<string, Link>();
+    for (const l of circle.links) {
+      if (l.from !== me.id && l.to !== me.id) continue;
+      const k = `${l.from}>${l.to}`;
+      if (!best.has(k) || best.get(k)!.score < l.score) best.set(k, l);
+    }
+    const all = [...best.values()].sort((a, b) => b.score - a.score);
+    return [...all.filter((l) => l.to === me.id), ...all.filter((l) => l.from === me.id)];
+  }, [circle, me]);
+  const focus = mode === "stage" ? mine : story;
+  const drawn = useMemo(
+    () => (mode === "stage" ? [...story, ...mine.filter((l) => !story.some((s) => s.from === l.from && s.to === l.to))] : story),
+    [mode, story, mine],
+  );
 
   const frames = useMemo<Frame[]>(() => {
     if (!circle) return [];
+    if (mode === "open") return [{ step: "house", i: 0 }];
+    if (mode === "stage")
+      return [
+        { step: "table", i: 0 },
+        ...mine.map((_, i) => ({ step: "circle" as const, i })),
+        ...(guest ? [{ step: "guest" as const, i: 2 }] : []),
+        { step: "meet", i: 0 },
+      ];
     return [
       { step: "match", i: 0 },
       { step: "house", i: 0 },
@@ -114,11 +141,19 @@ export function Presenter(props: Props) {
       ...(guest ? [0, 1, 2].map((i) => ({ step: "guest" as const, i })) : []),
       { step: "meet", i: 0 },
     ];
-  }, [circle, story, guest]);
+  }, [circle, story, mine, guest, mode]);
 
   const [at, setAt] = useState(0);
   const [invite, setInvite] = useState(false);
-  const next = useCallback(() => setAt((a) => Math.min(a + 1, frames.length - 1)), [frames.length]);
+  const next = useCallback(() => {
+    if (mode === "open") {
+      // Remember for the rest of the run that the interview should hand over to this view.
+      document.cookie = "orbit_stage=1; path=/; max-age=10800; samesite=lax";
+      router.push("/interview");
+      return;
+    }
+    setAt((a) => Math.min(a + 1, frames.length - 1));
+  }, [frames.length, mode, router]);
   const prev = useCallback(() => setAt((a) => Math.max(a - 1, 0)), []);
 
   useEffect(() => {
@@ -145,7 +180,8 @@ export function Presenter(props: Props) {
   }
 
   const frame = frames[at];
-  const stepNames: Frame["step"][] = ["match", "house", "table", "circle", ...(guest ? (["guest"] as const) : []), "meet"];
+  const stepNames = frames.map((f) => f.step).filter((s, i, all) => all.indexOf(s) === i);
+  const allSteps: Frame["step"][] = ["match", "house", "table", "circle", "guest", "meet"];
   const dark = frame.step === "house" || frame.step === "table";
 
   return (
@@ -165,9 +201,9 @@ export function Presenter(props: Props) {
           transition={{ duration: 0.35 }}
         >
           {frame.step === "match" && <Match {...props} me={me} circle={circle} />}
-          {frame.step === "house" && <House {...props} me={me} circle={circle} />}
+          {frame.step === "house" && <House {...props} me={me} circle={circle} pin={mode !== "open"} />}
           {frame.step === "table" && <Table {...props} circle={circle} />}
-          {frame.step === "circle" && <Loop {...props} me={me} story={story} i={frame.i} />}
+          {frame.step === "circle" && <Loop {...props} me={me} drawn={drawn} focus={focus} i={frame.i} />}
           {frame.step === "guest" && guest && <Seat {...props} guest={guest} phase={frame.i} onInvite={() => setInvite(true)} />}
           {frame.step === "meet" && <Meeting {...props} me={me} circle={circle} story={story} />}
         </motion.div>
@@ -178,7 +214,7 @@ export function Presenter(props: Props) {
         <Wordmark />
       </div>
       <nav className="absolute right-8 bottom-6 z-20 flex items-center gap-3" aria-label={copy.hint}>
-        {stepNames.map((s, i) => {
+        {stepNames.map((s) => {
           const firstAt = frames.findIndex((f) => f.step === s);
           const active = frame.step === s;
           return (
@@ -191,7 +227,7 @@ export function Presenter(props: Props) {
                 active ? "bg-ink text-white" : "bg-white/80 text-dim hover:text-ink",
               )}
             >
-              {copy.steps[i]}
+              {copy.steps[allSteps.indexOf(s)]}
             </button>
           );
         })}
@@ -314,12 +350,13 @@ function Match({ me, circle, members, numbers, copy, kinds }: Props & { me: Memb
 
 // ---------- 2. the house ----------
 
-function House({ me, circle, numbers, copy }: Props & { me: Member; circle: Circle }) {
+function House({ me, circle, numbers, copy, pin }: Props & { me: Member; circle: Circle; pin: boolean }) {
   return (
     <div className="flex h-full flex-col px-[5vw] pt-[12vh] pb-[9vh]">
       <Headline sub={copy.house_sub}>{fill(copy.house_title, { members: numbers.members, circles: numbers.circles })}</Headline>
       <div className="relative mx-auto mt-[2vh] aspect-[1900/1000] max-h-full min-h-0 w-full max-w-[min(100%,calc((100vh-38vh)*1.9))] flex-1">
         <Image src="/present/house.jpg" alt="" fill priority sizes="100vw" className="object-contain" />
+        {pin && (
         <motion.div
           className="absolute"
           style={{ left: `${ROOM_SPOT.x}%`, top: `${ROOM_SPOT.y}%` }}
@@ -333,6 +370,7 @@ function House({ me, circle, numbers, copy }: Props & { me: Member; circle: Circ
             {fill(copy.house_you, { name: first(me.name), id: circle.id })}
           </span>
         </motion.div>
+        )}
       </div>
       <div className="absolute top-[12vh] right-[5vw] flex gap-8 text-[clamp(1rem,1.2vw,1.25rem)]">
         <span>
@@ -377,9 +415,9 @@ function Table({ circle, members, me, guest, copy }: Props & { circle: Circle })
 
 // ---------- 4. the circle, one link at a time ----------
 
-function Loop({ me, members, guest, story, i, copy, kinds }: Props & { me: Member; story: Link[]; i: number }) {
+function Loop({ me, members, guest, drawn, focus, i, copy, kinds }: Props & { me: Member; drawn: Link[]; focus: Link[]; i: number }) {
   const byId = new Map(members.map((m) => [m.id, m]));
-  const l = story[i];
+  const l = focus[i];
   const from = byId.get(l.from)!;
   const to = byId.get(l.to)!;
   const offer = from.offers.find((o) => o.id === l.offerId);
@@ -388,11 +426,11 @@ function Loop({ me, members, guest, story, i, copy, kinds }: Props & { me: Membe
     <div className="mx-auto grid h-full max-w-[1600px] grid-cols-[1.05fr_1fr] items-center gap-[4vw] px-[5vw] pb-10">
       <CircleDiagram
         members={members}
-        links={story}
+        links={drawn}
         highlightId={me.id}
         guest={guest ? { name: guest.profile.name, toMemberId: guest.forMemberId } : null}
         guestLabel={copy.open_seat}
-        selected={i}
+        selected={drawn.findIndex((d) => d.from === l.from && d.to === l.to)}
         onSelect={() => {}}
         animate={i === 0}
         size={380}
@@ -400,7 +438,7 @@ function Loop({ me, members, guest, story, i, copy, kinds }: Props & { me: Membe
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }}>
           <p className="text-[clamp(0.95rem,1.1vw,1.15rem)] font-medium tracking-wide text-nova-deep uppercase">
-            {fill(copy.circle_eyebrow, { i: i + 1, n: story.length })}
+            {fill(copy.circle_eyebrow, { i: i + 1, n: focus.length })}
           </p>
           <div className="mt-6 space-y-5">
             <Person m={from} size={64} />
