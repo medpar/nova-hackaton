@@ -2,7 +2,7 @@
 
 The single source of truth for what Tokenmaxxers is building. Agents read this before any product work; humans update it whenever a decision changes. Keep it short and current, and delete what stops being true.
 
-**Status (Sat 12 Dec, afternoon): the app runs end to end locally.** Landing page, interview (voice and typed, one entry), give/get card, circle result with briefs and meeting invite, 2D Nova House, guest from Nova Recruiter for the demo room, and an admin for everything. `npm run smoke` proves the demo path. Not built here: the 3D house (Alonso). Not yet verified: a live microphone call end to end, and a Nova Recruiter search run from the app after sign-in.
+**Status (Sat 12 Dec, evening): the app runs end to end locally and on Vercel (https://orbit-networking.vercel.app), in English and Spanish.** Landing page, interview (voice and typed, one entry), give/get card, circle result with briefs and meeting invite, 2D Nova House, guest from Nova Recruiter for the demo room, and an admin for everything. `npm run smoke` proves the demo path. Not built here: the 3D house (Alonso). Not yet verified: a live microphone call end to end, and a Nova Recruiter search run from the app after sign-in. On Vercel the interview is typed (Claude as the interviewer) until an ElevenLabs API key is set there.
 
 ## One-liner
 
@@ -57,19 +57,20 @@ Fallback if the live demo breaks: typed input instead of voice, a saved transcri
 ## Scope
 
 - **In for Sunday:** steps 1–6 above on the demo path; cards and links for all 200, precomputed; a guest and invitation draft for the demo room (other open rooms as time allows, from Admin › Nova Recruiter); one evaluation number; an admin to view and edit members, circles, matching rules, the interview format, the voice agent, the demo run, keys and models.
-- **Explicitly out:** accounts and login, messaging or scheduling between members, sending calendar invites, a working meeting mediator (mock-up only), the four-week programme, audience participation, Spanish interface, Nova Recruiter calls from the voice agent, sending any invitation, any Nova Recruiter tool that sends or spends (contact reveal, campaigns, messages).
+- **Explicitly out:** accounts and login, messaging or scheduling between members, sending calendar invites, a working meeting mediator (mock-up only), the four-week programme, audience participation, a Spanish Admin, Nova Recruiter calls from the voice agent, sending any invitation, any Nova Recruiter tool that sends or spends (contact reveal, campaigns, messages).
 - **Build order:** the 3D house comes after the path voice → card → placement works in a plain 2D view. The 2D view stays as the fallback and reads the same room data.
 
 ## Architecture
 
-One Next.js app, run locally. Precompute scripts turn the kit into cards, links and circles (derived data in its own folder, never under `kit_hackathon_networking/`); the app loads them, runs the live interview and re-solves placement for the new person.
+One Next.js app, run locally and deployed on Vercel. Precompute scripts turn the kit into cards, links and circles (derived data in its own folder, never under `kit_hackathon_networking/`); the app loads them, runs the live interview and re-solves placement for the new person.
 
 - **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind v4; ElevenLabs Agents for the interview, voice or typed in the same session, with `claude-sonnet-5-5` as the agent's model; the Claude API for cards, link judging, room text, briefs, the guest search and pick. If ElevenLabs cannot be reached, Claude plays the interviewer directly in text.
 - **Models:** every Claude task defaults to `claude-haiku-5-5` to protect the credits. Each task's model can be changed in Admin › Settings; rerun the precompute with a larger model only if quality needs it.
 - **Pages:** `/` landing, `/interview`, `/circle` (result), `/house` (2D floor and lobby), `/admin`. The "Enter Nova House in 3D" button opens the URL set in Admin › Settings, which is where Alonso's build plugs in; it reads `/api/house`.
-- **Where it runs:** local, `http://localhost:3000`. No public deployment.
-- **Environment variables (names only):** `ANTHROPIC_API_KEY`; optional `ELEVENLABS_API_KEY` (without it the app uses the logged-in ElevenLabs CLI). Both can also be set in Admin, which stores them in git-ignored `data/local/`.
-- **Text:** all interface copy is in `data/copy.json`, written with Gemini through the `agy` CLI.
+- **Where it runs:** local at `http://localhost:3000`, and on Vercel at https://orbit-networking.vercel.app (project `orbit-nova`, deployed with `vercel deploy --prod`; `.vercelignore` keeps secrets and private files out). A deployment's files are read-only, so there the runtime state (interviews, newcomers, the rooms they changed, Admin edits) is written to a temp folder and mirrored in Vercel's Runtime Cache; it is shared between functions but it is a cache, not a database. `/admin` and its API ask for `ADMIN_PASSWORD` when that variable is set.
+- **Languages:** English and Spanish, chosen with the EN/ES switch (cookie `orbit_lang`). Interface text: `data/copy.json` and `data/copy.es.json` (Gemini). Cards, rooms and the guest in Spanish: `data/es/`, built by `npm run translate` (Claude Haiku); the English files stay the source of truth for who is where and the Spanish files only lend their text. One ElevenLabs agent per language (`data/agent.json`, `data/agent.es.json`), each with its own script and voice. A live newcomer's card and room are written in the language of their interview. Admin is English only.
+- **Environment variables (names only):** `ANTHROPIC_API_KEY`; `ELEVENLABS_API_KEY` (set on Vercel; without it the app uses the logged-in ElevenLabs CLI, which only works locally); `ADMIN_PASSWORD` on a public deployment. The two keys can also be set in Admin, which stores them in git-ignored `data/local/`.
+- **Text:** all interface copy is in `data/copy.json` (and `data/copy.es.json`), written with Gemini through the `agy` CLI.
 - Checked 12 Dec on Mario's Mac: ElevenLabs CLI 1.9.0 is logged in and its agents offer the Claude 5.5 models. The workspace already has two unrelated agents; do not touch them.
 
 ### How Nova Recruiter data gets in
@@ -133,6 +134,15 @@ Newest first. One line each: date, the decision, the reason.
 
 | When | Decision | Why |
 |---|---|---|
+| Sat 12 Dec | In the interface the give/get card is called "Your profile" ("Tu perfil"); the interviewer says profile too. Code and docs keep "card". Its survey facts show as pills, tags and icon-led rows, with no heading. | Mario's review: nobody new knows what a "give/get card" is, and the raw list of answers was hard to read. Name chosen by Gemini. |
+| Sat 12 Dec | Hero headline: "You need them, they don't need you" ("Tú los necesitas, ellos a ti no"), set smaller. | Mario's review: the long headline looked heavy. Same pitch, shorter, written by Gemini. |
+| Sat 12 Dec | Choice answers from a live interview are snapped to the survey's own options before they are saved. | The model sometimes invented an option ("Emprendedor/a"), which had no label and broke the row's match with the dataset. |
+| Sat 12 Dec | Public deployment on Vercel, with Admin behind a password and runtime state in Vercel's Runtime Cache. | Mario asked for it; the jury can open the product. A cache is enough for a weekend and needs no new service. |
+| Sat 12 Dec | The whole product is also in Spanish, behind a small EN/ES switch; the Spanish interviewer speaks peninsular Castilian (voice Carolina). Admin stays in English. | The dataset's people and most users are Spanish speakers. |
+| Sat 12 Dec | The interviewer has a mature voice (Jessica Anne Bogart) and waits longer: 14 s per turn, patient turn-taking, and three minutes of silence before a call ends. | Mario's review: the voice sounded too young and the call ended too soon when nobody answered. |
+| Sat 12 Dec | In the call, the card and the chat fold; only the card starts open. The survey row is shown with readable labels in the reader's language. | Mario's review. The raw Spanish column names meant nothing on stage. |
+| Sat 12 Dec | The hero leads with the problem: "Networking fails because I need you, but you do not need me". The landing drops the Nova Recruiter section and the closing labels; the real circle shows one arrow per seat and an icon panel instead of paragraphs. | Mario's review: pitch first, less text, fewer lines. |
+| Sat 12 Dec | With the demo on, only the person who joins under the demo's name (or plays the saved interview) takes the prepared seat. Everybody else is placed for real; if no room both needs and gives to them, they join the room they can give to and their need becomes its open seat. | A public address must not hand every visitor Mario's seat, and a visitor should leave with a room. |
 | Sat 12 Dec | The orb is a soft, round body of light with a dissolving edge, not a glass sphere. | Mario's review: abstract and ethereal, no crystal look. |
 | Sat 12 Dec | One way into the interview: voice when the microphone is allowed, typing otherwise, and typing always available during the call. Card and chat sit together on the right. | Mario's review: no choosing voice or text beforehand. |
 | Sat 12 Dec | The landing page leads with the circular exchange (a pair is a favour, a closed circle is not) and explains it with three drawings: pair versus circle, call to first meeting, open seat to invitation. | Mario's review: that is the pitch idea; diagrams read faster than text. |
@@ -154,6 +164,8 @@ Newest first. One line each: date, the decision, the reason.
 
 Builderbase asks, optionally, how Claude Code shaped our workflow, agents or tooling and which parts we wrote with it. Jot notes here as we go.
 
+- Sat 12 Dec (night): a third pass on Mario's review renamed the card to "profile" in the interface, redrew its facts, retuned the orb, shortened the hero headline and put the ElevenLabs key on Vercel so voice works on the deployed site.
+- Sat 12 Dec (evening): a second Claude Code pass took Mario's review (landing, call, voice), added the Spanish version (Gemini for the interface and the interview script, Claude Haiku to translate the 200 cards and 54 rooms), made the app stateless enough for Vercel and deployed it with the Vercel CLI.
 - Sat 12 Dec: Claude Code built the app in one long session: precompute scripts (cards, judged links, solver), the ElevenLabs agent, the interview room with a WebGL orb, the result page, the 2D house, the admin, the Nova Recruiter MCP client, and a smoke script that proves the demo path. Interface copy and the interview format were written by Gemini through the `agy` CLI and merged by Claude Code. Design review rounds with Mario happened in the same session.
 - Sat 12 Dec: Claude Code ran the idea search as rounds of questions, tested each mechanism against the dataset before proposing it (the circle pre-check above), and checked the ElevenLabs CLI and model list.
 - Fri 11 Dec: Claude Code read the challenge slides, the kit and every Builderbase page, profiled the dataset, and wrote `AGENTS.md`, `docs/` and `scripts/kit.py`.

@@ -57,6 +57,8 @@ npm run dev
 
 Open http://localhost:3000. The derived data in `data/` is committed, so the app works without recomputing anything.
 
+The same app is deployed at https://orbit-networking.vercel.app. It is in English and Spanish (the EN/ES switch in the header); the Spanish cards and rooms live in `data/es/` and are rebuilt with `npm run translate`.
+
 | Page | What it is |
 |---|---|
 | `/` | Landing page. |

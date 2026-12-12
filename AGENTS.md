@@ -8,7 +8,7 @@ Team **Tokenmaxxers** (Mario, team lead, and Alonso) at the **Claude Community �
 
 Everything here exists to ship one thing by **Sunday 13 Dec, 15:30 CET**: a product that works live in a 5-minute demo. There is no "after the hackathon" to design for, so prefer the simplest thing that works on stage over anything extensible.
 
-**Current state:** the product is **Orbit**, a voice interview that places each person in a circle of 3–5 where everyone gives something and receives something. The app runs end to end locally: landing page, interview (voice and typed), circle result, 2D Nova House, admin. The 3D house is Alonso's and lives outside this app. [docs/product.md](docs/product.md) is the single source of truth for what we are building. Read it before writing product code.
+**Current state:** the product is **Orbit**, a voice interview that places each person in a circle of 3–5 where everyone gives something and receives something. The app runs end to end locally and on Vercel (https://orbit-networking.vercel.app), in English and Spanish: landing page, interview (voice and typed), circle result, 2D Nova House, admin. The 3D house is Alonso's and lives outside this app. [docs/product.md](docs/product.md) is the single source of truth for what we are building. Read it before writing product code.
 
 ## How the work is judged
 
@@ -38,6 +38,7 @@ What that means for day-to-day decisions:
 | `src/lib/` | Server logic: `claude.ts` (all Claude calls), `cards.ts`, `matching.ts` (solver), `interview.ts`, `eleven.ts` (voice agent), `nova.ts` (Nova Recruiter MCP client), `store.ts` (reads and writes `data/`). |
 | `src/components/` | UI. `orb.tsx` (WebGL orb), `circle-diagram.tsx`, `interview-room.tsx`, `landing-diagrams.tsx`, `admin/`. |
 | `data/` | Derived data built from the kit by the scripts: member cards, judged links, circles, stats, the interview format, the demo run, guests, saved Nova Recruiter results, and `copy.json` (all interface text). Committed. |
+| `data/es/`, `data/copy.es.json`, `data/agent.es.json` | The Spanish version: cards, rooms, guest, interview script, demo run, interface text and the Spanish voice agent. The English files decide who is where; these only lend their text. |
 | `data/local/` | Runtime state: interviews, settings and keys set in Admin, Nova OAuth tokens. Git-ignored, never commit. |
 | `scripts/*.ts` | `precompute` (kit → cards, links, circles), `agent` (ElevenLabs agent), `demo` (stage run), `guest` (Nova Recruiter guest for an open circle), `smoke` (demo path check). |
 
@@ -68,12 +69,14 @@ npm run dev                         # the app at http://localhost:3000
 npm run smoke                       # proves the demo path against the running dev server (19 checks, then resets the demo)
 npm run typecheck && npm run lint && npm run build
 npm run precompute -- all           # rebuild data/ from the kit (Claude calls; resumable, see the script header)
-npm run agent -- push               # create or update the ElevenLabs interviewer from data/interview-format.json
+npm run agent -- push               # create or update the ElevenLabs interviewers (one per language) from the interview formats
+npm run translate                   # rebuild data/es/ (cards, rooms, guests in Spanish) from data/ with Claude Haiku; resumable
+vercel deploy --prod                # publish to https://orbit-networking.vercel.app (only when a human asks)
 npm run demo -- reset               # forget the demo member so the stage run starts clean
 npm run guest -- query C38          # write the Nova Recruiter search for a circle's open need
 ```
 
-Interface text lives in `data/copy.json` and was written with Gemini (`agy` CLI); edit it there or in Admin, not in components. Claude tasks default to `claude-haiku-5-5` to protect the credits; change the model per task in Admin › Settings.
+Interface text lives in `data/copy.json` (English) and `data/copy.es.json` (Spanish) and was written with Gemini (`agy` CLI); edit it there, not in components. Every new string needs both. Claude tasks default to `claude-haiku-5-5` to protect the credits; change the model per task in Admin › Settings.
 
 ## Working with the dataset
 
