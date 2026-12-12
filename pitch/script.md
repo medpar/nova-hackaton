@@ -51,6 +51,8 @@ The narrative, the slide text and this script were written with Gemini Neon (ext
 
 ### Word for word
 
+How to read it: each block starts with its time, who speaks and how many words. The line in `[brackets]` is what must be on screen and what to click; nobody says it aloud. The plain text under it is said exactly as written. Before every run: `npm run demo -- reset` and open Tab 2 at `/present?open=1`.
+
 **0:00 to 0:15 (15s) | Mario | 32 words**
 `[Tab 1 at localhost:3000/deck (F for full screen, arrow keys to move), Slide 1 on screen. Pause one beat after "They don't need you."]`
 You need them. They don't need you. Networking fails because it is bilateral. In Nova's simulated survey, all 200 profiles can mentor, yet only 64 of 415 relationships feel open to asking.
