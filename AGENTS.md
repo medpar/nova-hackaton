@@ -56,6 +56,7 @@ These are not loaded automatically. Open the relevant file when the task calls f
 | [docs/product.md](docs/product.md) | Always, before product work. Defines the idea, the demo script, scope and decisions. |
 | [docs/mcp-tools.md](docs/mcp-tools.md) | You call the Nova Recruiter MCP: all 165 tools, what each reads, writes or sends, the search criteria shape, costs and gotchas. |
 | [docs/agent-workflow.md](docs/agent-workflow.md) | You are planning how to split work, run parallel sessions, call the Claude API, or verify a change. |
+| [docs/matching.md](docs/matching.md) | You touch the judge, the solver or how a newcomer is placed, or need to explain matching to the jury. |
 
 ## Commands
 
@@ -76,6 +77,7 @@ npm run translate                   # rebuild data/es/ (cards, rooms, guests in 
 vercel deploy --prod                # publish to https://orbit-networking.vercel.app (only when a human asks)
 npm run demo -- reset               # forget the demo member so the stage run starts clean
 npm run guest -- query C38          # write the Nova Recruiter search for a circle's open need
+npx tsx scripts/matching-check.ts   # solver and placement checked on the judged links, no Claude calls
 npm run deck -- pdf                 # export the five slides at /deck to pitch/orbit-deck.pdf (dev server running, Chrome installed)
 npm run deck -- shots               # retake the deck's interview screenshot (replays the saved interview, then resets the demo)
 ```

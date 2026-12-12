@@ -206,17 +206,19 @@ export function solve(
     drafts.push({ memberIds: c.ids, links: innerLinks(c.ids), status: "complete", openNeeds: [] });
   }
 
-  // Open circles from who is left: chains of 2..maxSize-1 (the guest takes the last seat).
+  // Open circles from who is left: chains of minSize..maxSize-1 (a guest can take the last seat).
+  // A chain of two would be a pair, which is the one-to-one Orbit replaces, so it is not a circle.
   const chains: { ids: string[]; score: number }[] = [];
   const free = ids.filter((id) => !placed.has(id));
   const freeSet = new Set(free);
-  const maxChain = Math.max(2, opts.maxSize - 1);
+  const minChain = Math.max(3, opts.minSize);
+  const maxChain = Math.max(minChain, opts.maxSize - 1);
   for (const start of free) {
     const path = [start];
     const seen = new Set(path);
     const walk = (cur: string) => {
       if (chains.length >= LIMIT) return;
-      if (path.length >= 2) {
+      if (path.length >= minChain) {
         let s = 0;
         for (let i = 0; i < path.length - 1; i++) s += edge(path[i], path[i + 1])!.score;
         chains.push({ ids: [...path], score: s / (path.length - 1) + path.length * 0.6 });
@@ -234,17 +236,37 @@ export function solve(
     walk(start);
   }
   chains.sort((a, b) => b.score - a.score);
+  const asDraft = (memberIds: string[], previous: OpenNeed[] = []): Draft => {
+    const links = innerLinks(memberIds);
+    const complete = isComplete(memberIds, links);
+    return { memberIds, links, status: complete ? "complete" : "open", openNeeds: complete ? [] : openNeedsOf(memberIds, links, byId, previous) };
+  };
   for (const c of chains) {
     if (c.ids.some((id) => placed.has(id))) continue;
+    const draft = asDraft(c.ids);
+    // A chain where someone only swaps with one neighbour hides a pair inside it.
+    if (draft.memberIds.some((id) => swapOnly(id, draft.memberIds, draft.links))) continue;
     for (const id of c.ids) placed.add(id);
-    const head = byId.get(c.ids[0])!;
-    const need = head.needs[0];
-    drafts.push({
-      memberIds: c.ids,
-      links: innerLinks(c.ids),
-      status: "open",
-      openNeeds: need ? [{ memberId: head.id, needId: need.id, text: need.text }] : [],
-    });
+    drafts.push(draft);
+  }
+
+  // Whoever is still free joins a circle where they close it, sit on a loop of three or more,
+  // or give to someone who receives nothing yet. Repeat while someone finds a place.
+  const judged = [...best.values()];
+  for (let moved = true; moved; ) {
+    moved = false;
+    for (const id of ids) {
+      if (placed.has(id)) continue;
+      const p = chooseRoom(byId.get(id)!, drafts, judged.filter((l) => l.to === id), judged.filter((l) => l.from === id), byId, {
+        maxSize: opts.maxSize,
+        allowWait: false,
+      });
+      if (!p) continue;
+      // Keep the links that justify the place, so a link back from the person they give to cannot turn it into a swap.
+      drafts[p.index] = { memberIds: p.memberIds, links: p.links, status: p.status, openNeeds: p.openNeeds };
+      placed.add(id);
+      moved = true;
+    }
   }
 
   const complete = drafts.filter((d) => d.status === "complete");
@@ -274,6 +296,142 @@ export function isComplete(memberIds: string[], links: Link[]): boolean {
     }
   }
   return memberIds.every((id) => gives.has(id) && gets.has(id));
+}
+
+// ---------- joining a circle ----------
+
+export type Room = { memberIds: string[]; links: Link[]; openNeeds: OpenNeed[]; status: "complete" | "open" };
+/** How a newcomer fits a room, best first. */
+export type Tier = "closes" | "ring" | "fills" | "waits";
+export type Placement = {
+  index: number;
+  tier: Tier;
+  added: Link[];
+  memberIds: string[];
+  links: Link[];
+  openNeeds: OpenNeed[];
+  status: "complete" | "open";
+  score: number;
+};
+
+/** True when `id` sits on a directed loop of at least three members inside the group. */
+export function onRing(id: string, memberIds: string[], links: Link[]): boolean {
+  const inside = new Set(memberIds);
+  const out = new Map<string, string[]>();
+  for (const l of links) if (inside.has(l.from) && inside.has(l.to)) out.set(l.from, [...(out.get(l.from) ?? []), l.to]);
+  const path = new Set([id]);
+  const walk = (cur: string): boolean => {
+    for (const nxt of out.get(cur) ?? []) {
+      if (nxt === id && path.size >= 3) return true;
+      if (path.has(nxt)) continue;
+      path.add(nxt);
+      if (walk(nxt)) return true;
+      path.delete(nxt);
+    }
+    return false;
+  };
+  return walk(id);
+}
+
+/** A member whose only ties inside the group are a give-and-take with one person: a one-to-one inside a circle. */
+export function swapOnly(id: string, memberIds: string[], links: Link[]): boolean {
+  const inside = new Set(memberIds);
+  const mine = links.filter((l) => inside.has(l.from) && inside.has(l.to) && (l.from === id || l.to === id));
+  const others = new Set(mine.map((l) => (l.from === id ? l.to : l.from)));
+  return others.size === 1 && mine.some((l) => l.from === id) && mine.some((l) => l.to === id);
+}
+
+/** The needs nobody inside meets yet: one per member who receives nothing, keeping a label that is still true. */
+export function openNeedsOf(memberIds: string[], links: Link[], members: Map<string, Member>, previous: OpenNeed[] = []): OpenNeed[] {
+  const inside = new Set(memberIds);
+  const gets = new Set(links.filter((l) => inside.has(l.from) && inside.has(l.to)).map((l) => l.to));
+  const out: OpenNeed[] = [];
+  for (const id of memberIds) {
+    if (gets.has(id)) continue;
+    const kept = previous.find((o) => o.memberId === id);
+    const need = members.get(id)?.needs[0];
+    if (kept) out.push(kept);
+    else if (need) out.push({ memberId: id, needId: need.id, text: need.text });
+  }
+  return out;
+}
+
+function strongestPerPair(links: Link[]): Link[] {
+  const best = new Map<string, Link>();
+  for (const l of links) {
+    const k = `${l.from}>${l.to}`;
+    if (!best.has(k) || best.get(k)!.score < l.score) best.set(k, l);
+  }
+  return [...best.values()];
+}
+
+/**
+ * Where a newcomer joins, from the links Claude judged in both directions.
+ * In order of preference:
+ *   closes  the room becomes complete: everyone in it gives and receives;
+ *   ring    the newcomer sits on a loop of three or more, giving to one member and receiving from another;
+ *   fills   the newcomer gives to someone who receives nothing yet, and receives from someone else
+ *           or leaves their own need as the room's open seat;
+ *   waits   (live only) the newcomer gives, and their need becomes the room's open seat for a guest.
+ * A swap with one person and nobody else is never a placement: that is the one-to-one Orbit replaces.
+ */
+export function chooseRoom(
+  newcomer: Member,
+  rooms: Room[],
+  incoming: Link[],
+  outgoing: Link[],
+  members: Map<string, Member>,
+  opts: { maxSize: number; allowWait: boolean },
+): Placement | null {
+  const all = new Map(members);
+  all.set(newcomer.id, newcomer);
+  const top = (ls: Link[]) => (ls.length ? Math.max(...ls.map((l) => l.score)) : 0);
+  let best: Placement | null = null;
+  for (let index = 0; index < rooms.length; index++) {
+    const room = rooms[index];
+    if (room.memberIds.length >= opts.maxSize || room.memberIds.includes(newcomer.id)) continue;
+    const inside = new Set(room.memberIds);
+    const gives = strongestPerPair(outgoing.filter((l) => l.from === newcomer.id && inside.has(l.to)));
+    const gets = strongestPerPair(incoming.filter((l) => l.to === newcomer.id && inside.has(l.from)));
+    if (gives.length === 0) continue;
+    const memberIds = [...room.memberIds, newcomer.id];
+    const receives = (id: string) => room.links.some((l) => l.to === id && inside.has(l.from));
+    const needy = room.memberIds.filter((id) => !receives(id));
+    const make = (tier: Tier, added: Link[], base: number): Placement => {
+      const links = [...room.links, ...added];
+      const status = isComplete(memberIds, links) ? "complete" : "open";
+      const openNeeds = status === "complete" ? [] : openNeedsOf(memberIds, links, all, room.openNeeds);
+      const served = needy.filter((id) => added.some((l) => l.to === id)).length;
+      const score =
+        base +
+        top(added.filter((l) => l.from === newcomer.id)) +
+        top(added.filter((l) => l.to === newcomer.id)) +
+        2 * served +
+        (room.status === "open" ? 1 : 0) +
+        (memberIds.length >= 4 ? 0.5 : 0);
+      return { index, tier, added, memberIds, links, openNeeds, status, score };
+    };
+    const options: Placement[] = [];
+    if (gets.length) {
+      const added = [...gives, ...gets];
+      const links = [...room.links, ...added];
+      if (onRing(newcomer.id, memberIds, links)) {
+        const closes = isComplete(memberIds, links);
+        options.push(make(closes ? "closes" : "ring", added, closes ? 1000 : 500));
+      }
+    }
+    const fill = gives.filter((l) => needy.includes(l.to)).sort((a, b) => b.score - a.score)[0];
+    if (fill) {
+      const back = gets.filter((l) => l.from !== fill.to).sort((a, b) => b.score - a.score)[0];
+      options.push(make("fills", back ? [fill, back] : [fill], 100));
+    }
+    if (opts.allowWait && options.length === 0) {
+      const give = [...gives].sort((a, b) => b.score - a.score)[0];
+      options.push(make("waits", [give], 10));
+    }
+    for (const p of options) if (!best || p.score > best.score) best = p;
+  }
+  return best;
 }
 
 // ---------- writing around a circle ----------

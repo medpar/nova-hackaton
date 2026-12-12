@@ -3,10 +3,10 @@
 import { z } from "zod";
 import { extractFromTranscript, memberFromExtraction } from "./cards";
 import { hasClaude, inLanguage, structured } from "./claude";
-import { isComplete, judgeNeed, judgeSystem, offersCatalog, writeCircle } from "./matching";
+import { chooseRoom, isComplete, judgeNeed, judgeSystem, offersCatalog, writeCircle } from "./matching";
 import { allMembers, liveCircles, store } from "./store";
 import { workspaceFor } from "./workspace";
-import { LANGS, type Circle, type DemoConfig, type Interview, type Lang, type Link, type Member, type OpenNeed, type SurveyRow, type TranscriptTurn } from "./types";
+import { LANGS, type Circle, type DemoConfig, type Interview, type Lang, type Link, type Member, type SurveyRow, type TranscriptTurn } from "./types";
 
 /**
  * The stage run: while the demo is on, whoever is interviewed takes the demo seat and
@@ -104,88 +104,59 @@ ${candidates.map((c) => `  ${c.ref} | ${c.owner.name}, ${c.owner.role}, ${c.owne
     });
 }
 
-/** Real placement: judge both directions, then pick the circle where the new member gives and receives most. */
+/**
+ * Real placement. Claude judges both directions against the people who could
+ * take the newcomer: who in a circle with a free seat can meet each of their
+ * needs, and whose needs their offers meet (people who receive nothing yet
+ * first). Then chooseRoom picks the room: one the newcomer completes, else one
+ * where they sit on a loop of three or more, else one where they fill an open
+ * need. Never a swap with a single person.
+ */
 async function placeByJudging(member: Member, lang: Lang): Promise<Circle | null> {
   const settings = store.settings();
-  const dataset = store.members(lang);
-  const circles = liveCircles(lang).filter((c) => c.memberIds.length < settings.matching.maxSize && !c.memberIds.includes(member.id));
-  const byId = new Map(dataset.map((m) => [m.id, m]));
+  const everyone = allMembers(lang);
+  const byId = new Map(everyone.map((m) => [m.id, m]));
+  const rooms = liveCircles(lang).filter((c) => c.memberIds.length < settings.matching.maxSize && !c.memberIds.includes(member.id));
+  const seated = rooms.flatMap((c) => c.memberIds).map((id) => byId.get(id)).filter((m): m is Member => Boolean(m));
+  if (seated.length === 0) return null;
 
-  // Who can give the new member what they need.
-  const system = judgeSystem(offersCatalog(dataset));
-  const validRefs = new Set(dataset.flatMap((m) => m.offers.map((o) => `${m.id}/${o.id}`)));
+  // Who could meet each of the newcomer's needs, among the people in those rooms.
+  const system = judgeSystem(offersCatalog(seated));
+  const validRefs = new Set(seated.flatMap((m) => m.offers.map((o) => `${m.id}/${o.id}`)));
   const incoming = (
     await Promise.all(member.needs.map((n) => judgeNeed({ system, needer: member, needId: n.id, model: settings.models.judge, validRefs, lang })))
   ).flat();
 
-  // What the new member can give: open needs first, then every need inside an open circle.
+  // Whose needs the newcomer could meet: people who receive nothing yet, then the rest of open rooms, then everyone else.
+  const receives = (c: Circle, id: string) => c.links.some((l) => l.to === id && c.memberIds.includes(l.from));
+  const rank = (c: Circle, id: string) => (!receives(c, id) ? 0 : c.status === "open" ? 1 : 2);
+  const order = rooms
+    .flatMap((c) => c.memberIds.map((id) => ({ id, r: rank(c, id) })))
+    .sort((a, b) => a.r - b.r);
   const candidates: { ref: string; text: string; owner: Member }[] = [];
-  const seen = new Set<string>();
-  for (const c of circles.filter((x) => x.status === "open")) {
-    for (const id of c.memberIds) {
-      const owner = byId.get(id);
-      if (!owner) continue;
-      for (const n of owner.needs) {
-        const ref = `${id}/${n.id}`;
-        if (!seen.has(ref)) {
-          seen.add(ref);
-          candidates.push({ ref, text: n.text, owner });
-        }
-      }
-    }
+  for (const { id } of order) {
+    const owner = byId.get(id);
+    if (!owner) continue;
+    for (const n of owner.needs) candidates.push({ ref: `${id}/${n.id}`, text: n.text, owner });
   }
   const outgoing = await judgeOffers(member, candidates.slice(0, 160), settings.models.judge, lang);
 
-  let best: { circle: Circle; links: Link[]; score: number } | null = null;
-  for (const c of circles) {
-    const inside = new Set(c.memberIds);
-    const gives = outgoing.filter((l) => inside.has(l.to));
-    const gets = incoming.filter((l) => inside.has(l.from));
-    if (gives.length === 0 || gets.length === 0) continue;
-    const top = (ls: Link[]) => Math.max(...ls.map((l) => l.score));
-    const score = top(gives) + top(gets) + (c.status === "open" ? 1.5 : 0) + (gives.some((l) => c.openNeeds.some((o) => o.memberId === l.to && o.needId === l.needId)) ? 2 : 0);
-    if (!best || score > best.score) {
-      // Keep the strongest link per pair.
-      const keep = new Map<string, Link>();
-      for (const l of [...gives, ...gets]) {
-        const k = `${l.from}>${l.to}`;
-        if (!keep.has(k) || keep.get(k)!.score < l.score) keep.set(k, l);
-      }
-      best = { circle: c, links: [...keep.values()], score };
-    }
-  }
-  // Nobody in one room both needs and gives? Then the newcomer joins the room they can
-  // give to, and their own need becomes that room's open seat, for an outside guest.
-  let unmet: OpenNeed[] = [];
-  if (!best) {
-    for (const c of circles) {
-      const inside = new Set(c.memberIds);
-      const gives = outgoing.filter((l) => inside.has(l.to));
-      if (gives.length === 0) continue;
-      const strongest = gives.reduce((a, b) => (b.score > a.score ? b : a));
-      const score = strongest.score + (c.openNeeds.some((o) => o.memberId === strongest.to && o.needId === strongest.needId) ? 2 : 0);
-      if (!best || score > best.score) best = { circle: c, links: [strongest], score };
-    }
-    if (!best || !member.needs[0]) return null;
-    unmet = [{ memberId: member.id, needId: member.needs[0].id, text: member.needs[0].text }];
-  }
-
-  const memberIds = [...best.circle.memberIds, member.id];
-  const links = [...best.circle.links, ...best.links];
-  const openNeeds = [...best.circle.openNeeds.filter((o) => !best!.links.some((l) => l.to === o.memberId && l.needId === o.needId)), ...unmet];
-  const status = isComplete(memberIds, links) ? "complete" : "open";
-  const members = new Map([...dataset, member].map((m) => [m.id, m]));
-  let written: Pick<Circle, "name" | "summary" | "meeting" | "briefs"> = best.circle;
+  const pick = chooseRoom(member, rooms, incoming, outgoing, byId, { maxSize: settings.matching.maxSize, allowWait: true });
+  if (!pick) return null;
+  const base = rooms[pick.index];
+  const { memberIds, links, openNeeds, status } = pick;
+  const members = new Map([...everyone, member].map((m) => [m.id, m]));
+  let written: Pick<Circle, "name" | "summary" | "meeting" | "briefs"> = base;
   try {
     written = await writeCircle({ memberIds, links, openNeeds, status, members, model: settings.models.writer, lang });
-    written.name = best.circle.name || written.name;
+    written.name = base.name || written.name;
   } catch {
     // Keep the circle's existing text; the new member's brief is filled from their links below.
   }
   const briefs = { ...written.briefs };
   if (!briefs[member.id]) {
-    const g = best.links.find((l) => l.from === member.id);
-    const r = best.links.find((l) => l.to === member.id);
+    const g = pick.added.find((l) => l.from === member.id);
+    const r = pick.added.find((l) => l.to === member.id);
     const es = lang === "es";
     briefs[member.id] = {
       gives: g ? `${es ? "Da a" : "Gives"} ${members.get(g.to)?.name}: ${member.offers.find((o) => o.id === g.offerId)?.text ?? ""}` : "",
@@ -193,7 +164,7 @@ async function placeByJudging(member: Member, lang: Lang): Promise<Circle | null
       settle: es ? "Acordad el siguiente paso concreto con el que se va cada persona." : "Agree the one concrete next step each person leaves with.",
     };
   }
-  return { ...best.circle, memberIds, links, openNeeds, status, name: written.name, summary: written.summary, meeting: written.meeting, briefs };
+  return { ...base, memberIds, links, openNeeds, status, name: written.name, summary: written.summary, meeting: written.meeting, briefs };
 }
 
 const words = (t: string) => new Set(t.toLowerCase().match(/[a-z]{4,}/g) ?? []);
