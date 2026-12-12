@@ -1,0 +1,21 @@
+# What a deployment must never carry. This file replaces .gitignore for the
+# Vercel CLI, so secrets and private material are listed here again.
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/
+.mcp.json
+data/local/
+Claude API Credits*.pdf
+Nova_Hackathon_The_Challenge.pdf
+kit_hackathon_networking.zip
+kit_hackathon_networking/csv/
+kit_hackathon_networking/*.xlsx
+prompt.md
+docs/
+.DS_Store
+~$*
+node_modules/
+.next/
+*.tsbuildinfo
