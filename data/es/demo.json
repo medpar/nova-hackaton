@@ -72,6 +72,10 @@
   },
   "rehearsedAnswers": [
     {
+      "stageId": "opening",
+      "answer": "Hola Tessa, estamos en un hackathon con más de cincuenta personas escuchándonos. Diles algo."
+    },
+    {
       "stageId": "current_situation",
       "answer": "Soy ingeniero de software en una gran empresa en Madrid, y quiero entrar en una startup."
     },
@@ -89,7 +93,7 @@
     },
     {
       "stageId": "what_you_give",
-      "answer": "La verdad, no mucho. Solo conozco grandes empresas. (Tessa insiste) Bueno, puedo aconsejar a fundadores sobre su stack técnico y presentarles a ingenieros en Madrid."
+      "answer": "Puedo aconsejar a fundadores sobre su stack técnico y presentarles a ingenieros en Madrid."
     }
   ],
   "links": [
@@ -121,67 +125,67 @@
   "transcript": [
     {
       "role": "agent",
-      "text": "Hola, soy Tessa, de Orbit. Son solo unas preguntas rápidas. Para empezar, ¿a qué te dedicas y en qué momento profesional estás?",
+      "text": "Hola, soy Tessa, de Orbit. Cuando quieras.",
       "at": 0
     },
     {
       "role": "user",
-      "text": "Soy ingeniero de software en una gran empresa en Madrid, y quiero entrar en una startup.",
+      "text": "Hola Tessa, estamos en un hackathon con más de cincuenta personas escuchándonos. Diles algo.",
       "at": 9000
     },
     {
       "role": "agent",
-      "text": "Pasar de una gran empresa a una startup es un salto notable. Oye, ¿en qué te vendría mejor una mano ahora mismo?",
+      "text": "Hola a todos, si tardo un segundo, pensad que es pausa dramática, no latencia. Bueno, ¿a qué te dedicas ahora mismo?",
       "at": 18000
     },
     {
       "role": "user",
-      "text": "Dos cosas: elegir bien la startup, y ver cómo funciona una startup en fase semilla.",
+      "text": "Soy ingeniero de software en una gran empresa en Madrid, y quiero entrar en una startup.",
       "at": 27000
     },
     {
       "role": "agent",
-      "text": "Una semilla desde fuera es bastante opaca. ¿Con qué tipo de persona te gustaría sentarte a hablar de eso?",
+      "text": "Las startups van a otro ritmo. ¿En qué te vendría bien una mano?",
       "at": 36000
     },
     {
       "role": "user",
-      "text": "Dos fundadores: uno que creó y vendió software, y otro que acaba de cerrar una ronda semilla.",
+      "text": "Dos cosas: elegir bien la startup, y ver cómo funciona una startup en fase semilla.",
       "at": 45000
     },
     {
       "role": "agent",
-      "text": "Dos miradas distintas, la del arranque y la de la salida. ¿Y qué empresas o equipos te apetece conocer más de cerca?",
+      "text": "Desde fuera la fase semilla engaña. ¿Con quién te gustaría sentarte a hablar?",
       "at": 54000
     },
     {
       "role": "user",
-      "text": "Software B2B temprano, y startups en fase semilla en España.",
+      "text": "Dos fundadores: uno que creó y vendió software, y otro que acaba de cerrar una ronda semilla.",
       "at": 63000
     },
     {
       "role": "agent",
-      "text": "Vale, B2B en fase semilla y en España, queda claro. A ver, ¿en qué te verías ayudando tú a otra persona?",
+      "text": "¿Qué tipo de empresas te apetece conocer?",
       "at": 72000
     },
     {
       "role": "user",
-      "text": "La verdad, no mucho. Solo conozco grandes empresas.",
+      "text": "Software B2B temprano, y startups en fase semilla en España.",
       "at": 81000
     },
     {
       "role": "agent",
-      "text": "Conocer una gran empresa por dentro ya cuenta. Cuarenta y uno de los doscientos miembros quieren preparar entrevistas. ¿Te animarías con eso?",
+      "text": "Centrarte en España acota la búsqueda. ¿En qué puedes ayudar tú a alguien?",
       "at": 90000
     },
     {
       "role": "user",
-      "text": "Bueno, puedo aconsejar a fundadores sobre su stack técnico y presentarles a ingenieros en Madrid.",
+      "text": "Puedo aconsejar a fundadores sobre su stack técnico y presentarles a ingenieros en Madrid.",
       "at": 99000
     },
     {
       "role": "agent",
-      "text": "Con esto ya tenemos de sobra. Tu perfil está listo y estamos formando tu círculo.",
+      "text": "Tenemos de sobra. Tu perfil está listo y estamos formando tu círculo.",
       "at": 108000
     }
   ],

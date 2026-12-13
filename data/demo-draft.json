@@ -48,30 +48,42 @@
   },
   "rehearsedAnswers": [
     {
+      "stageId": "opening",
+      "answer": "Hey Tessa, we're at a hackathon with more than fifty people listening to us. Say something to them."
+    },
+    {
       "stageId": "current_situation",
       "answer": "I'm a software engineer at a big company in Madrid, and I want to join a startup."
     },
     {
       "stageId": "need_and_goals",
-      "answer": "Two things: picking the right startup, and seeing how a seed startup runs."
+      "answer": "I want to pick the right startup, and also see how it runs from the inside."
     },
     {
       "stageId": "people_to_meet",
-      "answer": "Two founders: one who built and sold software, and one who just raised a seed round."
+      "answer": "I would like to meet a founder who built and sold software, and another one who just raised a seed round."
     },
     {
       "stageId": "target_companies",
-      "answer": "Early B2B software, and seed startups in Spain."
+      "answer": "Early B2B software and tech startups in Spain."
     },
     {
       "stageId": "what_you_give",
-      "answer": "Honestly, not much. I only know big companies. (Tessa pushes back) Well, I can advise founders on their tech stack and introduce them to engineers in Madrid."
+      "answer": "I can advise founders on their tech stack and introduce them to engineers in Madrid."
     }
   ],
   "transcript": [
     {
       "role": "agent",
-      "text": "Hi, I'm Tessa from Orbit. This is just a few quick questions. To start off, what are you working on these days?"
+      "text": "Hi, I'm Tessa from Orbit. Ready whenever you are."
+    },
+    {
+      "role": "user",
+      "text": "Hey Tessa, we're at a hackathon with more than fifty people listening to us. Say something to them."
+    },
+    {
+      "role": "agent",
+      "text": "Hello everyone, if I pause, please assume it's dramatic timing and not latency. So, what are you working on these days?"
     },
     {
       "role": "user",
@@ -79,47 +91,39 @@
     },
     {
       "role": "agent",
-      "text": "Big company to startup is a real change of pace. So what's the main thing you need a hand with right now?"
+      "text": "Startups move at a different speed. What do you need a hand with?"
     },
     {
       "role": "user",
-      "text": "Two things: picking the right startup, and seeing how a seed startup runs."
+      "text": "I want to pick the right startup, and also see how it runs from the inside."
     },
     {
       "role": "agent",
-      "text": "Seed stage looks very different from the outside. Who do you wish you could sit down with for that?"
+      "text": "The inside view changes everything. Who do you want to sit down with?"
     },
     {
       "role": "user",
-      "text": "Two founders: one who built and sold software, and one who just raised a seed round."
+      "text": "I would like to meet a founder who built and sold software, and another one who just raised a seed round."
     },
     {
       "role": "agent",
-      "text": "Two different stages of the same story, that's useful. And what kind of companies or teams are you most curious about?"
+      "text": "What kind of companies are you most curious about?"
     },
     {
       "role": "user",
-      "text": "Early B2B software, and seed startups in Spain."
+      "text": "Early B2B software and tech startups in Spain."
     },
     {
       "role": "agent",
-      "text": "Staying local makes the first leap easier. Okay, so what's something you'd be happy helping someone else with?"
+      "text": "Focusing on Spain narrows the search. What can you help someone else with?"
     },
     {
       "role": "user",
-      "text": "Honestly, not much. I only know big companies."
+      "text": "I can advise founders on their tech stack and introduce them to engineers in Madrid."
     },
     {
       "role": "agent",
-      "text": "Big company experience counts for more than you'd think. Forty-one of the two hundred members want interview prep. Would you be up for that?"
-    },
-    {
-      "role": "user",
-      "text": "Well, I can advise founders on their tech stack and introduce them to engineers in Madrid."
-    },
-    {
-      "role": "agent",
-      "text": "We've got plenty to work with. Your profile's ready now, and we're putting your circle together."
+      "text": "Plenty to work with. Your profile is ready, and we're building your circle."
     }
   ],
   "links": [

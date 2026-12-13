@@ -10,7 +10,7 @@ Meet Rafael, a developer in Madrid. He needs a mock interview, and he can mentor
 
 ### Slide 3 · Product — Mario
 
-Beside Nova's weekly Gravity pairs, Orbit forms circles of three to five where everyone gives and receives. Tessa interviews you, Claude matches needs and offers, and Nova Recruiter fills open seats. Alonso, let's see it live.
+Gravity gives you a pair. Orbit gives you a circle: three to five people, where everyone gives and everyone gets. Tessa interviews you, Claude matches needs and offers, and Nova Recruiter fills open seats. Alonso, let's see it live.
 
 ### Starting the interview — Alonso
 
@@ -18,23 +18,23 @@ Here's the live app. Mario joins as member 201 with Tessa, our voice interviewer
 
 ### Live interview — Mario
 
-**Tessa:** What are you working on these days?  
+**Tessa:** Hi, I'm Tessa from Orbit. Ready whenever you are.  
+**Mario:** Hey Tessa, we're at a hackathon with more than fifty people listening to us. Say something to them.
+
+**Tessa:** Hello everyone, if I pause, please assume it's dramatic timing and not latency. So, what are you working on these days?  
 **Mario:** I'm a software engineer at a big company in Madrid, and I want to join a startup.
 
-**Tessa:** What's the main thing you need a hand with right now?  
+**Tessa:** Startups move at a different speed. What do you need a hand with?  
 **Mario:** I want to pick the right startup, and also see how it runs from the inside.
 
-**Tessa:** Who do you wish you could sit down with for that?  
-**Mario:** I would like to meet a founder who built and sold software, and one who just raised a seed round.
+**Tessa:** The inside view changes everything. Who do you want to sit down with?  
+**Mario:** I would like to meet a founder who built and sold software, and another one who just raised a seed round.
 
-**Tessa:** What kind of companies or teams are you most curious about?  
+**Tessa:** What kind of companies are you most curious about?  
 **Mario:** Early B2B software and tech startups in Spain.
 
-**Tessa:** What's something you'd be happy helping someone else with?  
-**Mario:** Mmm, honestly, not much. I only know big companies.
-
-**Tessa:** Forty-one of the two hundred members want interview prep. Would you be up for that?  
-**Mario:** Well, I can advise founders on their tech stack and introduce them to engineers in Madrid.
+**Tessa:** Focusing on Spain narrows the search. What can you help someone else with?  
+**Mario:** I can advise founders on their tech stack and introduce them to engineers in Madrid.
 
 ### Building the profile and circle — Alonso
 
