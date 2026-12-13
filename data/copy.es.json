@@ -329,8 +329,7 @@
       "no_3d": "Tu mesa",
       "chip_give": "Das",
       "chip_get": "Recibes",
-      "seat_for": "para {{name}}",
-      "reason_label": "El motivo de Claude:"
+      "seat_for": "para {{name}}"
     },
     "members": {
       "you_give": "Tú ayudas a {{name}}",

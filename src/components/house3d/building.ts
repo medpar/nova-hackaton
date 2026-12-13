@@ -95,9 +95,11 @@ function furnish(b: Batch, p: Place, plant: (x: number, z: number, y: number, s:
     }
     b.add("soft", "#e9c45c", x - 0.2, h + 0.008, z + 0.78, 0.21, 0.012, 0.29, 0.2);
   } else if (!lounge) {
+    // an open laptop: the screen is on the side of its keyboard, the mark on the back of the lid
     b.box("#acb8bb", x + 0.13, h + 0.015, z, 0.4, 0.03, 0.27, 0.12);
     b.add("round", "#87949d", x + 0.11, h + 0.14, z - 0.13, 0.4, 0.26, 0.025, 0.12, -0.22);
-    b.add("ball", cream, x + 0.11, h + 0.14, z - 0.112, 0.051, 0.052, 0.016);
+    b.add("glow", "#dfe9ee", x + 0.1116, h + 0.1429, z - 0.1169, 0.36, 0.222, 0.004, 0.12, -0.22);
+    b.add("ball", cream, x + 0.1084, h + 0.1371, z - 0.1431, 0.051, 0.052, 0.012, 0.12, -0.22);
   }
   b.add("post", p.room.room % 2 ? teal : "#ecba65", x - 0.35, h + 0.062, z + 0.22, 0.093, 0.122, 0.093);
   b.add("post", "#452719", x - 0.35, h + 0.124, z + 0.22, 0.076, 0.007, 0.076);

@@ -77,7 +77,7 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
   const letGo = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pick = useCallback((i: number | null) => {
     clearTimeout(letGo.current);
-    if (i === null) letGo.current = setTimeout(() => setActive(null), 140);
+    if (i === null) letGo.current = setTimeout(() => setActive(null), 70);
     else setActive(i);
   }, []);
 
@@ -134,6 +134,11 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
   );
   const others = useMemo(() => members.filter((m) => m.id !== me.id), [members, me.id]);
   const links = useMemo(() => readTies(circle?.links ?? [], members, me.id, kinds), [circle, members, me.id, kinds]);
+  // The two people of the exchange pointed at; the 3D dims the room around them.
+  const lit = useMemo(() => {
+    const tie = active === null ? undefined : links.find((x) => x.i === active && (filter === "all" || x.role !== "other"));
+    return tie ? [tie.link.from, tie.link.to] : null;
+  }, [active, links, filter]);
   const invited = Boolean(guest && ws.invitedGuest === guest.profile.profileId);
   const needy = guest ? members.find((m) => m.id === guest.forMemberId) : undefined;
   const title = useCallback(
@@ -317,7 +322,7 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
             visibility: showStage && (!arrived || frame) ? "visible" : "hidden",
           }}
         >
-          <Table3D lang={lang} memberId={me.id} circleId={circle.id} signs={signs} stage={stage} guestIn={invited} paused={!showStage} loading={t.arrival.loading} onView={setView} onArrived={land} onFail={fail} />
+          <Table3D lang={lang} memberId={me.id} circleId={circle.id} signs={signs} stage={stage} guestIn={invited} lit={lit} paused={!showStage} loading={t.arrival.loading} onView={setView} onArrived={land} onFail={fail} />
           {overlay?.aerial && <AerialOverlay numbers={numbers} t={t.arrival} />}
           {/* The names and tags wait until the 3D has stopped sliding into its place and is drawn at that size. */}
           {overlay && !overlay.aerial && arrived && !settling && fits && (

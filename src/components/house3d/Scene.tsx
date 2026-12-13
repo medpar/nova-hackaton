@@ -22,6 +22,8 @@ type Props = {
   stage: Stage;
   /** The guest has been invited: they are in the room, and walk in if it happens while the page is open. */
   guestIn: boolean;
+  /** The two people of the exchange pointed at: the room dims around them. */
+  lit?: string[] | null;
   /** The member has sat down: the arrival is over. */
   onArrived: () => void;
   /** Moments worth a sound. */
@@ -330,6 +332,38 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
     openSeat.position.set(plan.guestSpot.x, 0.02, plan.guestSpot.z);
     root.add(openSeat);
   }
+  // ---- the light on an exchange: the picture dims except around the two people it joins ----
+  // Drawn here, on every frame of the 3D itself, so it moves with the picture and never lags behind it.
+  const SPOTS = 6;
+  const veil = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        who: { value: Array.from({ length: SPOTS }, () => new T.Vector3()) }, // where on the screen, and how lit
+        reach: { value: new T.Vector2(1, 1) },
+        dark: { value: 0 },
+      },
+      vertexShader: "varying vec2 p; void main() { p = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: `
+        uniform vec3 who[${SPOTS}];
+        uniform vec2 reach;
+        uniform float dark;
+        varying vec2 p;
+        void main() {
+          float shade = 1.0;
+          for (int i = 0; i < ${SPOTS}; i++) shade *= 1.0 - who[i].z * (1.0 - smoothstep(0.5, 1.0, length((p - who[i].xy) / reach)));
+          gl_FragColor = vec4(0.06, 0.06, 0.065, 0.55 * dark * shade);
+        }`,
+    }),
+  );
+  veil.frustumCulled = false;
+  veil.renderOrder = 1000;
+  veil.visible = false;
+  root.add(veil);
+  const spots = veil.material.uniforms.who.value as T.Vector3[];
   let came: number | null = null, // seconds since the guest set off; null while they are out
     wasIn: boolean | null = null,
     pinned = NaN; // the moment of the guest's the page was last told about
@@ -477,7 +511,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
   const sunny = new T.Color("#fff3df"),
     warm = new T.Color("#ffe4c0");
 
-  function frame(dt: number, { stage, guestIn, onArrived, onCue, project }: Props, width: number, height: number) {
+  function frame(dt: number, { stage, guestIn, lit, onArrived, onCue, project }: Props, width: number, height: number) {
     const { mode, run } = stage;
     if (!warmed) {
       warmed = true;
@@ -619,6 +653,25 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
     camera.lookAt(target);
     camera.updateMatrixWorld();
     house.sky.position.copy(eye);
+
+    // the light on the exchange pointed at: quick to come and go, and from one pair to the next it crosses over
+    const on = !arriving && lit ? lit : null,
+      uniforms = veil.material.uniforms,
+      was = uniforms.dark.value as number,
+      quick = 1 - Math.exp(-Math.min(0.08, dt) * 22);
+    uniforms.dark.value = was + ((on ? 1 : 0) - was) * quick;
+    veil.visible = uniforms.dark.value > 0.004;
+    if (veil.visible) {
+      // a seated person on the screen, measured down from the pin over their head
+      uniforms.reach.value.set((0.2 * height) / width, 0.3);
+      plan.main.seats.slice(0, SPOTS).forEach((seat, i) => {
+        const spot = spots[i],
+          v = tmp.set(seat.x, 1.5, seat.z).project(camera);
+        // while the light goes out the pair stays lit: only the dark around them lifts
+        const want = on ? Number(on.includes(plan.circle.memberIds[i])) : spot.z;
+        spot.set(v.x, v.y - 0.17, was < 0.02 ? want : spot.z + (want - spot.z) * quick);
+      });
+    }
 
     // what the page draws over the picture: the house's numbers from above, the circle's names at the table
     const above = arriving && t < HOLD + 0.4,

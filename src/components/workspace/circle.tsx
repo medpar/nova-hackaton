@@ -60,11 +60,10 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
   const at = view.points;
   const shown = ties.filter((x) => filter === "all" || x.role !== "other");
   const lit = active === null ? null : (shown.find((x) => x.i === active) ?? null);
-  // The last exchange pointed at stays drawn while its light and its card fade out.
+  // The last exchange pointed at stays written while its card fades out. The light itself is the 3D's (Scene.tsx).
   const [held, setHeld] = useState(lit);
   if (lit && lit.i !== held?.i) setHeld(lit);
   const dim = (id: string) => lit !== null && lit.link.from !== id && lit.link.to !== id;
-  const who = (m: Member) => (m.id === meId ? t.you : first(m.name));
   const needy = seat && members.find((m) => m.id === seat.memberId);
   // The open seat is labelled where the guest will stand; once invited, the name goes with the guest as they walk in.
   const place = at.seat,
@@ -84,20 +83,6 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
   const body = { rx: view.height * 0.1, ry: view.height * 0.15, dy: view.height * 0.085 };
   return (
     <div className="pointer-events-none absolute inset-0 animate-fade">
-      {/* the light: everything dims but the two people of the exchange pointed at */}
-      <svg className="absolute inset-0 size-full transition-opacity duration-300" style={{ opacity: lit ? 1 : 0 }}>
-        <defs>
-          <radialGradient id="orbit-spot">
-            <stop offset="0.5" stopColor="#000" />
-            <stop offset="1" stopColor="#000" stopOpacity="0" />
-          </radialGradient>
-          <mask id="orbit-veil">
-            <rect width="100%" height="100%" fill="#fff" />
-            {held && [held.link.from, held.link.to].map((id) => (at[id] ? <ellipse key={id} cx={at[id].x} cy={at[id].y + body.dy} rx={body.rx} ry={body.ry} fill="url(#orbit-spot)" /> : null))}
-          </mask>
-        </defs>
-        <rect width="100%" height="100%" fill="#0f0f10" fillOpacity=".55" mask="url(#orbit-veil)" />
-      </svg>
       {/* each person is theirs to point at: the figure itself, not only the name over it */}
       {people.map(({ m, p, own }) =>
         own.length > 0 ? (
@@ -118,7 +103,7 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
           <div
             key={m.id}
             style={{ left: p.x, top: p.y - 14, transform: "translate(-50%, -100%)" }}
-            className={cx("absolute flex flex-col items-center gap-1 transition-opacity duration-200", dim(m.id) && "opacity-30", own.length > 0 && "pointer-events-auto")}
+            className={cx("absolute flex flex-col items-center gap-1 transition-opacity duration-100 ease-out", dim(m.id) && "opacity-30", own.length > 0 && "pointer-events-auto")}
             onMouseLeave={() => onActive(null)}
           >
             {me ? (
@@ -142,7 +127,7 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
                 onFocus={() => onActive(x.i)}
                 onBlur={() => onActive(null)}
                 style={{ background: colorOf(x.role) }}
-                className={cx(pill, "text-white transition-[transform,opacity] duration-200", lit && (lit.i === x.i ? "scale-105" : "opacity-45"))}
+                className={cx(pill, "text-white transition-[transform,opacity] duration-100 ease-out", lit && (lit.i === x.i ? "scale-105" : "opacity-45"))}
               >
                 {x.role === "get" ? <ArrowDownLeft size={13} strokeWidth={2.4} /> : x.role === "give" ? <ArrowUpRight size={13} strokeWidth={2.4} /> : <ArrowRight size={13} strokeWidth={2.4} />}
                 <b className="font-semibold">{x.role === "give" ? t.chip_give : x.role === "get" ? t.chip_get : first(x.to.name)}</b>
@@ -159,7 +144,7 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
           style={spot ? { left: Math.min(spot.x, view.width - 96), top: spot.y - 28, transform: "translate(-50%, -50%)" } : { left: 14, top: view.height * 0.56, transform: "translateY(-50%)" }}
           className={cx(
             pill,
-            "pointer-events-auto absolute transition-[transform,opacity] duration-200 hover:scale-105",
+            "pointer-events-auto absolute transition-[transform,opacity] duration-100 ease-out hover:scale-105",
             seat.invited ? "bg-amber text-white" : "border border-dashed border-amber bg-amber-wash text-amber shadow-none",
             lit && "opacity-30",
           )}
@@ -169,29 +154,11 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
           {needy && <span className="font-normal opacity-80">· {t.seat_for.replace("{{name}}", first(needy.name))}</span>}
         </button>
       )}
-      {/* who helps whom with what, and why: it never takes the pointer, so it cannot flicker */}
+      {/* why Claude paired them, as a subtitle: it never takes the pointer, so it cannot flicker */}
       <div className="absolute inset-x-4 bottom-4 flex justify-center">
-        <div className={cx("max-w-[520px] rounded-3xl bg-white px-4 py-3.5 shadow-float transition-[opacity,transform] duration-200 ease-out", lit ? "opacity-100" : "translate-y-2 opacity-0")}>
-          {held && (
-            <>
-              <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
-                <Avatar id={held.from.id} name={held.from.name} size={26} />
-                {who(held.from)}
-                <ArrowRight size={16} style={{ color: colorOf(held.role) }} />
-                <Avatar id={held.to.id} name={held.to.name} size={26} />
-                {who(held.to)}
-                {held.kind && (
-                  <span style={{ background: colorOf(held.role) }} className="ml-1 rounded-full px-2.5 py-0.5 text-xs text-white">
-                    {held.kind}
-                  </span>
-                )}
-              </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-dim">
-                <b className="font-medium text-ink">{t.reason_label}</b> {plain(held.link.reason)}
-              </p>
-            </>
-          )}
-        </div>
+        <p className={cx("max-w-[520px] rounded-2xl bg-white px-4 py-3 text-sm leading-relaxed text-ink shadow-float transition-[opacity,transform] duration-100 ease-out", lit ? "opacity-100" : "translate-y-1 opacity-0")}>
+          {held && plain(held.link.reason)}
+        </p>
       </div>
       <ViewSwitch value={filter} onChange={onFilter} t={t} />
     </div>

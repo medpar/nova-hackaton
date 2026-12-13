@@ -3,7 +3,7 @@
 // The 3D Nova House behind the dashboard: it plays the member's arrival once and
 // then rests on their table. All the interface around it lives in app.tsx.
 import { Canvas } from "@react-three/fiber";
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Lang } from "@/lib/types";
 import { plan, type Copy, type Plan } from "../house3d/plan";
 import Scene, { type Cue, type Stage, type View } from "../house3d/Scene";
@@ -55,6 +55,8 @@ type Props = {
   stage: Stage;
   /** The guest for the open seat has been invited. */
   guestIn: boolean;
+  /** The two people of the exchange pointed at: the room dims around them. */
+  lit: string[] | null;
   /** Stops drawing while another section of the app is open. */
   paused: boolean;
   loading: string;
@@ -64,7 +66,8 @@ type Props = {
   onFail: () => void;
 };
 
-export function Table3D({ lang, memberId, circleId, signs, stage, guestIn, paused, loading, onView, onArrived, onFail }: Props) {
+// Kept out of the app's own renders: pointing at things must not make the canvas set itself up again.
+export const Table3D = memo(function Table3D({ lang, memberId, circleId, signs, stage, guestIn, lit, paused, loading, onView, onArrived, onFail }: Props) {
   const [layout, setLayout] = useState<Plan>();
   const [build, setBuild] = useState(0);
   const builds = useRef(0);
@@ -127,8 +130,8 @@ export function Table3D({ lang, memberId, circleId, signs, stage, guestIn, pause
           canvas.addEventListener("webglcontextlost", () => setTimeout(() => canvas.isConnected && builds.current === build && rebuild(), 300), { once: true });
         }}
       >
-        <Scene project={onView} plan={layout} sign={signs} stage={stage} guestIn={guestIn} onArrived={onArrived} onCue={sound} />
+        <Scene project={onView} plan={layout} sign={signs} stage={stage} guestIn={guestIn} lit={lit} onArrived={onArrived} onCue={sound} />
       </Canvas>
     </Boundary>
   );
-}
+});

@@ -445,8 +445,7 @@
       "no_3d": "Your table",
       "chip_give": "You give",
       "chip_get": "You get",
-      "seat_for": "for {{name}}",
-      "reason_label": "Claude's reason:"
+      "seat_for": "for {{name}}"
     },
     "members": {
       "you_give": "You help {{name}}",
