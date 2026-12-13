@@ -2,7 +2,7 @@
 
 ### Slide 1 · Problem — Mario
 
-You need them. They don't need you. Networking fails because it's one-way. In Nova's simulated survey, 200 of 200 can mentor, yet people feel comfortable asking in only 64 of 415 connections.
+Asking shouldn't feel like a debt. It only happens when networking goes one way. In Nova's simulated survey, 200 of 200 can mentor, yet people feel comfortable asking in only 64 of 415 connections.
 
 ### Slide 2 · User — Mario
 

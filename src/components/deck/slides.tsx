@@ -133,33 +133,33 @@ function OrbitOrb({ people, size, left, top, delay }: { people: Seat[]; size: nu
 }
 
 export function ProblemSlide({ copy, people, n, total }: { copy: DeckCopy["problem"]; people: Seat[]; n: number; total: number }) {
-  // One sentence per line, the second a beat after the first: the ask, then the silence.
-  const lines = copy.headline.split(/(?<=\.)\s+/);
+  // Split explicit line breaks or sentences so each line stays on its own track.
+  const lines = copy.headline.split(/\n|(?<=\.)\s+/);
   return (
     <Frame n={n} total={total}>
       <div className="absolute left-[112px] top-[272px] w-[940px]">
         <h1 className="-ml-[5px] text-[108px] font-semibold leading-[0.98] tracking-[-0.05em]">
           {lines.map((line, i) => (
-            <span key={line} className="rise block whitespace-nowrap" style={at(i * 900)}>
+            <span key={line} className="rise block whitespace-nowrap" style={at(i * 220)}>
               {line}
             </span>
           ))}
         </h1>
         {copy.support && (
-          <p className="rise mt-11 text-[40px] leading-none tracking-[-0.02em] text-dim" style={at(1700)}>
+          <p className="rise mt-11 text-[40px] leading-none tracking-[-0.02em] text-dim" style={at(500)}>
             {copy.support}
           </p>
         )}
         <div className="mt-[104px] grid grid-cols-2 gap-x-10">
           {copy.numbers.map((num, i) => (
-            <div key={num.value} className="rise" style={at(2300 + i * 220)}>
+            <div key={num.value} className="rise" style={at(850 + i * 200)}>
               <div className="tabular text-[64px] font-semibold leading-none tracking-[-0.045em]">{num.value}</div>
               <div className="mt-4 text-[26px] leading-snug text-dim">{num.label}</div>
             </div>
           ))}
         </div>
       </div>
-      <OrbitOrb people={people} size={600} left={1160} top={240} delay={500} />
+      <OrbitOrb people={people} size={600} left={1160} top={240} delay={300} />
     </Frame>
   );
 }
