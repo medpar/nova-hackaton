@@ -119,6 +119,8 @@ export function conversationConfig(format: InterviewFormat, a: AgentConfig, lang
       },
     },
     asr: { provider: "scribe_realtime", quality: "high", keywords: ["Orbit", "Nova", format.agent_name, ...keywords] },
+    // On stage the room talks too: other voices must not keep the person's turn open.
+    vad: { background_voice_detection: true },
     tts: {
       model_id: a.ttsModel,
       voice_id: a.voiceId,
