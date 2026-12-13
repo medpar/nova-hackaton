@@ -104,6 +104,8 @@ export function conversationConfig(format: InterviewFormat, a: AgentConfig, lang
       prompt: {
         prompt: composePrompt(format, a.mode, lang),
         llm: a.llm,
+        // No thinking before each line: on a voice call the first token is what the person waits for.
+        reasoning_effort: "none",
         ignore_default_personality: true,
         built_in_tools: {
           end_call: {
@@ -135,7 +137,7 @@ export function conversationConfig(format: InterviewFormat, a: AgentConfig, lang
       interruption_ignore_term_languages: [lang],
       merge_with_default_ignore_terms: true,
       soft_timeout_config: {
-        timeout_seconds: 3,
+        timeout_seconds: 2,
         message: fillers[0],
         additional_soft_timeout_messages: fillers.slice(1),
         randomize_fillers: true,

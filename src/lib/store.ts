@@ -220,7 +220,7 @@ export const DEFAULT_AGENT: AgentConfig = {
   stability: 0.45,
   similarity: 0.8,
   speed: 1.0,
-  turnEagerness: "normal",
+  turnEagerness: "eager",
   turnTimeout: 7,
   maxDurationSeconds: 600,
   lastPushedAt: null,
