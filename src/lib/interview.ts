@@ -23,9 +23,9 @@ function nextMemberId(): string {
   return `R${n}`;
 }
 
-export function startInterview(name: string, channel: Interview["channel"], lang: Lang = "en"): Interview {
+export function startInterview(name: string, channel: Interview["channel"], lang: Lang = "en", id?: string): Interview {
   const iv: Interview = {
-    id: `iv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    id: id ?? `iv_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     memberId: nextMemberId(),
     lang,
     startedAt: new Date().toISOString(),
@@ -43,6 +43,15 @@ export function startInterview(name: string, channel: Interview["channel"], lang
   return iv;
 }
 
+/**
+ * The interview the call started, or a new record under the same id when the server lost it
+ * (a deploy or a demo reset during the call). While the demo is on that record is the demo
+ * member's, so the stage run still ends on the prepared profile and room.
+ */
+function interviewOrAgain(id: string, name: string | undefined, lang: Lang, channel: Interview["channel"]): Interview {
+  return store.interview(id) ?? startInterview(name ?? "", channel, lang, id);
+}
+
 function stageIds() {
   const format = store.format();
   const mode = store.agent().mode;
@@ -50,9 +59,8 @@ function stageIds() {
 }
 
 /** Called after each turn while the call is running. Cheap model, partial output. */
-export async function liveExtract(id: string, transcript: TranscriptTurn[], langOpt?: Lang) {
-  const iv = store.interview(id);
-  if (!iv) throw new Error("Interview not found.");
+export async function liveExtract(id: string, transcript: TranscriptTurn[], langOpt?: Lang, name?: string) {
+  const iv = interviewOrAgain(id, name, langOpt ?? "en", "voice");
   const lang = langOpt ?? iv.lang ?? "en";
   const format = store.format(lang);
   const ex = await extractFromTranscript({
@@ -240,10 +248,9 @@ export type FinishResult = { interview: Interview; member: Member; row: SurveyRo
 export async function finishInterview(
   id: string,
   transcript: TranscriptTurn[],
-  opts: { conversationId?: string | null; replay?: boolean; lang?: Lang } = {},
+  opts: { conversationId?: string | null; replay?: boolean; lang?: Lang; name?: string } = {},
 ): Promise<FinishResult> {
-  const iv = store.interview(id);
-  if (!iv) throw new Error("Interview not found.");
+  const iv = interviewOrAgain(id, opts.name, opts.lang ?? "en", opts.replay ? "replay" : "voice");
   const lang = opts.lang ?? iv.lang ?? "en";
   const demo = store.demo(lang);
   const isDemo = Boolean(demo?.enabled && iv.memberId === demo.memberId);

@@ -11,8 +11,8 @@ export const maxDuration = 120;
 type Body = { lang?: string } & (
   | { action: "start"; name?: string; channel?: "voice" | "text" | "replay" }
   | { action: "credential"; kind: "voice" | "text" }
-  | { action: "extract"; id: string; transcript: TranscriptTurn[] }
-  | { action: "finish"; id: string; transcript: TranscriptTurn[]; conversationId?: string | null; replay?: boolean }
+  | { action: "extract"; id: string; transcript: TranscriptTurn[]; name?: string }
+  | { action: "finish"; id: string; transcript: TranscriptTurn[]; conversationId?: string | null; replay?: boolean; name?: string }
   | { action: "replay" }
   | { action: "skip"; name?: string }
 );
@@ -29,10 +29,10 @@ export const POST = withState(async (req: Request) => {
       return Response.json(await callCredential(body.kind, lang));
     }
     if (body.action === "extract") {
-      return Response.json(await liveExtract(body.id, body.transcript, body.lang ? lang : undefined));
+      return Response.json(await liveExtract(body.id, body.transcript, body.lang ? lang : undefined, body.name));
     }
     if (body.action === "finish") {
-      const out = await finishInterview(body.id, body.transcript, { conversationId: body.conversationId, replay: body.replay, lang: body.lang ? lang : undefined });
+      const out = await finishInterview(body.id, body.transcript, { conversationId: body.conversationId, replay: body.replay, lang: body.lang ? lang : undefined, name: body.name });
       // The finished interview is the member's session from here on.
       return Response.json(
         { id: out.interview.id, member: out.member, circleId: out.circle?.id ?? null, circleName: out.circle?.name ?? null, usedFallback: out.usedFallback },

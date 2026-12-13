@@ -158,6 +158,7 @@ function Room({ config }: { config: InterviewConfig }) {
         action: "extract",
         lang,
         id: idRef.current,
+        name,
         transcript: turnsRef.current,
       });
       if (phaseRef.current === "call") {
@@ -174,7 +175,7 @@ function Room({ config }: { config: InterviewConfig }) {
         void extract();
       }
     }
-  }, [lang]);
+  }, [lang, name]);
 
   // ---- the end of the call ----
   const finish = useCallback(
@@ -187,15 +188,23 @@ function Room({ config }: { config: InterviewConfig }) {
       setPlaced(null);
       // The last step stays in progress until the answer is back, however long Claude takes.
       const stepper = setInterval(() => setBuildStep((s) => Math.min(s + 1, config.buildingSteps.length - 1)), STEP_MS);
+      const ask = (replay: boolean) =>
+        api<{ id: string; circleId: string | null; circleName: string | null }>("/api/interview", {
+          action: "finish",
+          lang,
+          id: idRef.current,
+          name,
+          transcript: turnsRef.current,
+          conversationId: opts.conversationId ?? null,
+          replay,
+        });
+      // While the demo is on, a failed finish goes straight to the prepared profile: the stage run never stops on an error.
+      const demoOn = Boolean(config.demo?.enabled && config.demo.hasReplay);
       try {
         const [out] = await Promise.all([
-          api<{ id: string; circleId: string | null; circleName: string | null }>("/api/interview", {
-            action: "finish",
-            lang,
-            id: idRef.current,
-            transcript: turnsRef.current,
-            conversationId: opts.conversationId ?? null,
-            replay: opts.replay ?? false,
+          ask(opts.replay ?? false).catch((err) => {
+            if (!demoOn || opts.replay) throw err;
+            return ask(true);
           }),
           wait(config.buildingSteps.length * STEP_MS),
         ]);
@@ -211,7 +220,7 @@ function Room({ config }: { config: InterviewConfig }) {
         setPhase("failed");
       }
     },
-    [config.buildingSteps.length, router, lang],
+    [config.buildingSteps.length, config.demo, router, lang, name],
   );
 
   // ---- ElevenLabs ----
