@@ -55,7 +55,7 @@ const GUIDE = {
     capture: "Capture before moving on",
     follow: "Follow-ups, only when needed",
     intro: (short: boolean, n: number) => `This is the ${short ? "short demo guide" : "full guide"}: ${n} stages, in this order. Your goal says what comes right after your first message.`,
-    closing: "When every stage is captured, say this, then call end_call:",
+    closing: "When every stage is captured, your whole last turn is exactly this line, with nothing before or after it. Then call end_call:",
     language: "",
   },
   es: {
@@ -64,7 +64,7 @@ const GUIDE = {
     capture: "Recoge esto antes de seguir",
     follow: "Repreguntas, solo si hacen falta",
     intro: (short: boolean, n: number) => `Esta es la ${short ? "guía corta de la demo" : "guía completa"}: ${n} fases, en este orden. Tu objetivo explica qué viene justo después de tu primer mensaje.`,
-    closing: "Cuando tengas todas las fases, di esto y después llama a end_call:",
+    closing: "Cuando tengas todas las fases, tu último turno es exactamente esta frase, sin nada antes ni después. Después llama a end_call:",
     language: "Habla siempre en español de España (castellano peninsular), con naturalidad y tuteando. No cambies de idioma aunque la persona use palabras en inglés.",
   },
 };
