@@ -309,6 +309,8 @@ export function ProductSlide({ copy, room, n, total, print }: { copy: DeckCopy["
         </ol>
         <a
           href={copy.button_url}
+          target="_blank"
+          rel="noopener noreferrer"
           className="rise mt-20 inline-flex h-[76px] w-fit items-center gap-4 whitespace-nowrap rounded-full bg-ink pl-11 pr-9 text-[26px] font-medium text-white transition-[background-color] duration-150 hover:bg-black/80"
           style={at(1200)}
         >
