@@ -63,6 +63,9 @@ export function Table3D({ lang, memberId, circleId, signs, stage, paused, loadin
       <Canvas
         shadows="percentage"
         dpr={[1, 1.5]}
+        // Follow the frame on every frame while it slides into the dashboard: the default
+        // 50 ms debounce kept the full-screen render until the slide ended, then cut to the new framing.
+        resize={{ debounce: 0 }}
         frameloop={paused ? "never" : "always"}
         camera={{ near: 0.045, far: 180, fov: 44 }}
         gl={{ antialias: true, alpha: false }}

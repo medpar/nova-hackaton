@@ -55,6 +55,8 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
   const shift = new T.Vector3(plan.main.x - MILAN.x, 0, plan.main.z - MILAN.z);
   let lastRun = -1,
     t = 0,
+    // The people's own clock: it never restarts, so nobody jumps pose when the arrival hands over.
+    clock = 0,
     lastWidth = 0,
     lastHeight = 0,
     lastStep = 0,
@@ -87,6 +89,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
     }
     const arriving = mode === "arrival" && walkable;
     t += Math.min(0.08, dt) * (arriving ? SPEED : 1);
+    clock += Math.min(0.08, dt) * (arriving ? SPEED : 1);
     const changed = reset || width !== lastWidth || height !== lastHeight;
     lastWidth = width;
     lastHeight = height;
@@ -182,7 +185,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
     }
     // A footfall each time the stride passes through the middle of its swing.
     if (stride > 0.5) {
-      const step = Math.floor((9 * t) / PI);
+      const step = Math.floor((9 * clock) / PI);
       if (step !== lastStep) onCue("step");
       lastStep = step;
     }
@@ -196,7 +199,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
       target.lerpVectors(fromTarget, target, k);
       fov = fromFov + (fov - fromFov) * k;
     }
-    cast.animate(t, true, point, sit, stride, arrive);
+    cast.animate(clock, true, point, sit, stride, arrive);
 
     camera.position.copy(eye);
     camera.fov = fov;
