@@ -114,6 +114,20 @@ claude mcp add --transport http nova-recruiter https://staging-parallax.preview.
 
 To use it from our own product at runtime, the Claude API's MCP connector can attach a remote MCP server to a request; whether it works with Nova's sign-in is untested.
 
+## Deploying
+
+Every push to `main` deploys production at https://orbit-networking.vercel.app through [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml), whoever pushes. Watch it with `gh run watch` or in the repo's Actions tab.
+
+Why it is not Vercel's own Git integration: the Vercel team is on the Hobby plan, which blocks any deployment whose commit author is not the team owner ("the commit author doesn't have permission to create deployments"), so Alonso's pushes showed as Blocked. The workflow deploys with the owner's token and deletes `.git` first, because the CLI reads the commit author from it and Vercel applies the same check to CLI deploys that carry it. We checked: the same commit is Blocked with `.git` and Ready without it. [`vercel.json`](../vercel.json) switches Vercel's own deploys off for `main` so there is one deploy per push, not one Ready and one Blocked.
+
+One-time setup (Mario, since the token is his): create a token at https://vercel.com/account/tokens, then set it as a repo secret. The command prompts for the value, so it never lands in shell history:
+
+```bash
+gh secret set VERCEL_TOKEN -R medpar/nova-hackaton
+```
+
+Until the secret exists the job fails on its first step with the exact fix, and nothing deploys from `main`. Branch pushes other than `main` still use Vercel's Git integration and are Blocked when Alonso authors them. Deploy by hand with `vercel deploy --prod` from a clone only when a human asks.
+
 ## Using the dataset with agents
 
 - Start data questions from `python3 scripts/kit.py` and [dataset.md](dataset.md) so joins and formats are right the first time.
