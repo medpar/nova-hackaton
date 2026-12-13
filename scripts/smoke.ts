@@ -1,7 +1,7 @@
 // Proves the demo path against a running server (npm run dev, then npm run smoke):
 // pages answer, the saved interview goes through the real pipeline, the demo member lands
 // in the pinned room with links in both directions, the finished interview signs them in to
-// /house, their chat, calendar and guest invitation are kept, and the state is reset.
+// /dashboard, their chat, calendar and guest invitation are kept, and the state is reset.
 // No Claude call: the saved interview uses the prepared profile.
 const base = process.argv[2] ?? "http://localhost:3000";
 
@@ -21,8 +21,8 @@ async function main() {
     const res = await fetch(base + page);
     check(`page ${page}`, res.status === 200, String(res.status));
   }
-  const visitor = await fetch(base + "/house");
-  check("/house sends a visitor to the interview", new URL(visitor.url).pathname === "/interview", new URL(visitor.url).pathname);
+  const visitor = await fetch(base + "/dashboard");
+  check("/dashboard sends a visitor to the interview", new URL(visitor.url).pathname === "/interview", new URL(visitor.url).pathname);
 
   const admin = await get("/api/admin");
   const demo = admin.demo;
@@ -51,8 +51,8 @@ async function main() {
   check("interview finishes in the pinned room", finished.json.circleId === demo.pinnedCircleId, finished.json.error ?? finished.json.circleId);
 
   const session = finished.cookie;
-  const arrival = await fetch(`${base}/house`, { headers: { cookie: session } });
-  check("the finished interview signs the member in to /house", session.startsWith("orbit_session=") && arrival.status === 200 && new URL(arrival.url).pathname === "/house", new URL(arrival.url).pathname);
+  const arrival = await fetch(`${base}/dashboard`, { headers: { cookie: session } });
+  check("the finished interview signs the member in to /dashboard", session.startsWith("orbit_session=") && arrival.status === 200 && new URL(arrival.url).pathname === "/dashboard", new URL(arrival.url).pathname);
 
   type Room = { id: string; name: string; summary: string; memberIds: string[]; links: { from: string; to: string }[]; briefs: Record<string, unknown> };
   const house = await get("/api/house");

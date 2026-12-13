@@ -184,7 +184,7 @@ function Room({ config }: { config: InterviewConfig }) {
       finishing.current = true;
       setPhase("building");
       setBuildStep(0);
-      router.prefetch("/house"); // the 3D bundle loads while the steps tick
+      router.prefetch("/dashboard"); // the 3D bundle loads while the steps tick
       setPlaced(null);
       // The last step stays in progress until the answer is back, however long Claude takes.
       const stepper = setInterval(() => setBuildStep((s) => Math.min(s + 1, config.buildingSteps.length - 1)), STEP_MS);
@@ -212,7 +212,7 @@ function Room({ config }: { config: InterviewConfig }) {
         setBuildStep(config.buildingSteps.length);
         setPlaced(out.circleName);
         await wait(1700); // long enough to read the circle's name
-        router.push("/house");
+        router.push("/dashboard");
       } catch (err) {
         clearInterval(stepper);
         finishing.current = false;
@@ -289,7 +289,7 @@ function Room({ config }: { config: InterviewConfig }) {
     setNotice(null);
     try {
       await api("/api/interview", { action: "skip", name, lang });
-      router.push("/house");
+      router.push("/dashboard");
     } catch (err) {
       setNotice(err instanceof Error ? err.message : "Something went wrong.");
       setJoining(null);

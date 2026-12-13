@@ -442,7 +442,11 @@
       "people": "{{n}} people",
       "empty_title": "We are still building your circle",
       "empty_body": "It opens here as soon as everyone in it both gives and receives.",
-      "no_3d": "Your table"
+      "no_3d": "Your table",
+      "chip_give": "You give",
+      "chip_get": "You get",
+      "seat_for": "for {{name}}",
+      "reason_label": "Claude's reason:"
     },
     "members": {
       "you_give": "You help {{name}}",

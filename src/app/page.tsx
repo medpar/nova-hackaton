@@ -202,7 +202,7 @@ export default async function Home() {
           <span className="max-w-[52ch]">{copy.footer.note}</span>
         </div>
         <nav className="flex gap-6" aria-label="More">
-          <Link href="/house" className="hover:text-ink">
+          <Link href="/dashboard" className="hover:text-ink">
             {copy.footer.house}
           </Link>
           <Link href="/admin" className="hover:text-ink">

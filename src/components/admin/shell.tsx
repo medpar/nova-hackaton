@@ -119,7 +119,7 @@ function Admin({ copy }: { copy: AdminCopy }) {
         <div className="space-y-0.5 border-t border-line pt-3">
           {[
             ["/interview", "Open the interview"],
-            ["/house", "Open Nova House"],
+            ["/dashboard", "Open Nova House"],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="flex h-9 items-center rounded-lg px-2.5 font-medium text-dim transition-colors hover:bg-black/[0.04] hover:text-ink">
               {label}

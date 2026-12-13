@@ -326,7 +326,11 @@
       "people": "{{n}} personas",
       "empty_title": "Seguimos formando tu círculo",
       "empty_body": "Aparecerá aquí en cuanto todos en él den y reciban.",
-      "no_3d": "Tu mesa"
+      "no_3d": "Tu mesa",
+      "chip_give": "Das",
+      "chip_get": "Recibes",
+      "seat_for": "para {{name}}",
+      "reason_label": "El motivo de Claude:"
     },
     "members": {
       "you_give": "Tú ayudas a {{name}}",

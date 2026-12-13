@@ -72,6 +72,14 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
   const [active, setActive] = useState<number | null>(null);
   const [selected, setSelected] = useState(members.find((m) => m.id !== me.id)?.id ?? "");
   const [guestOpen, setGuestOpen] = useState(false);
+  // Pointing at an exchange picks it at once; leaving lets go a moment later, so crossing the gap
+  // between two tags or two rows does not blink.
+  const letGo = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pick = useCallback((i: number | null) => {
+    clearTimeout(letGo.current);
+    if (i === null) letGo.current = setTimeout(() => setActive(null), 140);
+    else setActive(i);
+  }, []);
 
   // ---- where the 3D sits once the arrival is over: over the Circle section's empty frame ----
   const slot = useRef<HTMLDivElement>(null);
@@ -245,7 +253,7 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
                   )}
                 </div>
                 <aside className="w-[340px] shrink-0 overflow-y-auto rounded-3xl bg-white p-3.5 shadow-float">
-                  <CirclePanel t={t.circle} ties={links} active={active} onActive={setActive} onMember={open} seat={seat} onGuest={() => setGuestOpen(true)} />
+                  <CirclePanel t={t.circle} ties={links} active={active} onActive={pick} onMember={open} reasons={diagram} seat={seat} onGuest={() => setGuestOpen(true)} />
                 </aside>
               </div>
             </section>
@@ -311,7 +319,7 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
         >
           <Table3D lang={lang} memberId={me.id} circleId={circle.id} signs={signs} stage={stage} guestIn={invited} paused={!showStage} loading={t.arrival.loading} onView={setView} onArrived={land} onFail={fail} />
           {overlay?.aerial && <AerialOverlay numbers={numbers} t={t.arrival} />}
-          {/* The names and arrows wait until the 3D has stopped sliding into its place and is drawn at that size. */}
+          {/* The names and tags wait until the 3D has stopped sliding into its place and is drawn at that size. */}
           {overlay && !overlay.aerial && arrived && !settling && fits && (
             <TableOverlay
               view={overlay}
@@ -321,7 +329,8 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
               filter={filter}
               onFilter={setFilter}
               active={active}
-              onActive={setActive}
+              onActive={pick}
+              onMember={open}
               seat={guest ? { memberId: guest.forMemberId, guest, invited } : null}
               onGuest={() => setGuestOpen(true)}
               t={t.circle}

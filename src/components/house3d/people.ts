@@ -13,6 +13,9 @@ const cast: Record<string, Partial<Look>> = {
   R017: { cut: "bob", hair: "#45221b", top: "#92382d", outfit: "jacket", glasses: "" },
 };
 
+// The guest for the open seat is a man (Luis Z., a CFO): short dark hair, a beard, glasses, a dark jacket.
+const visitor: Partial<Look> = { skin: "#e0a273", hair: "#2a1d19", cut: "crop", beard: true, glasses: "#241c1a", mouth: "smile", outfit: "jacket", top: "#2f3540", pants: "#4b6082", shoes: "#22262e", extra: "none" };
+
 /** Everyone in the house: the circles that are in today, a few people on their feet, the guest, and the member with their chair. */
 export function people(plan: Plan) {
   const crowd = new Batch(),
@@ -33,7 +36,7 @@ export function people(plan: Plan) {
   const move = figure(hero, presenter, 0.4, { x: 0.3, z: 3.4, yaw: PI }, false, { lead: true });
   // The guest is not one of the crowd: they are out of the house until invited, then they walk in. Scene.tsx says where they are.
   const outside = plan.guest && appearance(plan.guest.profile.profileId);
-  const visit = outside ? figure(hero, { ...outside.look, outfit: "jacket", top: "#473d36", glasses: "#241c1a" }, outside.phase, plan.guestSpot, false) : null;
+  const visit = outside ? figure(hero, { ...outside.look, ...visitor }, outside.phase, plan.guestSpot, false) : null;
   // The member's own chair: it is turned out to meet them, and swivels in with them on it.
   const chair = pose();
   hero.add("shadow", "#ffffff", 0, 0.012, 0, 1, 0.96, 1, 0, -PI / 2, 0, chair);
