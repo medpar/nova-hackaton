@@ -121,8 +121,9 @@ async function shots() {
     // The call: replay the saved interview and catch it near the end, with the profile filled in.
     await page.go("/interview");
     await page.click("Replay");
-    await page.until("document.body.innerText.includes('review AI prototypes')", 150000);
-    await sleep(3500);
+    await page.until("document.body.innerText.includes(\"We've got plenty to work with\")", 150000);
+    await page.until("!/only worked at big companies/i.test(document.querySelector('aside')?.innerText ?? '')", 2600).catch(() => {});
+    await sleep(300);
     await page.shot(`${out}/call.png`);
   } finally {
     await post("/api/admin", { action: "demo_reset" }).catch(() => {});

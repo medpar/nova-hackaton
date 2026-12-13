@@ -11,7 +11,7 @@
     "seniority": "Senior",
     "years": 5,
     "headline": "Mario es un ingeniero de software en una gran empresa de Madrid que busca dar el salto a una startup en fase inicial.",
-    "situation": "En la veintena y con cinco años de experiencia como ingeniero de software en una gran empresa de Madrid, desarrolla software en producción y construye prototipos con IA por su cuenta. Quiere dejar el entorno corporativo para unirse a una startup en fase inicial, aprender a elegir bien el equipo y conocer cómo funciona por dentro una empresa recién financiada.",
+    "situation": "En la veintena y con cinco años de experiencia como ingeniero de software en una gran empresa de Madrid, desarrolla software en producción y conoce bien a la comunidad de ingenieros de la ciudad. Quiere dejar el entorno corporativo para unirse a una startup en fase inicial, aprender a elegir bien el equipo y conocer cómo funciona por dentro una empresa recién financiada.",
     "needs": [
       {
         "id": "n1",
@@ -27,18 +27,18 @@
     "offers": [
       {
         "id": "o1",
-        "text": "Revisión práctica de un prototipo de IA o de su arquitectura técnica, junto con la visión sincera de un ingeniero sobre qué convence a desarrolladores jóvenes para unirse a una startup en fase inicial.",
-        "kind": "insider_knowledge"
+        "text": "Presentaciones directas a ingenieros de software jóvenes en Madrid interesados en startups, además de consejo sincero para elegir el stack técnico y definir el primer producto B2B.",
+        "kind": "introductions"
       },
       {
         "id": "o2",
-        "text": "Orientación práctica sobre hábitos de ingeniería de software en producción, calidad de código y cómo desplegar funciones de IA de forma fiable en un equipo pequeño.",
+        "text": "Orientación práctica sobre hábitos de ingeniería de software en producción, calidad de código y arquitectura técnica en un equipo pequeño.",
         "kind": "mentoring"
       },
       {
         "id": "o3",
-        "text": "Presentaciones directas a ingenieros de software y constructores de IA en la comunidad tecnológica y de hackathons de Madrid.",
-        "kind": "introductions"
+        "text": "Entrevistas técnicas de prueba y feedback profesional para ingenieros que dejan grandes empresas o cambian de sector.",
+        "kind": "interview_prep"
       }
     ],
     "wantsToMeet": "Fundadores que hayan creado y vendido una empresa de software B2B, y fundadores que dirijan equipos pequeños en España justo después de una ronda semilla.",
@@ -46,7 +46,7 @@
       "software engineer",
       "career switch",
       "early-stage startups",
-      "ai prototypes",
+      "tech stack",
       "madrid"
     ],
     "id": "R201",
@@ -89,7 +89,7 @@
     },
     {
       "stageId": "what_you_give",
-      "answer": "La verdad, no mucho. Solo conozco grandes empresas. (Tessa insiste) Bueno, puedo revisar prototipos de IA y contar a fundadores por qué se unen ingenieros."
+      "answer": "La verdad, no mucho. Solo conozco grandes empresas. (Tessa insiste) Bueno, puedo aconsejar a fundadores sobre su stack técnico y presentarles a ingenieros en Madrid."
     }
   ],
   "links": [
@@ -114,8 +114,8 @@
       "to": "R016",
       "offerId": "o1",
       "needId": "n1",
-      "score": 4,
-      "reason": "Mario revisa el prototipo de IA de Graham y le cuenta con franqueza qué lleva a ingenieros jóvenes a unirse a una startup."
+      "score": 5,
+      "reason": "Mario aconseja a Graham sobre el stack técnico de su nuevo producto B2B y le presenta a ingenieros de software jóvenes en Madrid con ganas de entrar en una startup."
     }
   ],
   "transcript": [
@@ -176,7 +176,7 @@
     },
     {
       "role": "user",
-      "text": "Bueno, puedo revisar prototipos de IA y contar a fundadores por qué se unen ingenieros.",
+      "text": "Bueno, puedo aconsejar a fundadores sobre su stack técnico y presentarles a ingenieros en Madrid.",
       "at": 99000
     },
     {
@@ -187,7 +187,7 @@
   ],
   "circle": {
     "name": "Fundadores, financiación y finanzas",
-    "summary": "Tres fundadores, un CFO y un ingeniero de software de Madrid, Barcelona y Valencia coinciden en este círculo. Vicente ayuda a Raúl en contratación financiera, Raúl y Graham abren contactos con inversores, Natalia guía a Graham en rondas semilla y muestra a Mario cómo funciona una empresa digital, Graham aconseja a Mario al elegir startup, y Mario revisa el prototipo de IA de Graham y cuenta qué atrae a ingenieros jóvenes. La necesidad de Vicente de colegas CFO industriales sigue abierta, así que Orbit busca un invitado en Nova Recruiter.",
+    "summary": "Tres fundadores, un CFO y un ingeniero de software de Madrid, Barcelona y Valencia coinciden en este círculo. Vicente ayuda a Raúl en contratación financiera, Raúl y Graham abren contactos con inversores, Natalia guía a Graham en rondas semilla y muestra a Mario cómo funciona una empresa digital, Graham aconseja a Mario al elegir startup, y Mario aconseja a Graham sobre su stack técnico y le presenta a ingenieros en Madrid. La necesidad de Vicente de colegas CFO industriales sigue abierta, así que Orbit busca un invitado en Nova Recruiter.",
     "meeting": {
       "title": "Primera reunión del círculo: salto a startups, financiación, contratación y colegas CFO",
       "agenda": [
@@ -209,8 +209,8 @@
       },
       "R016": {
         "gives": "Graham ofrece a Mario consejo franco para elegir una startup temprana de software B2B desde su experiencia creando y vendiendo Flunpalia, presenta a Natalia a su red de software e inversores en Barcelona y ofrece mentoría sobre cómo cerrar una startup.",
-        "receives": "Graham recibe de Mario una revisión de su prototipo de IA y la visión sincera de un ingeniero sobre qué hace que ingenieros jóvenes se unan a una startup, junto con una presentación a inversores de Raúl en Quunsadia y mentoría de ronda semilla de Natalia.",
-        "settle": "Confirmar cuándo revisará Mario el prototipo de IA de Graham y si su visión para atraer ingenieros jóvenes más la introducción de Raúl en Quunsadia le bastan para probar su próxima empresa B2B."
+        "receives": "Graham recibe de Mario consejo sobre el stack técnico para su próximo proyecto B2B y presentaciones directas a ingenieros jóvenes en Madrid, junto con una presentación a inversores de Raúl en Quunsadia y mentoría de ronda semilla de Natalia.",
+        "settle": "Confirmar cuándo revisará Mario el stack técnico de Graham y a qué ingenieros de Madrid presentar, además de si la introducción de Raúl en Quunsadia le basta para lanzar su próxima empresa B2B."
       },
       "R017": {
         "gives": "Natalia ofrece a Graham mentoría franca sobre cómo levantar una ronda semilla en España desde su cierre de 2025 en Cendivia, da a Mario una visión sincera de cómo funciona por dentro una empresa digital y aporta contactos en ad tech y una vacante de dirección comercial en España.",
@@ -218,9 +218,9 @@
         "settle": "Comprobar si alguien en la red de Graham en Barcelona o en el entorno de Quunsadia de Raúl puede acercar a Natalia a un socio europeo de Serie A en marketing o economía de creadores."
       },
       "R201": {
-        "gives": "Mario ofrece a Graham una revisión práctica de su prototipo de IA y la visión sincera de un ingeniero sobre qué convence a desarrolladores jóvenes para unirse a una startup, además de orientación en ingeniería de software y contactos técnicos en Madrid al círculo.",
+        "gives": "Mario aconseja a Graham sobre su stack técnico y le presenta a ingenieros jóvenes en Madrid, además de ofrecer orientación de arquitectura técnica y entrevistas de prueba al círculo.",
         "receives": "Mario recibe de Graham consejo práctico para elegir una startup temprana de software B2B desde su experiencia creando y vendiendo Flunpalia, junto con la visión franca de Natalia sobre cómo funciona por dentro una empresa digital tras una ronda semilla.",
-        "settle": "Acordar una fecha concreta para revisar el prototipo de IA de Graham y confirmar las dos o tres preguntas que Mario quiere resolver con Graham y Natalia antes de elegir una startup en fase inicial."
+        "settle": "Acordar una fecha para revisar el stack técnico de Graham y compartir dos presentaciones de ingenieros en Madrid, y confirmar las dudas clave que Mario quiere resolver con Graham y Natalia antes de elegir startup."
       }
     }
   }

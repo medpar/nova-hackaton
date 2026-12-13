@@ -7,7 +7,7 @@
     "seniority": "Senior",
     "years": 5,
     "headline": "Mario is a software engineer at a large company in Madrid looking to move into an early-stage startup.",
-    "situation": "In his twenties with five years of software engineering experience at a large company in Madrid, he builds production software and experiments with AI prototypes on the side. He wants to leave big-company engineering for an early-stage startup, learn how to pick the right team, and see how a freshly funded startup actually runs.",
+    "situation": "In his twenties with five years of software engineering experience at a large company in Madrid, he builds production software and knows the Madrid engineering community well. He wants to leave big-company engineering for an early-stage startup, learn how to pick the right team, and see how a freshly funded startup actually runs.",
     "needs": [
       {
         "id": "n1",
@@ -23,18 +23,18 @@
     "offers": [
       {
         "id": "o1",
-        "text": "A hands-on review of an early AI prototype or technical architecture, plus a candid engineer's view of what convinces younger software engineers to join an early-stage startup.",
-        "kind": "insider_knowledge"
+        "text": "Warm introductions to younger software engineers in Madrid interested in startups, plus candid advice on choosing a tech stack and scoping a first B2B product.",
+        "kind": "introductions"
       },
       {
         "id": "o2",
-        "text": "Practical guidance on production software engineering habits, code quality, and shipping AI features reliably in a small team.",
+        "text": "Practical guidance on production software engineering habits, code quality, and technical architecture in a small team.",
         "kind": "mentoring"
       },
       {
         "id": "o3",
-        "text": "Warm introductions to software engineers and AI builders in the Madrid tech and hackathon community.",
-        "kind": "introductions"
+        "text": "Mock technical interviews and career feedback for software engineers moving from big companies or switching sectors.",
+        "kind": "interview_prep"
       }
     ],
     "wantsToMeet": "Founders who have built and sold a B2B software company, and founders running small teams in Spain right after a seed round.",
@@ -42,7 +42,7 @@
       "software engineer",
       "career switch",
       "early-stage startups",
-      "ai prototypes",
+      "tech stack",
       "madrid"
     ]
   },
@@ -65,7 +65,7 @@
     },
     {
       "stageId": "what_you_give",
-      "answer": "Honestly, not much. I only know big companies. (Tessa pushes back) Well, I can review AI prototypes and tell founders why engineers join."
+      "answer": "Honestly, not much. I only know big companies. (Tessa pushes back) Well, I can advise founders on their tech stack and introduce them to engineers in Madrid."
     }
   ],
   "transcript": [
@@ -115,7 +115,7 @@
     },
     {
       "role": "user",
-      "text": "Well, I can review AI prototypes and tell founders why engineers join."
+      "text": "Well, I can advise founders on their tech stack and introduce them to engineers in Madrid."
     },
     {
       "role": "agent",
@@ -144,13 +144,13 @@
       "to": "R016",
       "offerId": "o1",
       "needId": "n1",
-      "score": 4,
-      "reason": "Mario reviews Graham's AI prototype and shares an engineer's honest view of what makes younger engineers join an early-stage startup."
+      "score": 5,
+      "reason": "Mario advises Graham on his tech stack for a new B2B product and introduces him to younger software engineers in Madrid looking to join an early startup."
     }
   ],
   "circle": {
     "name": "Founders, funding and finance",
-    "summary": "Three founders, a CFO and a software engineer from Madrid, Barcelona and Valencia meet in this circle. Vicente helps Raúl with finance hiring, Raúl and Graham open Spanish investor contacts, Natalia mentors Graham on Spanish seed rounds and shows Mario how a digital company runs, Graham advises Mario on picking an early-stage startup, and Mario reviews Graham's AI prototype and shares what attracts younger engineers. Vicente's need for peer CFOs of industrial SMEs is still open, so Orbit is looking for an outside guest through Nova Recruiter.",
+    "summary": "Three founders, a CFO and a software engineer from Madrid, Barcelona and Valencia meet in this circle. Vicente helps Raúl with finance hiring, Raúl and Graham open Spanish investor contacts, Natalia mentors Graham on Spanish seed rounds and shows Mario how a digital company runs, Graham advises Mario on picking an early-stage startup, and Mario advises Graham on his tech stack and introduces him to engineers in Madrid. Vicente's need for peer CFOs of industrial SMEs is still open, so Orbit is looking for an outside guest through Nova Recruiter.",
     "meeting": {
       "title": "First circle meeting: startup moves, funding, hiring and finance peers",
       "agenda": [
@@ -172,8 +172,8 @@
       },
       "R016": {
         "gives": "Graham gives Mario candid advice on choosing an early-stage B2B software startup from building and selling Flunpalia, gives Natalia warm introductions into his Barcelona software and investor network, and offers mentoring on winding down a startup.",
-        "receives": "Graham receives an AI prototype review and an engineer's honest view on what makes younger engineers join an early-stage startup from Mario, alongside an investor introduction from Raúl at Quunsadia and Spanish seed mentoring from Natalia.",
-        "settle": "Confirm when Mario will review Graham's AI prototype and whether Mario's view on attracting younger engineers plus Raúl's Quunsadia introduction give Graham enough to test his next B2B venture."
+        "receives": "Graham receives tech stack advice for his next B2B venture and warm introductions to younger software engineers in Madrid from Mario, alongside an investor introduction from Raúl at Quunsadia and Spanish seed mentoring from Natalia.",
+        "settle": "Confirm when Mario will walk through Graham's tech stack and which Madrid engineers to introduce, plus whether Raúl's Quunsadia introduction gives Graham enough to launch his next B2B venture."
       },
       "R017": {
         "gives": "Natalia gives Graham frank mentoring on raising a seed round in Spain from her 2025 close at Cendivia, gives Mario an honest inside view of how a digital company is run, and offers ad tech introductions and a head of sales role in Spain.",
@@ -181,9 +181,9 @@
         "settle": "Check whether anyone in Graham's Barcelona network or Raúl's Quunsadia circle can bridge Natalia to a European Series A partner in marketing or creator economy."
       },
       "R201": {
-        "gives": "Mario gives Graham a hands-on review of his AI prototype and an engineer's candid read on what persuades younger engineers to join an early-stage startup, and offers software engineering guidance and Madrid builder contacts to the circle.",
+        "gives": "Mario advises Graham on his tech stack and introduces him to younger software engineers in Madrid, and offers engineering architecture guidance and technical interview prep to the circle.",
         "receives": "Mario receives practical advice from Graham on picking an early-stage B2B software startup based on building and selling Flunpalia, alongside Natalia's frank inside look at how a growing digital company actually runs after a seed round.",
-        "settle": "Agree a concrete date to walk through Graham's AI prototype and confirm the two or three questions Mario wants answered by Graham and Natalia before choosing an early-stage startup."
+        "settle": "Agree a time to review Graham's tech stack and share two Madrid engineer introductions, and confirm the key questions Mario wants answered by Graham and Natalia before choosing a startup."
       }
     }
   }
