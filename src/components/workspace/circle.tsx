@@ -79,12 +79,17 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
     return { ...x, ...arc(a, b, Math.min(view.height / 7, Math.hypot(b.x - a.x, b.y - a.y) * 0.45)), color: colorOf(x.role) };
   });
   const need = seat && q[seat.memberId];
-  // The open seat is labelled over the guest standing in the room; without one, at the left edge.
-  const spot = view.points.guest;
+  // The open seat is labelled where the guest will stand (without a place in the room, at the left edge).
+  // Once invited, the name goes with the guest as they walk in, and the tie waits until they stand at their place.
+  const place = view.points.seat,
+    walker = view.points.guest;
+  const coming = Boolean(seat?.invited && place && (!walker || walker.x > view.width - 24));
+  const spot = seat?.invited && walker ? walker : place;
+  const settled = !seat?.invited || !place || (walker ? Math.hypot(walker.x - place.x, walker.y - place.y) < 3 : false);
   const edge = spot ? { x: spot.x, y: spot.y - 6 } : { x: 54, y: view.height * 0.56 };
   // The guest stands behind the member they are for: there the tie runs round the outside of them, from the name to the tag.
   const beside = need && spot && Math.abs(need.x - spot.x) < 70 ? (need.x > view.width / 2 ? 1 : -1) : 0;
-  const tie = !need ? null : beside && spot ? { a: { x: need.x + beside * 30, y: need.y - 40 }, b: { x: spot.x + beside * 44, y: spot.y - 26 }, bend: beside * 64 } : { a: need, b: edge, bend: 46 };
+  const tie = !need || !settled ? null : beside && spot ? { a: { x: need.x + beside * 30, y: need.y - 40 }, b: { x: spot.x + beside * 44, y: spot.y - 26 }, bend: beside * 64 } : { a: need, b: edge, bend: 46 };
   return (
     <div className="pointer-events-none absolute inset-0 animate-fade">
       <svg className="absolute inset-0 size-full">
@@ -111,6 +116,8 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
         ))}
         {seat && tie && (
           <path
+            key={String(seat.invited)}
+            className="animate-fade"
             d={seat.invited ? arc(tie.b, tie.a, -tie.bend).path : arc(tie.a, tie.b, tie.bend).path}
             fill="none"
             stroke={GUEST}
@@ -140,10 +147,11 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
           </span>
         ) : null,
       )}
-      {seat && (
+      {seat && !coming && (
         <button
           onClick={onGuest}
-          style={spot ? { left: spot.x, top: spot.y - 28, transform: "translate(-50%, -50%)" } : { left: 14, top: edge.y, transform: "translateY(-50%)" }}
+          // (kept inside the picture: the open seat is by its right edge)
+          style={spot ? { left: Math.min(spot.x, view.width - 62), top: spot.y - 28, transform: "translate(-50%, -50%)" } : { left: 14, top: edge.y, transform: "translateY(-50%)" }}
           className={cx(
             pill,
             "pointer-events-auto absolute transition-transform hover:scale-105",

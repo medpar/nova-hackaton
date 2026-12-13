@@ -20,6 +20,8 @@ type Props = {
   plan: Plan;
   sign: Copy["house3d"]["signs"];
   stage: Stage;
+  /** The guest has been invited: they are in the room, and walk in if it happens while the page is open. */
+  guestIn: boolean;
   /** The member has sat down: the arrival is over. */
   onArrived: () => void;
   /** Moments worth a sound. */
@@ -31,6 +33,68 @@ const ease = (t: number) => {
   return a * a * (3 - 2 * a);
 };
 const turnTo = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+// ---- the guest's way in ----
+const STROLL = 1.45, // their walk, metres per second: three or four steps and they are in
+  AWAY: Spot = { x: 0, z: 900, yaw: 0 }; // out of the house, beyond anything a camera sees
+/**
+ * The invited guest comes in from the aisle at the corner of the room nearest the camera (the glass there
+ * is not drawn at the table), stops at the open seat, turns to the table and waves.
+ * Everything is a function of the seconds since they set off, so it can be held at any moment.
+ */
+function entrance(spot: Spot) {
+  const way = new T.CatmullRomCurve3(
+    [
+      [spot.x - 1.4, spot.z + 0.57],
+      [spot.x - 0.7, spot.z + 0.2],
+      [spot.x, spot.z],
+    ].map(([x, z]) => new T.Vector3(x, 0, z)),
+    false,
+    "centripetal",
+  );
+  const length = way.getLength(),
+    go = 0.3,
+    halt = 0.45,
+    walk = length / STROLL + (go + halt) / 2; // seconds on their feet
+  const gone = (u: number) => {
+    if (u <= 0) return 0;
+    if (u < go) return (STROLL * u * u) / (2 * go);
+    if (u < walk - halt) return STROLL * (u - go / 2);
+    if (u < walk) return length - (STROLL * (walk - u) ** 2) / (2 * halt);
+    return length;
+  };
+  const p = new T.Vector3(),
+    d = new T.Vector3();
+  way.getTangentAt(1, d);
+  const last = Math.atan2(d.x, d.z),
+    round = turnTo(last, spot.yaw); // the turn to the table, made on the spot
+  const turned = (u: number) => ease((u - walk + 0.25) / 0.6);
+  return {
+    /** Seconds until they stand at their place. */
+    walk,
+    /** Sets the guest at u seconds in. Returns how much the circle looks at them and waves back. */
+    at(u: number, drive: Drive & { at: Spot }) {
+      const s = gone(u),
+        k = clamp(s / length, 0, 1);
+      way.getPointAt(k, p);
+      way.getTangentAt(k, d);
+      const speed = (gone(u + 0.02) - gone(u - 0.02)) / 0.04,
+        turning = (Math.abs(round) * (turned(u + 0.02) - turned(u - 0.02))) / 0.04,
+        effort = speed + 0.3 * turning;
+      drive.at.x = p.x;
+      drive.at.z = p.z;
+      drive.at.yaw = Math.atan2(d.x, d.z) + round * turned(u);
+      drive.step = (2 * PI * (s + 0.3 * Math.abs(round) * turned(u))) / STRIDE;
+      drive.walk = clamp(effort / 0.5, 0, 1);
+      drive.reach = effort > 1e-4 ? speed / effort : 1;
+      drive.greet = Math.sin(ease((u - walk + 0.3) / 1.5) * PI);
+      return {
+        pull: ease((u - 0.3) / 0.6) * (1 - ease((u - walk - 1.1) / 0.9)),
+        back: Math.sin(ease((u - walk - 0.15) / 1.4) * PI),
+      };
+    },
+  };
+}
 
 // ---- the arrival, in seconds ----
 const HOLD = 2.3, // the house from above
@@ -251,6 +315,24 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
     { track, END } = act;
   const me: Drive & { at: Spot } = { at: { x: 0, z: 0, yaw: 0 } };
   const chairAt: Spot = { x: 0, z: 0, yaw: 0 };
+  // The guest is out of the house until invited. Invited while the page is open, they walk in; invited before, they are simply there.
+  const visitor: Drive & { at: Spot } = { at: { ...AWAY } };
+  const entry = plan.guest ? entrance(plan.guestSpot) : null;
+  // The open seat itself: a dashed ring on the floor where the guest will stand, until they do.
+  const openSeat = new T.Group();
+  if (plan.guest) {
+    const dash = new T.MeshBasicMaterial({ color: "#b26a00", transparent: true, opacity: 0.7, side: T.DoubleSide });
+    for (let i = 0; i < 14; i++) {
+      const mesh = new T.Mesh(new T.RingGeometry(0.31, 0.345, 5, 1, (i * 2 * PI) / 14, (1.15 * PI) / 14), dash);
+      mesh.rotation.x = -PI / 2;
+      openSeat.add(mesh);
+    }
+    openSeat.position.set(plan.guestSpot.x, 0.02, plan.guestSpot.z);
+    root.add(openSeat);
+  }
+  let came: number | null = null, // seconds since the guest set off; null while they are out
+    wasIn: boolean | null = null,
+    pinned = NaN; // the moment of the guest's the page was last told about
   /** The member and their chair at a moment of the arrival. Returns how many steps they have taken. */
   function member(t: number) {
     const f = clamp(t * RATE, 0, act.n - 1.001),
@@ -395,7 +477,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
   const sunny = new T.Color("#fff3df"),
     warm = new T.Color("#ffe4c0");
 
-  function frame(dt: number, { stage, onArrived, onCue, project }: Props, width: number, height: number) {
+  function frame(dt: number, { stage, guestIn, onArrived, onCue, project }: Props, width: number, height: number) {
     const { mode, run } = stage;
     if (!warmed) {
       warmed = true;
@@ -442,8 +524,27 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
 
     // the member, their chair, and the circle that looks up when they come in
     const steps = member(arriving ? t : END);
-    const greet = arriving ? Math.sin(ease((t - act.T3 - 0.5) / 2.4) * PI) : 0,
+    let greet = arriving ? Math.sin(ease((t - act.T3 - 0.5) / 2.4) * PI) : 0,
       attention = arriving ? ease((t - act.T3 - 0.3) / 0.7) * (1 - ease((t - act.SEATED - 0.4) / 1.2)) : 0;
+
+    // the guest: a beat after the invitation (the dialog is closing), in from the corner, a wave, and the circle waves back
+    if (wasIn === null) came = guestIn ? 1e3 : null;
+    else if (guestIn !== wasIn) came = guestIn ? -0.3 : null;
+    wasIn = guestIn;
+    if (came !== null) came += Math.min(0.08, dt);
+    const here = entry !== null && came !== null && came >= 0;
+    let pull = 0;
+    if (here) {
+      const they = entry.at(came!, visitor);
+      pull = they.pull;
+      if (!arriving) {
+        greet = they.back;
+        attention = pull;
+      }
+    } else Object.assign(visitor.at, AWAY);
+    openSeat.visible = !here;
+    me.watch = visitor.at;
+    me.attention = arriving ? 0 : pull;
 
     // the camera, and what it should see
     let fov = 40,
@@ -509,7 +610,7 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
     scene.environmentIntensity = 0.5 + 0.08 * inside;
     gl.toneMappingExposure = 0.98 + 0.07 * inside;
     for (const lamp of house.lamps) lamp.intensity = 2.8 * inside;
-    cast.animate(clock, me, chairAt, greet, attention);
+    cast.animate(clock, me, chairAt, greet, attention, visitor, arriving ? me.at : visitor.at);
 
     camera.position.copy(eye);
     camera.fov = fov;
@@ -526,7 +627,10 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
       if (overlay !== "aerial" || changed) project({ points: {}, width, height, run, aerial: true });
       overlay = "aerial";
     } else if (seated) {
-      if (overlay !== "table" || changed || !previousView.equals(camera.matrixWorld)) {
+      // The guest's name goes with them on the way in: until they stand still, the page hears about every step.
+      const moment = !here ? (came === null ? -2 : -1) : Math.min(came!, entry.walk + 0.1);
+      if (overlay !== "table" || changed || moment !== pinned || !previousView.equals(camera.matrixWorld)) {
+        pinned = moment;
         previousView.copy(camera.matrixWorld);
         const points: Record<string, Pin> = {};
         const pin = (id: string, x: number, y: number, z: number) => {
@@ -534,7 +638,8 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl
           if (v.z < 1 && v.z > -1) points[id] = { x: (width * (1 + v.x)) / 2, y: (height * (1 - v.y)) / 2 };
         };
         plan.main.seats.forEach((seat, i) => pin(plan.circle.memberIds[i], seat.x, 1.5, seat.z));
-        if (plan.guest) pin("guest", plan.guestSpot.x, 1.66, plan.guestSpot.z);
+        if (plan.guest) pin("seat", plan.guestSpot.x, 1.66, plan.guestSpot.z);
+        if (here) pin("guest", visitor.at.x, 1.66, visitor.at.z);
         project({ points, width, height, run, aerial: false });
       }
       overlay = "table";

@@ -163,7 +163,7 @@ function Searching({ t, lang, progress, member, candidates, pickId, total }: Sea
   const found = Math.round(total * ease((progress - 0.3) / 0.4));
   const ranked = ease((progress - 0.72) / 0.16);
   return (
-    <div className="pt-2" aria-live="polite">
+    <div className="pt-2">
       <div className="relative mx-auto h-[13.5rem] w-full max-w-[18rem]">
         {/* rings going out from the member: the search reaching further */}
         {[0, 1, 2].map((i) => {
@@ -172,7 +172,7 @@ function Searching({ t, lang, progress, member, candidates, pickId, total }: Sea
             <span
               key={i}
               className="absolute left-1/2 top-1/2 rounded-full border border-nova"
-              style={{ width: 2 * (30 + k * 84), height: 2 * (30 + k * 84), transform: "translate(-50%, -50%)", opacity: 0.5 * (1 - k) * (1 - ranked) }}
+              style={{ width: 2 * (30 + k * 74), height: 2 * (30 + k * 74), transform: "translate(-50%, -50%)", opacity: 0.5 * (1 - k) * (1 - ranked) }}
             />
           );
         })}
@@ -206,7 +206,9 @@ function Searching({ t, lang, progress, member, candidates, pickId, total }: Sea
         })}
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
-        <p className="text-[15px] font-medium">{t.searching[step]}</p>
+        <p className="text-[15px] font-medium" aria-live="polite">
+          {t.searching[step]}
+        </p>
         <p className="text-[13px] tabular-nums text-dim" style={{ opacity: step > 0 ? 1 : 0 }}>
           {t.profiles.replace("{{n}}", found.toLocaleString(lang))}
         </p>

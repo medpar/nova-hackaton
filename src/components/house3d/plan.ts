@@ -15,12 +15,11 @@ export type Place = { x: number; z: number; kind: Kind; room: Circle; seats: Spo
 
 /** The member's circle always meets in Milan, the glazed room at the far right of LAYOUT.md. */
 export const MILAN = { x: 4.18, d: 43.32, glass: 2.15, wall: 6.5 };
-/** The invited guest waits in a far corner of the room, at the end of the table where the member they are for sits. The dashboard labels the open seat there. */
-// (A step in from the corner itself, so that from the aisle they are not hidden behind whoever sits at that end.)
-const corners: Spot[] = [
-  { x: 5.95, z: -44.8, yaw: -0.87 },
-  { x: 5.95, z: -41.85, yaw: -2.26 },
-];
+/**
+ * The open seat: the corner of the room nearest the camera, on the right of the dashboard's picture.
+ * The invited guest stands there, close and in full view, turned to the table and half to the camera.
+ */
+const openSeat: Spot = { x: 2.9, z: -41.45, yaw: -2.8 };
 /** People on their feet, in threes: by the sofas at the entrance, by the bookshelf, in the kitchen. */
 export const standing: Spot[] = (
   [
@@ -172,8 +171,7 @@ export function plan(data: Data, me: { id: string; circleId: string }) {
     places.push({ x, z: -d, kind, room, seats, featured, busy });
   }
   const main = places.find((p) => p.featured)!,
-    guest = data.lobby.find((g) => g.circleId === target),
-    theirs = guest && main.seats[circle.memberIds.indexOf(guest.forMemberId)];
+    guest = data.lobby.find((g) => g.circleId === target);
   return {
     data,
     members,
@@ -182,7 +180,7 @@ export function plan(data: Data, me: { id: string; circleId: string }) {
     places,
     main,
     guest,
-    guestSpot: corners[theirs && theirs.z > -MILAN.d ? 1 : 0],
+    guestSpot: openSeat,
     waitingIds: data.unplaced.filter((m) => m !== id).slice(0, standing.length),
   };
 }

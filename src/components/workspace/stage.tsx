@@ -53,6 +53,8 @@ type Props = {
   circleId: string;
   signs: Copy["house3d"]["signs"];
   stage: Stage;
+  /** The guest for the open seat has been invited. */
+  guestIn: boolean;
   /** Stops drawing while another section of the app is open. */
   paused: boolean;
   loading: string;
@@ -62,7 +64,7 @@ type Props = {
   onFail: () => void;
 };
 
-export function Table3D({ lang, memberId, circleId, signs, stage, paused, loading, onView, onArrived, onFail }: Props) {
+export function Table3D({ lang, memberId, circleId, signs, stage, guestIn, paused, loading, onView, onArrived, onFail }: Props) {
   const [layout, setLayout] = useState<Plan>();
   const [build, setBuild] = useState(0);
   const builds = useRef(0);
@@ -125,7 +127,7 @@ export function Table3D({ lang, memberId, circleId, signs, stage, paused, loadin
           canvas.addEventListener("webglcontextlost", () => setTimeout(() => canvas.isConnected && builds.current === build && rebuild(), 300), { once: true });
         }}
       >
-        <Scene project={onView} plan={layout} sign={signs} stage={stage} onArrived={onArrived} onCue={sound} />
+        <Scene project={onView} plan={layout} sign={signs} stage={stage} guestIn={guestIn} onArrived={onArrived} onCue={sound} />
       </Canvas>
     </Boundary>
   );

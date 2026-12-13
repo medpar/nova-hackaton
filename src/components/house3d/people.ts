@@ -30,8 +30,10 @@ export function people(plan: Plan) {
     });
   }
   plan.waitingIds.forEach((id, i) => add(id, standing[i], false, false, { mug: i % 3 !== 1 }));
-  if (plan.guest) add(plan.guest.profile.profileId, plan.guestSpot, false, false, {}, { outfit: "jacket", top: "#473d36", glasses: "#241c1a" });
   const move = figure(hero, presenter, 0.4, { x: 0.3, z: 3.4, yaw: PI }, false, { lead: true });
+  // The guest is not one of the crowd: they are out of the house until invited, then they walk in. Scene.tsx says where they are.
+  const outside = plan.guest && appearance(plan.guest.profile.profileId);
+  const visit = outside ? figure(hero, { ...outside.look, outfit: "jacket", top: "#473d36", glasses: "#241c1a" }, outside.phase, plan.guestSpot, false) : null;
   // The member's own chair: it is turned out to meet them, and swivels in with them on it.
   const chair = pose();
   hero.add("shadow", "#ffffff", 0, 0.012, 0, 1, 0.96, 1, 0, -PI / 2, 0, chair);
@@ -42,11 +44,12 @@ export function people(plan: Plan) {
   const drive: Drive = {};
   /**
    * me: how the member moves. chairAt: where their chair is.
-   * greet: how much their circle waves at them, 0 to 1. attention: how much it looks at them.
+   * greet: how much their circle waves, 0 to 1. attention: how much it looks at whoever is coming in.
+   * guest: how the guest moves. watch: who the circle looks at, the member unless said.
    */
-  function animate(time: number, me: Drive, chairAt: Spot, greet: number, attention: number) {
+  function animate(time: number, me: Drive, chairAt: Spot, greet: number, attention: number, guest: Drive, watch = me.at) {
     if (Math.abs(time - previous) >= 1 / 30) {
-      drive.watch = me.at;
+      drive.watch = watch;
       for (const [i, p] of moves.entries()) {
         drive.attention = p.main ? attention : 0;
         drive.greet = p.main ? (p.waves ? greet : 0) : p.waves ? Math.max(0, Math.sin(time * 1.35 + i)) : 0;
@@ -57,6 +60,7 @@ export function people(plan: Plan) {
     }
     chair.makeRotationY(chairAt.yaw).setPosition(chairAt.x, 0, chairAt.z);
     move(time, me);
+    visit?.(time, guest);
     hero.update();
   }
   return { group, animate };

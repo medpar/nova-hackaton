@@ -309,7 +309,7 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
             visibility: showStage && (!arrived || frame) ? "visible" : "hidden",
           }}
         >
-          <Table3D lang={lang} memberId={me.id} circleId={circle.id} signs={signs} stage={stage} paused={!showStage} loading={t.arrival.loading} onView={setView} onArrived={land} onFail={fail} />
+          <Table3D lang={lang} memberId={me.id} circleId={circle.id} signs={signs} stage={stage} guestIn={invited} paused={!showStage} loading={t.arrival.loading} onView={setView} onArrived={land} onFail={fail} />
           {overlay?.aerial && <AerialOverlay numbers={numbers} t={t.arrival} />}
           {/* The names and arrows wait until the 3D has stopped sliding into its place and is drawn at that size. */}
           {overlay && !overlay.aerial && arrived && !settling && fits && (
