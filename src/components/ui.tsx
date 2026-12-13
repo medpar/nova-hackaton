@@ -24,7 +24,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={cx("inline-block size-3.5 rounded-full border-2 border-current border-r-transparent animate-spin", className)}
+      className={cx("inline-block size-3.5 rounded-full border-2 border-current border-r-transparent animate-spin keep-spinning", className)}
     />
   );
 }

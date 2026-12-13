@@ -184,10 +184,7 @@ function Room({ config }: { config: InterviewConfig }) {
       finishing.current = true;
       setPhase("building");
       setBuildStep(0);
-      router.prefetch("/dashboard"); // the 3D bundle loads while the steps tick
       setPlaced(null);
-      // The last step stays in progress until the answer is back, however long Claude takes.
-      const stepper = setInterval(() => setBuildStep((s) => Math.min(s + 1, config.buildingSteps.length - 1)), STEP_MS);
       const ask = (replay: boolean) =>
         api<{ id: string; circleId: string | null; circleName: string | null }>("/api/interview", {
           action: "finish",
@@ -200,21 +197,31 @@ function Room({ config }: { config: InterviewConfig }) {
         });
       // While the demo is on, a failed finish goes straight to the prepared profile: the stage run never stops on an error.
       const demoOn = Boolean(config.demo?.enabled && config.demo.hasReplay);
+      const answer = ask(opts.replay ?? false).catch((err) => {
+        if (!demoOn || opts.replay) throw err;
+        return ask(true);
+      });
+      let failed: unknown = null;
+      answer.catch((err) => (failed = err));
+      // One clock for the whole wait: each step spins for its full STEP_MS, then ticks as it
+      // completes, and its sound plays in the same moment the tick is drawn. The last step
+      // keeps spinning until the answer is back, however long Claude takes.
+      const total = config.buildingSteps.length;
       try {
-        const [out] = await Promise.all([
-          ask(opts.replay ?? false).catch((err) => {
-            if (!demoOn || opts.replay) throw err;
-            return ask(true);
-          }),
-          wait(config.buildingSteps.length * STEP_MS),
-        ]);
-        clearInterval(stepper);
-        setBuildStep(config.buildingSteps.length);
+        for (let i = 0; i < total; i++) {
+          setBuildStep(i);
+          await wait(STEP_MS);
+          if (failed) throw failed;
+          if (i < total - 1) playTick(i);
+        }
+        const out = await answer;
+        setBuildStep(total);
         setPlaced(out.circleName);
-        await wait(1700); // long enough to read the circle's name
+        playTick(total - 1);
+        playDone();
+        await wait(1900); // long enough to read the circle's name
         router.push("/dashboard");
       } catch (err) {
-        clearInterval(stepper);
         finishing.current = false;
         setFailure(err instanceof Error ? err.message : "Something went wrong.");
         setPhase("failed");
@@ -425,12 +432,10 @@ function Room({ config }: { config: InterviewConfig }) {
     void finish({ conversationId: channel === "voice" || channel === "text" ? safeId(conversation) : null });
   };
 
-  // ---- a tick for each placement step as it completes, and a chime when the circle is ready ----
+  // The 3D house's code loads during the call, so it does not compete with the placement steps' animation.
   useEffect(() => {
-    if (phase !== "building" || buildStep === 0) return;
-    playTick(buildStep - 1);
-    if (buildStep >= config.buildingSteps.length) playDone();
-  }, [phase, buildStep, config.buildingSteps.length]);
+    if (phase === "call") router.prefetch("/dashboard");
+  }, [phase, router]);
 
   // ---- timer, camera ----
   useEffect(() => {

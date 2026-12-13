@@ -2,8 +2,9 @@
 
 // The wait between the interview and the house: each placement step spins while
 // it runs and draws its tick when it is done, a line joins them as they
-// complete, and the circle's name arrives at the end.
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+// complete, and the circle's name arrives at the end. The spinners and the line
+// move with reduced motion on too: they are progress, not decoration.
+import { AnimatePresence, motion } from "motion/react";
 import { Orb } from "./orb";
 import { cx } from "./style";
 
@@ -29,7 +30,7 @@ function Mark({ state }: { state: "todo" | "now" | "done" }) {
         )}
       />
       {state === "now" && (
-        <svg viewBox="0 0 24 24" className="absolute inset-0 size-6 animate-spin text-nova-deep [animation-duration:0.9s]" aria-hidden>
+        <svg viewBox="0 0 24 24" className="keep-spinning absolute inset-0 size-6 animate-spin text-nova-deep [animation-duration:0.9s]" aria-hidden>
           <circle cx="12" cy="12" r="11.25" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="22 50" />
         </svg>
       )}
@@ -53,7 +54,6 @@ function Mark({ state }: { state: "todo" | "now" | "done" }) {
 }
 
 export function Matchmaking({ steps, step, doneLabel, circleName }: Props) {
-  const still = useReducedMotion();
   const finished = step >= steps.length;
   const progress = Math.min(step, steps.length - 1) * ROW;
   return (
@@ -68,7 +68,7 @@ export function Matchmaking({ steps, step, doneLabel, circleName }: Props) {
             style={{ height: (steps.length - 1) * ROW }}
             initial={false}
             animate={{ scaleY: steps.length > 1 ? progress / ((steps.length - 1) * ROW) : 0 }}
-            transition={still ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           />
           {steps.map((label, i) => {
             const state = i < step ? "done" : i === step ? "now" : "todo";

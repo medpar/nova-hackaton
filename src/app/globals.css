@@ -134,6 +134,11 @@ dialog[open] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* A spinner is the only sign that work is still going on, so it keeps turning. */
+  .keep-spinning {
+    animation-duration: 0.9s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 @keyframes progress {
