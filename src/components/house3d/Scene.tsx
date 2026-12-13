@@ -2,15 +2,17 @@
 import { useLayoutEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as T from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { people } from "./people";
 import { building } from "./building";
+import { STRIDE, type Drive } from "./figures";
 import { dispose, PI } from "./geometry";
-import type { Copy, Plan } from "./plan";
+import { MILAN, type Copy, type Plan, type Spot } from "./plan";
 
-// arrival: the member walks in from the street, the house is seen once from above,
-// and they walk to their table. table: the camera rests over their circle.
+// arrival: the whole house from above, a flight down to the street, the member walks in and looks at the
+// green wall, the camera flies down the aisle to their room, they come in and sit. table: the camera rests over the circle.
 export type Stage = { mode: "arrival" | "table"; run: number };
-export type Cue = "door" | "step" | "rise" | "sit";
+export type Cue = "rise" | "door" | "step" | "sit";
 export type Pin = { x: number; y: number };
 export type View = { points: Record<string, Pin>; width: number; height: number; run: number; aerial: boolean };
 type Props = {
@@ -23,58 +25,382 @@ type Props = {
   /** Moments worth a sound. */
   onCue: (cue: Cue) => void;
 };
+const clamp = T.MathUtils.clamp;
 const ease = (t: number) => {
-  const a = T.MathUtils.clamp(t, 0, 1);
+  const a = clamp(t, 0, 1);
   return a * a * (3 - 2 * a);
 };
-// The arrival runs a little faster than it was animated.
-const SPEED = 1.3;
-// Scene seconds: the entrance ends, the look from above ends, the walk ends.
-const ENTRANCE = 7.72,
-  ABOVE = ENTRANCE + 1.8,
-  WALK = 11.9;
-// The walk and the camera were animated for the Milan room; other rooms get the table view only.
-const MILAN = { x: 4.18, z: -43.32 };
-function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
+const turnTo = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+// ---- the arrival, in seconds ----
+const HOLD = 2.3, // the house from above
+  DIVE = 3.2, // the flight down to the street
+  LAND = HOLD + DIVE,
+  SPEED = 1.35, // the member's walk, metres per second
+  GO = 0.45,
+  HALT = 0.5,
+  LOOK = 1.2, // in front of the green wall
+  FLIGHT = 4.6, // down the aisle
+  TURN = 1.25, // turning to the chair and sitting down on it
+  SWIVEL = 0.9,
+  RISE = 2.1;
+const RATE = 120;
+
+/** Where the member and their chair are at every moment of the arrival. */
+function choreography(seat: Spot) {
+  const curve = (points: [number, number][]) => {
+    const c = new T.CatmullRomCurve3(
+      points.map(([x, z]) => new T.Vector3(x, 0, z)),
+      false,
+      "centripetal",
+    );
+    c.arcLengthDivisions = 400;
+    return c;
+  };
+  // in from the street and round to the green wall; off down the aisle; into the room, to the front of the chair
+  const w1 = curve([
+      [0.5, 2.2],
+      [0.5, 1.0],
+      [0.5, -0.6],
+      [0.55, -1.7],
+      [0.78, -2.6],
+      [1.05, -2.95],
+    ]),
+    w2 = curve([
+      [1.05, -2.95],
+      [0.95, -3.7],
+      [0.5, -5.2],
+      [0.15, -7.5],
+      [0.1, -13],
+    ]),
+    w3 = curve([
+      [0.95, seat.z + 3.0],
+      [1.0, seat.z + 1.7],
+      [1.2, seat.z + 0.82],
+      [MILAN.glass, seat.z + 0.22],
+      [MILAN.glass + 0.55, seat.z + 0.14],
+      [MILAN.glass + 0.9, seat.z + 0.02],
+    ]);
+  const l1 = w1.getLength(),
+    l2 = w2.getLength(),
+    l3 = w3.getLength();
+  const span = (l: number) => l / SPEED + (GO + HALT) / 2;
+  const T1 = LAND - 0.9,
+    WALL = T1 + span(l1),
+    T2 = WALL + LOOK,
+    FLY = T2 - 0.2,
+    DOOR = FLY + FLIGHT,
+    T3 = DOOR - 0.7, // they set off down the last of the aisle from beside the camera, out of the picture
+    TS = T3 + span(l3),
+    SEATED = TS + TURN,
+    END = TS + 0.9 + RISE;
+  /** Metres walked a time after setting off, easing in and out. */
+  const walked = (u: number, l: number, stop = true) => {
+    const all = span(l);
+    if (u <= 0) return 0;
+    if (u < GO) return (SPEED * u * u) / (2 * GO);
+    if (!stop || u < all - HALT) return Math.min(l, SPEED * (u - GO / 2));
+    if (u < all) return l - (SPEED * (all - u) ** 2) / (2 * HALT);
+    return l;
+  };
+  // The chair is turned out to the door: the member sits down on it sideways and swivels in to the table.
+  const out: Spot = { x: MILAN.glass + 0.9, z: seat.z - 0.4, yaw: 0 };
+  const p = new T.Vector3(),
+    d = new T.Vector3();
+  const n = Math.ceil(END * RATE) + 2;
+  const track = { x: new Float32Array(n), z: new Float32Array(n), yaw: new Float32Array(n), sit: new Float32Array(n), step: new Float32Array(n), walk: new Float32Array(n), reach: new Float32Array(n), cx: new Float32Array(n), cz: new Float32Array(n), cyaw: new Float32Array(n) };
+  let yaw = PI,
+    step = 0,
+    walk = 0,
+    reach = 1,
+    px = 0.5,
+    pz = 2.2;
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE;
+    let x = 0.5,
+      z = 2.2,
+      face = PI,
+      sit = 0,
+      jump = i === 0;
+    const on = (c: T.CatmullRomCurve3, s: number, l: number) => {
+      const k = clamp(s / l, 0, 1);
+      c.getPointAt(k, p);
+      c.getTangentAt(k, d);
+      x = p.x;
+      z = p.z;
+      face = Math.atan2(d.x, d.z);
+    };
+    let chairX = out.x,
+      chairZ = out.z,
+      chairYaw = out.yaw;
+    if (t < T1) {
+      // waiting on the pavement
+    } else if (t < T2) {
+      on(w1, walked(t - T1, l1), l1);
+      if (t > WALL - 0.35) face = PI / 2;
+    } else if (t < T3) on(w2, walked(t - T2, l2, false), l2);
+    else if (t < TS) {
+      jump = t - T3 < 1 / RATE;
+      on(w3, walked(t - T3, l3), l3);
+    } else {
+      // turn their back to the chair and sit; then the chair turns to the table and rolls in
+      const down = ease((t - TS - 0.3) / (TURN - 0.3)),
+        k = ease((t - SEATED + 0.15) / SWIVEL);
+      on(w3, l3, l3);
+      face = 0;
+      x += (out.x - x) * down;
+      z += (out.z - z) * down;
+      sit = down;
+      chairX = out.x + (seat.x - out.x) * k;
+      chairZ = out.z + (seat.z - out.z) * k;
+      chairYaw = out.yaw + turnTo(out.yaw, seat.yaw) * k;
+      if (k > 0) {
+        x = chairX;
+        z = chairZ;
+        face = chairYaw;
+      }
+    }
+    // The body turns as fast as a person does, not as fast as the path does.
+    const dt = 1 / RATE;
+    if (jump || t >= SEATED - 0.15) yaw = face;
+    else yaw += turnTo(yaw, face) * (1 - Math.exp(-dt * (t < TS ? 7 : 5.5)));
+    const moved = jump ? 0 : Math.hypot(x - px, z - pz),
+      turned = jump || i === 0 ? 0 : Math.abs(turnTo(track.yaw[i - 1], yaw));
+    const effort = moved + 0.3 * turned;
+    step += (2 * PI * effort) / STRIDE;
+    const blend = 1 - Math.exp(-dt * 11);
+    walk += (clamp(effort / dt / 0.5, 0, 1) - walk) * blend;
+    reach += ((effort > 1e-6 ? moved / effort : reach) - reach) * blend;
+    if (jump) {
+      walk = clamp(moved / dt / 0.5, 0, 1);
+      reach = 1;
+    }
+    px = x;
+    pz = z;
+    track.x[i] = x;
+    track.z[i] = z;
+    track.yaw[i] = yaw;
+    track.sit[i] = sit;
+    track.step[i] = step;
+    track.walk[i] = walk * (1 - sit);
+    track.reach[i] = reach;
+    track.cx[i] = chairX;
+    track.cz[i] = chairZ;
+    track.cyaw[i] = chairYaw;
+  }
+  return { track, n, T1, WALL, T2, FLY, DOOR, T3, TS, SEATED, END };
+}
+
+type Key = { t: number; eye: T.Vector3; target: T.Vector3; fov: number };
+
+function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera, gl: T.WebGLRenderer, scene: T.Scene) {
   const house = building(plan, sign),
     root = house.root;
   const cast = people(plan);
   root.add(cast.group);
-  const sun = new T.DirectionalLight("#fff1dc", 1.94);
-  sun.position.set(-11, 25, -12);
-  sun.target.position.set(3, 0, -23);
+  // light: the room's own bounce, a sun, the sky
+  const pmrem = new T.PMREMGenerator(gl);
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = env;
+  const sun = new T.DirectionalLight("#fff3df", 3.2);
+  sun.position.set(-30, 62, 2);
+  sun.target.position.set(4, 0, -21);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(3072, 3072);
-  Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 25, bottom: -25, near: 0.5, far: 68 });
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 40, bottom: -40, near: 1, far: 170 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.018;
-  sun.shadow.bias = -0.0002;
-  sun.shadow.radius = 2;
-  root.add(sun, sun.target);
-  const walkable = plan.main.kind === "milan";
-  const shift = new T.Vector3(plan.main.x - MILAN.x, 0, plan.main.z - MILAN.z);
+  sun.shadow.normalBias = 0.05;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.radius = 3;
+  const air = new T.HemisphereLight("#e6f0fa", "#b9ac98", 0.5);
+  root.add(sun, sun.target, air);
+  // Parts of the picture come and go: the ceiling and the near walls for the views from above,
+  // the street for the view of the house alone, the room's glass when the camera rests over the table.
+  const fader = (group: T.Object3D) => {
+    const parts: { m: T.Material; opacity: number; clear: boolean }[] = [];
+    group.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return;
+      const m = o.material as T.Material;
+      parts.push({ m, opacity: m.opacity, clear: m.transparent });
+      if (m.depthWrite) o.renderOrder = -1;
+    });
+    let shown = -1;
+    return (k: number) => {
+      if (k === shown) return;
+      shown = k;
+      group.visible = k > 0.004;
+      for (const { m, opacity, clear } of parts) {
+        m.opacity = opacity * k;
+        const see = clear || k < 1;
+        if (m.transparent !== see) {
+          m.transparent = see;
+          m.needsUpdate = true;
+        }
+      }
+    };
+  };
+  const ceiling = fader(house.roof),
+    walls = fader(house.edge),
+    glass = fader(house.near),
+    street = fader(house.street),
+    flats = fader(house.upper),
+    sky = fader(house.sky);
+
+  const chair = plan.main.seats[plan.main.seats.length - 1];
+  const act = choreography(chair),
+    { track, END } = act;
+  const me: Drive & { at: Spot } = { at: { x: 0, z: 0, yaw: 0 } };
+  const chairAt: Spot = { x: 0, z: 0, yaw: 0 };
+  /** The member and their chair at a moment of the arrival. Returns how many steps they have taken. */
+  function member(t: number) {
+    const f = clamp(t * RATE, 0, act.n - 1.001),
+      i = Math.floor(f),
+      k = f - i;
+    const mix = (a: Float32Array) => a[i] + (a[i + 1] - a[i]) * k;
+    // across the cut to the far end of the aisle there is nothing to blend
+    const cut = Math.abs(track.z[i + 1] - track.z[i]) > 1;
+    me.at.x = cut ? track.x[i] : mix(track.x);
+    me.at.z = cut ? track.z[i] : mix(track.z);
+    me.at.yaw = track.yaw[i] + turnTo(track.yaw[i], track.yaw[i + 1]) * k;
+    me.sit = mix(track.sit);
+    me.step = mix(track.step);
+    me.walk = mix(track.walk);
+    me.reach = mix(track.reach);
+    chairAt.x = mix(track.cx);
+    chairAt.z = mix(track.cz);
+    chairAt.yaw = mix(track.cyaw);
+    return me.walk > 0.5 ? Math.floor(me.step / PI + 0.35) : -1;
+  }
+
+  // ---- the camera: one curve through these moments, so there is never a cut ----
+  const overview = new T.Vector3(4.0, 0, -23),
+    aerial = new T.Vector3(),
+    tableEye = new T.Vector3(),
+    tableTarget = new T.Vector3();
+  let keys: Key[] = [];
+  function shots(aspect: number) {
+    aerial.set(0.625, 0.776, 0.098).normalize().multiplyScalar(Math.max(50, 80 / aspect)).add(overview);
+    const reach = Math.max(6.1, 4.3 / aspect + 3.4);
+    // A tall frame takes a longer view: it aims lower, so the picture never reaches above the brick wall.
+    tableTarget.set(MILAN.x + 0.25, Math.min(1.0, 4.1 - 0.368 * reach), -MILAN.d);
+    tableEye.set(tableTarget.x - reach * 0.74, tableTarget.y + reach * 0.67, tableTarget.z);
+    const key = (t: number, e: [number, number, number], g: [number, number, number], fov: number): Key => ({ t, eye: new T.Vector3(...e), target: new T.Vector3(...g), fov });
+    const far = aerial.clone().sub(overview).multiplyScalar(1.05).add(overview);
+    const list: Key[] = [
+      { t: 0, eye: far, target: overview.clone(), fov: 44 },
+      { t: HOLD, eye: aerial.clone(), target: overview.clone(), fov: 44 },
+      // out over the street and round to face the front of the house
+      key(HOLD + DIVE * 0.36, [20, 25, 8.5], [3, 1.5, -7], 44),
+      key(HOLD + DIVE * 0.7, [7, 8.5, 9.6], [1.2, 1.6, -2], 46),
+    ];
+    // behind the member along the pavement and through the door
+    for (let t = LAND; t < act.WALL - 0.5; t += 0.6) {
+      member(t);
+      const outside = ease((me.at.z + 0.4) / 2.2);
+      // a little to their left and above, so the way ahead shows over their shoulder
+      list.push(key(t, [0.22 + 0.75 * outside, 2.08 - 0.26 * outside, me.at.z + 2.65 + 1.05 * outside], [0.5 + 0.3 * me.at.x, 1.16 + 0.14 * outside, me.at.z - 3], 48));
+    }
+    list.push(
+      // over their shoulder at the green wall and its logo
+      key(act.WALL + 0.25, [-0.9, 1.95, -2.2], [4.1, 1.3, -2.45], 44),
+      key(act.FLY + 0.1, [-0.8, 1.95, -2.35], [4.1, 1.3, -2.5], 44),
+      // round to the aisle and down it, under the ducts
+      key(act.FLY + FLIGHT * 0.21, [-0.35, 2.12, -4.3], [1.0, 1.5, -11.5], 50),
+      key(act.FLY + FLIGHT * 0.42, [0.15, 2.2, -12.5], [0.25, 1.55, -24], 52),
+      key(act.FLY + FLIGHT * 0.64, [0.15, 2.2, -26.5], [0.35, 1.5, -38], 52),
+      // past the wall of the dining room before turning to the room
+      key(act.FLY + FLIGHT * 0.84, [-0.95, 2.0, -39.6], [0.6, 1.4, -46.5], 50),
+      // across the aisle from the door of their room, watching them come in
+      key(act.DOOR, [-1.5, 1.88, chair.z + 0.5], [4.0, 1.15, chair.z], 47),
+      key(act.TS, [-1.25, 1.9, chair.z + 0.38], [4.0, 1.1, chair.z], 46),
+      key(act.TS + 0.9, [-1.1, 2.0, chair.z + 0.3], [4.05, 1.08, chair.z], 45),
+      { t: END, eye: tableEye.clone(), target: tableTarget.clone(), fov: 40 },
+    );
+    keys = list;
+  }
+  const m0 = new T.Vector3(),
+    m1 = new T.Vector3();
+  /** A point on the curve through one field of the keys, leaving and reaching each key at the pace of its neighbours. */
+  function along(t: number, field: "eye" | "target", into: T.Vector3) {
+    let i = 0;
+    while (i < keys.length - 2 && keys[i + 1].t <= t) i++;
+    const a = keys[i],
+      b = keys[i + 1],
+      before = keys[Math.max(0, i - 1)],
+      after = keys[Math.min(keys.length - 1, i + 2)];
+    const h = b.t - a.t,
+      u = clamp((t - a.t) / h, 0, 1),
+      u2 = u * u,
+      u3 = u2 * u;
+    // The ends of the curve, and the keys on either side of a rest, are places to stop.
+    if (i === 0 || i === 1) m0.set(0, 0, 0);
+    else m0.subVectors(b[field], before[field]).multiplyScalar(h / (b.t - before.t));
+    if (i >= keys.length - 2 || i === 0) m1.set(0, 0, 0);
+    else m1.subVectors(after[field], a[field]).multiplyScalar(h / (after.t - a.t));
+    return into
+      .copy(a[field])
+      .multiplyScalar(2 * u3 - 3 * u2 + 1)
+      .addScaledVector(m0, u3 - 2 * u2 + u)
+      .addScaledVector(b[field], 3 * u2 - 2 * u3)
+      .addScaledVector(m1, u3 - u2);
+  }
+  function lens(t: number) {
+    let i = 0;
+    while (i < keys.length - 2 && keys[i + 1].t <= t) i++;
+    const a = keys[i],
+      b = keys[i + 1];
+    return a.fov + (b.fov - a.fov) * ease((t - a.t) / (b.t - a.t));
+  }
+
+  /** Everything is drawn once, small and unseen, see-through and solid, so nothing is compiled or loaded mid-flight. */
+  function prepare() {
+    const unseen = new T.WebGLRenderTarget(32, 32);
+    camera.position.set(4, 230, 80);
+    camera.lookAt(4, 0, -21);
+    camera.near = 1;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    house.sky.position.copy(camera.position);
+    house.contact.visible = true;
+    gl.setRenderTarget(unseen);
+    for (const k of [0.5, 1]) {
+      for (const layer of [ceiling, walls, glass, street, flats, sky]) layer(k);
+      gl.render(scene, camera);
+    }
+    gl.setRenderTarget(null);
+    unseen.dispose();
+  }
+
   let lastRun = -1,
+    warmed = false,
     t = 0,
     // The people's own clock: it never restarts, so nobody jumps pose when the arrival hands over.
     clock = 0,
     lastWidth = 0,
     lastHeight = 0,
-    lastStep = 0,
+    lastStep = -1,
     arrived = false,
-    wasAbove = false;
+    overlay: "none" | "aerial" | "table" = "none";
   const cued = new Set<Cue>();
   const previousView = new T.Matrix4();
   const target = new T.Vector3(),
-    eye = new T.Vector3();
+    eye = new T.Vector3(),
+    tmp = new T.Vector3();
   // Where the camera was when the arrival ended, so the table view eases in instead of cutting.
   const fromEye = new T.Vector3(),
     fromTarget = new T.Vector3();
   let fromFov = 0,
-    easeIn = false;
-  const overview = new T.Vector3(4.0, 0, -23),
-    aerial = new T.Vector3();
+    easeIn = false,
+    eased = 0; // when the glide to the table's view began
+  const sunny = new T.Color("#fff3df"),
+    warm = new T.Color("#ffe4c0");
+
   function frame(dt: number, { stage, onArrived, onCue, project }: Props, width: number, height: number) {
     const { mode, run } = stage;
+    if (!warmed) {
+      warmed = true;
+      prepare();
+    }
     const reset = lastRun !== run;
     if (reset) {
       easeIn = lastRun !== -1 && mode === "table";
@@ -83,161 +409,158 @@ function create(plan: Plan, sign: Props["sign"], camera: T.PerspectiveCamera) {
       fromFov = camera.fov;
       lastRun = run;
       t = 0;
-      lastStep = 0;
+      eased = 0;
+      lastStep = -1;
       arrived = false;
+      overlay = "none";
       cued.clear();
     }
-    const arriving = mode === "arrival" && walkable;
-    t += Math.min(0.08, dt) * (arriving ? SPEED : 1);
-    clock += Math.min(0.08, dt) * (arriving ? SPEED : 1);
+    t += Math.min(0.08, dt);
+    clock += Math.min(0.08, dt);
+    // Rehearsal only: window.__t holds the arrival at one moment, to look at it.
+    const held = process.env.NODE_ENV === "production" ? undefined : (window as unknown as { __t?: number }).__t;
+    if (typeof held === "number") t = held;
     const changed = reset || width !== lastWidth || height !== lastHeight;
+    // The frame changed shape at the table (it settles into the dashboard): glide to the view that fits it, never jump there.
+    if (changed && !reset && mode === "table") {
+      easeIn = true;
+      fromEye.copy(camera.position);
+      fromTarget.copy(target);
+      fromFov = camera.fov;
+      eased = t;
+    }
+    if (changed) shots(width / height);
     lastWidth = width;
     lastHeight = height;
-    const once = (cue: Cue, at: number, now: number) => {
-      if (now >= at && !cued.has(cue)) {
+    const once = (cue: Cue, when: number) => {
+      if (t >= when && !cued.has(cue)) {
         cued.add(cue);
         onCue(cue);
       }
     };
-    const aspect = width / height;
-    const dist = Math.max(50, 80 / aspect);
-    aerial.set(0.625, 0.776, 0.098).normalize().multiplyScalar(dist).add(overview);
-    // Which part of the arrival this frame is in; u is the walk's own clock.
-    const entering = arriving && t < ENTRANCE,
-      above = arriving && !entering && t < ABOVE,
-      walking = arriving && !entering && !above,
-      u = t - ABOVE;
-    house.edge.visible = !above;
-    house.extra.visible = true;
-    house.high.visible = (entering && t <= 5.46) || (walking && u <= 9.5);
-    house.outside.visible = !above && !(entering && t > 5.6);
-    house.glass.visible = entering || above || (walking && u < 9.3);
-    house.door.rotation.y = (-PI / 2) * (entering ? ease((t - 0.35) / 1.22) : 1);
-    const chair = plan.main.seats[plan.main.seats.length - 1];
-    const point = { x: chair.x, z: chair.z, yaw: chair.yaw };
-    let fov = 46,
-      sit = 1,
-      stride = 0,
-      arrive = 0;
-    // At the table: the circle from above, close enough to read who sits where. Milan has a
-    // framed shot; any other table is seen from straight above its street side, clear of walls.
-    if (walkable) {
-      eye.set(1.37, 4.52, -43.49).add(shift);
-      target.set(4.03, 1.05, -43.32).add(shift);
-    } else {
-      eye.set(plan.main.x, 5.6, plan.main.z + 2.3);
-      target.set(plan.main.x, 0.8, plan.main.z);
+    const arriving = mode === "arrival" && t < END;
+
+    // the member, their chair, and the circle that looks up when they come in
+    const steps = member(arriving ? t : END);
+    const greet = arriving ? Math.sin(ease((t - act.T3 - 0.5) / 2.4) * PI) : 0,
+      attention = arriving ? ease((t - act.T3 - 0.3) / 0.7) * (1 - ease((t - act.SEATED - 0.4) / 1.2)) : 0;
+
+    // the camera, and what it should see
+    let fov = 40,
+      roofed = 0,
+      edged = 1,
+      fronted = 0,
+      outdoors = 1,
+      inside = 1,
+      near = 0.12;
+    eye.copy(tableEye);
+    target.copy(tableTarget);
+    if (arriving) {
+      along(t, "eye", eye);
+      along(t, "target", target);
+      fov = lens(t);
+      if (t < LAND) {
+        // from above the house stands alone, open; on the way down its roof, its street and the flats over it return
+        const k = (t - HOLD) / DIVE;
+        // the roof closes once the camera is down in the street, where nobody sees it happen
+        roofed = ease((k - 0.62) / 0.2);
+        edged = roofed;
+        outdoors = ease(k / 0.16);
+        inside = 0.3 * (1 - ease(k / 0.6));
+        near = eye.y > 12 ? 2 : 0.12;
+      } else {
+        const rise = (t - (END - RISE)) / RISE;
+        roofed = 1 - ease(rise / 0.42);
+        inside = ease((0.6 - eye.z) / 2.6);
+      }
+      fronted = 1 - ease((t - (END - RISE) + 0.2) / (RISE * 0.32));
+      once("rise", HOLD);
+      once("door", act.T1 + 0.55);
+      once("sit", act.SEATED - 0.45);
     }
-    if (entering) {
-      const approach = ease((t - 0.76) / 3.29),
-        turn = ease((t - 3.02) / 1.33),
-        rise = ease((t - 5.3) / 2.36);
-      eye.set(
-        0.21 + 0.25 * approach - 2.29 * ease((t - 3.05) / 1.3),
-        1.61 + 0.61 * turn,
-        5.51 - 6.68 * approach - 1.11 * turn,
-      );
-      target.set(0.2 + 3.8 * turn, 1.24 + 0.38 * turn, -0.27 - 2.8 * approach + 1.36 * turn);
-      eye.lerp(aerial, rise);
-      target.lerp(overview, rise);
-      fov = 55 - 8 * turn - 3 * rise;
-      point.x = 0.46 - 0.46 * turn;
-      point.z = 2.35 - 5.22 * ease((t - 0.36) / 3.45);
-      point.yaw = PI - turn * 1.52;
-      sit = 0;
-      stride = ease((t - 0.35) / 0.48) * (1 - ease((t - 3.24) / 0.54));
-      once("door", 0.3, t);
-      once("rise", 5.2, t);
-    } else if (above) {
-      eye.copy(aerial);
-      target.copy(overview);
-      fov = 44;
-      point.x = 0;
-      point.z = -2.87;
-      point.yaw = PI;
-      sit = 0;
-    } else if (walking && u < 11.6) {
-      // Two match cuts move the tracking shot along the empty centre aisle.
-      const z = u < 2.6 ? -2.87 - 1.68 * u : u < 5 ? -19.2 - (u - 2.6) * 1.68 : Math.max(-43.32, -38.22 - (u - 5) * 1.68);
-      const turn = ease((u - 7.5) / 0.83),
-        enter = ease((u - 8) / 2.07),
-        settle = ease((u - 10) / 0.68);
-      // Pass the chair back along its right edge, then reverse slightly onto the seat.
-      const side = ease((u - 8.77) / 0.61) * (1 - ease((u - 9.71) / 0.44));
-      point.x = (chair.x + 0.242) * enter - 0.242 * settle;
-      point.z = z + 0.54 * side;
-      point.yaw = PI - (turn * PI) / 2;
-      stride = 1 - ease((u - 9.75) / 0.37);
-      sit = settle;
-      arrive = Math.sin(ease((u - 8.3) / 3.2) * PI);
-      eye.set(-0.26, 1.77, z + 2.64);
-      target.set(0, 1.22, z - 0.57);
-      const pan = ease((u - 7.41) / 2.06),
-        pull = ease((u - 9.5) / 2.1);
-      eye.lerp(new T.Vector3(-0.69, 1.91, -43.15), pan).lerp(new T.Vector3(0.93, 3.39, -44.19), pull);
-      target.lerp(new T.Vector3(4.03, 1.09, -43.32), pan);
-      fov = 59 - 10 * pull;
-      once("sit", 10, u);
-    } else if (walking) {
-      eye.set(0.93, 3.39, -44.19);
-      target.set(4.03, 1.09, -43.32);
-      fov = 49;
-    }
-    // A footfall each time the stride passes through the middle of its swing.
-    if (stride > 0.5) {
-      const step = Math.floor((9 * clock) / PI);
-      if (step !== lastStep) onCue("step");
-      lastStep = step;
-    }
-    if (mode === "arrival" && !arrived && (!walkable || u > WALK)) {
+    // the leaf swings right back against the inside wall, clear of the way in and of the view
+    house.door.rotation.y = (-PI / 2) * 1.66 * (arriving ? ease((t - act.T1 - 0.55) / 1.3) : 0);
+    ceiling(roofed);
+    walls(edged);
+    glass(fronted);
+    street(outdoors);
+    flats(outdoors);
+    sky(outdoors);
+    house.contact.visible = outdoors < 0.5;
+    // a footfall each time a heel lands, while the member is in the picture
+    if (arriving && steps >= 0 && (t < act.T2 + 0.6 || t > act.DOOR)) {
+      if (steps !== lastStep && lastStep !== -1) onCue("step");
+      lastStep = steps;
+    } else lastStep = -1;
+    if (mode === "arrival" && !arrived && t >= END) {
       arrived = true;
       onArrived();
     }
-    if (easeIn && mode === "table" && t < 1.1) {
-      const k = ease(t / 1.1);
+    if (easeIn && mode === "table" && t - eased < 1.1) {
+      const k = ease((t - eased) / 1.1);
       eye.lerpVectors(fromEye, eye, k);
       target.lerpVectors(fromTarget, target, k);
       fov = fromFov + (fov - fromFov) * k;
     }
-    cast.animate(clock, true, point, sit, stride, arrive);
+    // out in the street the day is bright and cool; indoors it is softer and warmer
+    sun.intensity = 3.3 - 1.1 * inside;
+    sun.color.lerpColors(sunny, warm, inside);
+    air.intensity = 0.55 + 0.1 * inside;
+    scene.environmentIntensity = 0.5 + 0.08 * inside;
+    gl.toneMappingExposure = 0.98 + 0.07 * inside;
+    for (const lamp of house.lamps) lamp.intensity = 2.8 * inside;
+    cast.animate(clock, me, chairAt, greet, attention);
 
     camera.position.copy(eye);
     camera.fov = fov;
+    camera.near = near;
     camera.updateProjectionMatrix();
     camera.lookAt(target);
     camera.updateMatrixWorld();
-    // The look from above is over: its labels go with it.
-    if (wasAbove && !above) project({ points: {}, width, height, run, aerial: false });
-    wasAbove = above;
-    const seated = mode === "table" || (walking && u >= 11.6);
-    if ((above || seated) && (changed || !previousView.equals(camera.matrixWorld))) {
-      previousView.copy(camera.matrixWorld);
-      const points: Record<string, Pin> = {};
-      function pin(id: string, x: number, y: number, z: number) {
-        const v = new T.Vector3(x, y, z).project(camera);
-        if (v.z < 1 && v.z > -1) points[id] = { x: (width * (1 + v.x)) / 2, y: (height * (1 - v.y)) / 2 };
+    house.sky.position.copy(eye);
+
+    // what the page draws over the picture: the house's numbers from above, the circle's names at the table
+    const above = arriving && t < HOLD + 0.4,
+      seated = !arriving;
+    if (above) {
+      if (overlay !== "aerial" || changed) project({ points: {}, width, height, run, aerial: true });
+      overlay = "aerial";
+    } else if (seated) {
+      if (overlay !== "table" || changed || !previousView.equals(camera.matrixWorld)) {
+        previousView.copy(camera.matrixWorld);
+        const points: Record<string, Pin> = {};
+        const pin = (id: string, x: number, y: number, z: number) => {
+          const v = tmp.set(x, y, z).project(camera);
+          if (v.z < 1 && v.z > -1) points[id] = { x: (width * (1 + v.x)) / 2, y: (height * (1 - v.y)) / 2 };
+        };
+        plan.main.seats.forEach((seat, i) => pin(plan.circle.memberIds[i], seat.x, 1.5, seat.z));
+        if (plan.guest) pin("guest", plan.guestSpot.x, 1.66, plan.guestSpot.z);
+        project({ points, width, height, run, aerial: false });
       }
-      pin("room", plan.main.x, 1.06, plan.main.z);
-      pin("door", 0, 1.75, -2.87);
-      plan.main.seats.forEach((s, i) => pin(plan.circle.memberIds[i], s.x, 1.57, s.z));
-      project({ points, width, height, run, aerial: above });
+      overlay = "table";
+    } else {
+      if (overlay !== "none") project({ points: {}, width, height, run, aerial: false });
+      overlay = "none";
     }
   }
   return {
     root,
     frame,
     cleanup() {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
       sun.dispose();
       dispose(root);
     },
   };
 }
 export default function Scene(props: Props) {
-  const { scene, camera } = useThree();
+  const { scene, camera, gl } = useThree();
   const { plan, sign } = props;
   const world = useRef<ReturnType<typeof create> | null>(null);
   useLayoutEffect(() => {
-    const obj = create(plan, sign, camera as T.PerspectiveCamera);
+    const obj = create(plan, sign, camera as T.PerspectiveCamera, gl, scene);
     world.current = obj;
     scene.add(obj.root);
     return () => {
@@ -245,14 +568,7 @@ export default function Scene(props: Props) {
       scene.remove(obj.root);
       obj.cleanup();
     };
-  }, [scene, plan, camera, sign]);
+  }, [scene, plan, camera, sign, gl]);
   useFrame(({ size }, dt) => world.current?.frame(dt, props, size.width, size.height));
-  return (
-    <>
-      <color attach="background" args={["#edeae3"]} />
-      <hemisphereLight args={["#fffaf3", "#e3cfbb", 1.87]} />
-
-      <directionalLight position={[4, 3, -7]} intensity={0.88} color="#dceeff" />
-    </>
-  );
+  return <color attach="background" args={["#edeae3"]} />;
 }

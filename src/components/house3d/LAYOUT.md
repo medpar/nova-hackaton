@@ -1,6 +1,15 @@
-# Nova House · Orbit | Plano y recorrido 3D, revisión 5
+# Nova House · Orbit | Plano y recorrido 3D, revisión 6
 
 **Base del modelo · 12 dic 2026.** La entrada, el eje de los ventanales y la vuelta por la cocina siguen el recorrido de la oficina de 2021. Las fotos actuales de Nova fijan la distribución de los puestos, el mobiliario y la marca. Se amplían el coworking hacia la derecha y el comedor en profundidad para que quepan los 54 círculos. La cámara descubre esa ampliación al elevarse.
+
+**Revisión 6 · 13 dic 2026.** La planta no cambia. Cambian la densidad, el fondo, la calle, los muñecos y el orden de la cámara:
+
+- **Menos gente y menos mesas.** Quedan 40 mesas de las 54: las dos columnas junto al pasillo conservan sus ocho filas y el ala derecha una fila de cada dos. Solo 22 círculos están presentes (`today` en [plan.ts](plan.ts)); las demás mesas quedan vacías. Con el miembro de ensayo se ven 72 personas: 62 sentadas, 9 de pie en tres grupos y el invitado.
+- **Fondo.** Milan tiene la televisión con NOVA en la pared del fondo de la sala (x = 6,5), pintada en un blanco frío que se distingue del gris cálido del suelo (`paint` en [building.ts](building.ts)); es el único logo de esa zona: el mueble del pasillo lleva tres láminas. Las cabinas se llaman B1 y B2, sin ciudad. Un tabique macizo en d = 40,8 separa Milan del comedor, y el anillo de la mesa vecina del comedor se corta en ese tabique: no asoma en el suelo de la sala. Los pilares son de hormigón visto, como en las fotos de la oficina.
+- **Invitado.** Espera de pie al fondo de Milan, en el extremo de la mesa donde se sienta el miembro para quien es el asiento libre (`guestSpot` en [plan.ts](plan.ts)); la planta ocupa la otra esquina. En el panel la etiqueta «Asiento libre» va sobre él y la flecha discontinua rodea al invitado sin cruzar ninguna cara.
+- **Calle.** Calle de Olite según las capturas de Street View: planta baja blanca con pavés, banda oscura con NOVA sobre la puerta, hoja acristalada, balcón corrido verde, cuatro plantas de ladrillo con persianas, tapia con árboles a la izquierda, portal de madera a la derecha y coches en la línea verde. Está en [street.ts](street.ts).
+- **Muñecos.** Cuerpo sencillo de trece piezas en [figures.ts](figures.ts): el paso sale de la distancia recorrida, con talón, apoyo y despegue, así que los pies no patinan.
+- **Cámara.** Casa entera, vuelo a la calle, tercera persona. Ver «Recorrido previsto».
 
 ## Planta de la demo
 
@@ -56,7 +65,7 @@ Recuento del 12 dic con `GET /api/house` y `newcomer.joined = false`. La lámina
 
 - Hay 26 círculos completos y 28 abiertos. Cada círculo abierto tiene una silla adicional. Conservar los dos estados de la vista 2D.
 - Los 22 miembros de `unplaced` esperan en grupos pequeños, ocho en los laterales del vestíbulo, tres junto a la estantería, tres al lado del mostrador de ladrillo y ocho en el café. Luis está aparte, en `(-1.57, 2.00)`. Son 201 personas con el invitado antes de la entrevista y 202 al entrar el presentador.
-- Propuesta de ensayo en `full` con los 54 sitios. En `focus`, mantener la misma planta y los mismos muebles. Comparar ambos en fase C antes de fijar la densidad final.
+- Densidad final (revisión 6): la tabla describe los datos, no lo que se dibuja. Se dibujan 40 mesas y solo los 22 círculos de `today`, más nueve personas de pie de `unplaced`.
 
 ## Qué aporta el recorrido de 2021
 
@@ -82,7 +91,7 @@ Las referencias locales se numeran según SOURCES.md (`design-office-photos/SOUR
 | Salón · 02, 06, 12–14, 21, F05, F06, F08, F09 | Ladrillo rojo, lámparas negras, sofá azul sobre patas de madera, cuero marrón, sofá gris y palés. Paño blanco con TV y ventana exterior, pilar con extintor y giro del acristalamiento hacia las mesas. Detrás de la TV queda la calle. Prolongar el vacío exterior a lo largo de los ventanales. |
 | Pasillo · 01, 03, 05, 09, 10, 15, 16, F01–F04 | Hormigón gris pulido con juntas, pilares vistos, conductos plateados, focos sobre carriles negros. Mesas blancas enfrentadas con monitores negros y sillas de malla a ambos lados. En contravista se ve el pavés. |
 | Tabique y cocina · 08, 19, 20, 22, 23 | Mesa C32 junto al tabique, acceso en diagonal a la derecha, cafetera, azulejo blanco, nevera doble y estante. Repetir madera de roble, sillas amarillas, ladrillo y vidrio de perfilería negra en el ala ampliada. |
-| Fondo · 09, 15, 17, 18, F01 | Dos cabinas blancas contra la pared, rótulo B1 London y tiradores de madera. Una sala a cada lado. R2 Milan con vidrio negro, mesa oscura, pantalla lateral y sillas de malla. La posición derecha de Milan, R1 Lisboa y B2 son propuestas. |
+| Fondo · 09, 15, 17, 18, F01 | Dos cabinas blancas contra la pared, rótulo B1 London y tiradores de madera (en la demo, B1 y B2 sin ciudad). Una sala a cada lado. R2 Milan con vidrio negro, mesa oscura, pantalla lateral y sillas de malla. La posición derecha de Milan, R1 Lisboa y B2 son propuestas. |
 
 Los tonos del alzado son aproximados a las fotos. No se dispone del vector oficial ni de muestras de material calibradas. Para la comprobación visual en fase B, usar 07 para la puerta, 11 para la marca, F08 para el giro de la TV, F01 y F04 para el pasillo y 18 para Milan.
 
@@ -107,7 +116,7 @@ Origen en el umbral. `x` positivo a la derecha al entrar y `d` hacia el fondo, e
 
 ## Muñecos y actividad para la fase C
 
-La referencia es un equipo de fundadoras y fundadores de veintitantos en un hackatón de Madrid. Figuras de juguete de acabado mate, cabeza de un tercio de la altura, pelo con volumen, ojos de punto, cejas móviles, zapatillas grandes y manos simplificadas. Construir con primitivas de Three.js y mantener la apariencia de cada persona estable por ID. La ilustración sirve como guía de estilo.
+Desde la revisión 6 el muñeco es más simple: cabeza de bloque redondeado con la cara modelada, torso, brazos y piernas de dos tramos, y pies. La referencia es un equipo de fundadoras y fundadores de veintitantos en un hackatón de Madrid. Figuras de juguete de acabado mate, cabeza de un tercio de la altura, pelo con volumen, ojos de punto, cejas móviles, zapatillas grandes y manos simplificadas. Construir con primitivas de Three.js y mantener la apariencia de cada persona estable por ID. La ilustración sirve como guía de estilo.
 
 - Alternar sudaderas oliva y crema, camisetas por capas, cazadoras cortas granate, vaqueros anchos y pantalones cargo. Cordón verde azulado y acreditación clara como detalle compartido. Variar peinados, tonos de piel, gafas, barba y accesorios entre chicas y chicos. Las siluetas y las prendas deben distinguirse desde arriba.
 - En la entrada, una persona saluda y otra levanta el pulgar al pasar. En las mesas, una compañera señala el portátil mientras otra persona se gira para escuchar. Cerca de la cocina, alguien sostiene una taza y conversa junto a la barra. Alternar pausas y gestos por grupo para que la oficina tenga ritmos distintos.
@@ -115,9 +124,15 @@ La referencia es un equipo de fundadoras y fundadores de veintitantos en un hack
 
 ## Recorrido previsto
 
-1. Entrar por la hoja derecha, x = 0,43. Mirar un instante al salón de F08, girar hacia el logo y alinearse con el pasillo en x = 0. Conservar libre el primer plano del logo.
-2. Elevar la cámara y girar a la orientación panorámica. Se descubre el ala derecha y aparecen los 54 grupos. Ocultar techo y conductos en la vista elevada. Reservar las etiquetas largas para la selección.
-3. Volver al pasillo. El eje hasta Milan mide 43,32 m. La cámara sigue al presentador con dos cortes en el tramo recto para concentrar la llegada en unos doce segundos. El pasillo queda despejado entre las filas de pilares de x = ±1,34.
-4. En d = 43,32 girar hacia la silla de C38 en (2.81, 43.32). La necesidad de R040 conecta con Luis, que se queda en la entrada. No duplicar al presentador si ya aparece en el endpoint.
+La llegada dura unos 20 segundos y la cámara sigue una sola curva, sin cortes. Los tiempos están al principio de [Scene.tsx](Scene.tsx).
 
-**Ensayo.** La escena ya no tiene barra de escenas ni teclas: vive dentro de `/house`. La llegada (puerta, vista elevada de un segundo, paseo hasta la mesa) se reproduce una vez tras la entrevista, 1,3 veces más rápida que la animación original, y después la cámara descansa sobre la mesa del miembro. Para verla de nuevo: «Skip the interview» en la sala de espera (Admin › Settings › Rehearsal). Los ajustes de aspecto del presentador están en [presenter.ts](presenter.ts).
+1. **La casa entera** (2,3 s). Vista isométrica de la oficina sola, sin techo ni calle, con el recuento de miembros y círculos.
+2. **Vuelo a la calle** (3,2 s). La cámara sale por encima de la calle de Olite y baja hasta la acera. La calle y el bloque aparecen al empezar el vuelo; el techo se cierra cuando la cámara ya está abajo.
+3. **Tercera persona.** Detrás del miembro por la acera, la hoja derecha de la puerta (x = 0,5) y el salón. Se gira hacia el muro verde y mira el logo 1,2 s, con la cabeza y los hombros del miembro en cuadro.
+4. **Pasillo** (4,6 s). La cámara vuela por el eje hasta el fondo, bajo los conductos. El miembro no recorre los 43 m en pantalla: reaparece al lado de la cámara, fuera de cuadro, y entra andando.
+5. **Milan.** Desde el otro lado del pasillo se le ve entrar, sentarse en la silla girada hacia la puerta y rodar hasta la mesa. El círculo levanta la vista y saluda. La cámara sube a la vista de la mesa, donde descansa el panel.
+6. **Al panel.** El 3D pasa de pantalla completa a su marco en 0,9 s (al instante con «reducir movimiento»). La imagen siempre llena el marco, recortada por el centro; los nombres y las flechas aparecen cuando el marco está en su sitio, y la cámara se aleja con suavidad hasta encuadrar la mesa. En un marco alto la vista apunta más abajo, para no asomar por encima del muro de ladrillo.
+
+Sonido: solo los pasos mientras el miembro está en cuadro, más el aire del vuelo, la puerta, la silla y el acorde de bienvenida. No hay murmullo de oficina: se probó y Mario lo quitó. Solo suena si antes hubo un clic en la página (el de «Skip the interview» o el de empezar la entrevista).
+
+**Ensayo.** La escena vive dentro de `/house`. La llegada se reproduce una vez tras la entrevista y después la cámara descansa sobre la mesa del miembro. Para verla de nuevo: «Skip the interview» en la sala de espera (Admin › Settings › Rehearsal). En desarrollo, `window.__t = 12` en la consola detiene la llegada en ese segundo. Los ajustes de aspecto del presentador están en [presenter.ts](presenter.ts).

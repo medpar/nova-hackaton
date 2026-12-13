@@ -367,8 +367,8 @@
         "logo": "NOVA",
         "left": "R1 | Lisboa",
         "right": "R2 | Milan",
-        "b1": "B1 | London",
-        "b2": "B2 | Paris",
+        "b1": "B1",
+        "b2": "B2",
         "coffee": "Coffee",
         "city": "MADRID",
         "brand": "Orbit",
@@ -391,8 +391,8 @@
         "logo": "NOVA",
         "left": "R1 | Lisboa",
         "right": "R2 | Milan",
-        "b1": "B1 | London",
-        "b2": "B2 | Paris",
+        "b1": "B1",
+        "b2": "B2",
         "coffee": "Coffee",
         "city": "MADRID",
         "brand": "Orbit",
@@ -420,7 +420,6 @@
       "language": "Language"
     },
     "arrival": {
-      "yours": "Your circle",
       "members": "members",
       "circles": "circles",
       "skip": "Skip",
@@ -432,6 +431,7 @@
       "you_get": "They help you",
       "mine": "My exchanges",
       "everyone": "Whole circle",
+      "diagram": "Diagram",
       "open_seat": "Open seat",
       "needs": "{{name}} still needs:",
       "find_guest": "Find a guest",
@@ -466,7 +466,6 @@
     },
     "guest": {
       "title": "Find a guest for the open seat",
-      "need": "{{name}} still needs",
       "query": "Search written by Claude",
       "search": "Search Nova Recruiter",
       "searching": [
@@ -475,10 +474,10 @@
         "Ranking who fits"
       ],
       "results": "{{total}} profiles · best {{n}}",
+      "profiles": "{{n}} profiles",
       "pick": "Claude's pick",
       "match": "match",
       "years": "{{n}} years",
-      "why": "Why this guest",
       "could_give": "Could give",
       "invitation": "Invitation",
       "invite": "Invite {{name}}",

@@ -15,7 +15,7 @@ import { playArrive } from "../sfx";
 import { cx } from "../style";
 import { Avatar, Wordmark } from "../ui";
 import { Calendar } from "./calendar";
-import { AerialOverlay, CirclePanel, first, TableOverlay, ties as readTies, type AppCopy, type Filter } from "./circle";
+import { AerialOverlay, CirclePanel, first, TableOverlay, ties as readTies, ViewSwitch, type AppCopy, type Filter } from "./circle";
 import { GuestDialog, type Candidate } from "./guest";
 import { MeetingRoom } from "./meeting";
 import { Members } from "./members";
@@ -67,7 +67,7 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
   const [settling, setSettling] = useState(false);
   const [stage, setStage] = useState<Stage>({ mode: wasHere ? "table" : "arrival", run: 1 });
   const [view, setView] = useState<View>();
-  const [flat, setFlat] = useState(false); // no 3D on this device: the table is drawn in 2D
+  const [flat, setFlat] = useState(false); // no WebGL on this device: the table can only be drawn in 2D
   const [filter, setFilter] = useState<Filter>("mine");
   const [active, setActive] = useState<number | null>(null);
   const [selected, setSelected] = useState(members.find((m) => m.id !== me.id)?.id ?? "");
@@ -98,8 +98,11 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
       if (!was) {
         playArrive();
         document.cookie = `orbit_arrived=${sessionId}; path=/; max-age=2592000; samesite=lax`;
-        setSettling(true);
-        setTimeout(() => setSettling(false), SLIDE + 100);
+        // With reduced motion the 3D is in its place at once, so there is nothing to wait for.
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setSettling(true);
+          setTimeout(() => setSettling(false), SLIDE + 100);
+        }
         setStage((s) => ({ mode: "table", run: s.run + 1 }));
       }
       return true;
@@ -158,7 +161,11 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
   };
 
   const overlay = view && view.run === stage.run ? view : null;
-  const showStage = Boolean(circle) && !flat && (!arrived || section === "circle");
+  // Until the 3D is drawn at its frame's size, the places it reports belong to the full-screen picture.
+  const fits = overlay && frame ? Math.abs(overlay.width - frame.width) < 2 && Math.abs(overlay.height - frame.height) < 2 : true;
+  // The diagram is a view the member picks; without WebGL it is the only one.
+  const diagram = flat || filter === "diagram";
+  const showStage = Boolean(circle) && !flat && (!arrived || (section === "circle" && filter !== "diagram"));
   const seat = guest && needy ? { member: needy, text: guest.needText, guest, invited } : null;
 
   return (
@@ -220,8 +227,9 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
               </header>
               <div className="flex min-h-0 flex-1 gap-5">
                 <div ref={slot} className="relative min-w-0 flex-1 overflow-hidden rounded-3xl bg-[#edeae3]">
-                  {flat && (
+                  {diagram && (
                     <div className="grid size-full place-items-center bg-white">
+                      {!flat && <ViewSwitch value={filter} onChange={setFilter} t={t.circle} />}
                       <CircleDiagram
                         members={members}
                         links={circle.links}
@@ -302,8 +310,9 @@ export function WorkspaceApp({ lang, t, signs, kinds, me, circle, members, guest
           }}
         >
           <Table3D lang={lang} memberId={me.id} circleId={circle.id} signs={signs} stage={stage} paused={!showStage} loading={t.arrival.loading} onView={setView} onArrived={land} onFail={fail} />
-          {overlay?.aerial && <AerialOverlay view={overlay} circleId={circle.id} numbers={numbers} t={t.arrival} />}
-          {overlay && !overlay.aerial && arrived && (
+          {overlay?.aerial && <AerialOverlay numbers={numbers} t={t.arrival} />}
+          {/* The names and arrows wait until the 3D has stopped sliding into its place and is drawn at that size. */}
+          {overlay && !overlay.aerial && arrived && !settling && fits && (
             <TableOverlay
               view={overlay}
               ties={links}

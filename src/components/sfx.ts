@@ -90,8 +90,8 @@ export function playStep() {
   if (!c) return;
   const at = c.currentTime + 0.005;
   const left = foot++ % 2 === 0;
-  hiss(c, at, 0.06, 0.05, left ? 520 : 440);
-  note(c, left ? 92 : 84, at, 0.09, 0.05);
+  hiss(c, at, 0.05, 0.034, left ? 520 : 440);
+  note(c, left ? 92 : 84, at, 0.08, 0.034);
 }
 
 /** The glass door swinging open. */

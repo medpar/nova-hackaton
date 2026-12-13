@@ -8,34 +8,37 @@ export type Data = {
   lobby: Guest[];
   unplaced: string[];
 };
-export const guestSpot = [-1.57, -2] as const;
-export const waiting: [number, number][] = [
-  [-6.17, -0.82],
-  [-6.22, -1.57],
-  [-6.92, -1.02],
-  [-2.96, -4.9],
-  [-2.17, -4.68],
-  [-2.66, -5.55],
-  [2.02, -3.64],
-  [2.71, -3.34],
-  [-3.72, -32.78],
-  [-3.05, -32.6],
-  [-3.22, -33.38],
-  [0.65, -39.32],
-  [0.87, -40.02],
-  [0.64, -40.74],
-  [15.35, -34.43],
-  [16.19, -34.31],
-  [15.9, -34.98],
-  [15.35, -36.03],
-  [16.19, -35.91],
-  [15.9, -36.58],
-  [15.35, -38.12],
-  [16.19, -38.31],
+export type Spot = { x: number; z: number; yaw: number; y?: number };
+export type Kind = "sofa" | "pallet" | "round" | "desk" | "dine" | "wall" | "rear" | "oak" | "milan" | "r1";
+/** A table of the house. busy: its circle is in today; the others stand empty. */
+export type Place = { x: number; z: number; kind: Kind; room: Circle; seats: Spot[]; featured: boolean; busy: boolean };
+
+/** The member's circle always meets in Milan, the glazed room at the far right of LAYOUT.md. */
+export const MILAN = { x: 4.18, d: 43.32, glass: 2.15, wall: 6.5 };
+/** The invited guest waits in a far corner of the room, at the end of the table where the member they are for sits. The dashboard labels the open seat there. */
+// (A step in from the corner itself, so that from the aisle they are not hidden behind whoever sits at that end.)
+const corners: Spot[] = [
+  { x: 5.95, z: -44.8, yaw: -0.87 },
+  { x: 5.95, z: -41.85, yaw: -2.26 },
 ];
-export type Spot = { x: number; z: number; yaw: number };
-type Kind = "sofa" | "pallet" | "round" | "desk" | "dine" | "wall" | "rear" | "oak" | "milan" | "r1";
-export type Place = { x: number; z: number; kind: Kind; room: Circle; seats: Spot[]; featured: boolean; focus: boolean };
+/** People on their feet, in threes: by the sofas at the entrance, by the bookshelf, in the kitchen. */
+export const standing: Spot[] = (
+  [
+    [-6.17, -0.82],
+    [-6.22, -1.57],
+    [-6.92, -1.02],
+    [-3.72, -32.78],
+    [-3.05, -32.6],
+    [-3.22, -33.38],
+    [15.35, -34.43],
+    [16.19, -34.31],
+    [15.9, -34.98],
+  ] as [number, number][]
+).map(([x, z], i, all) => {
+  const [a, c] = all[i - (i % 3) + ((i + 2) % 3)];
+  return { x, z, yaw: Math.atan2(a - x, c - z) };
+});
+
 // Columns left to right, rows from street to rear, in the coordinates of LAYOUT.md.
 const rows = [
   [1, 10, 33, 13, 43],
@@ -56,19 +59,51 @@ const sites: [number, number, number, Kind][] = [
   [7, -3, 39, "round"],
   [15, 3.85, 36.55, "dine"],
   [53, 7, 36.55, "dine"],
-  [19, 10.15, 36.55, "dine"],
   [54, 3.85, 39.65, "dine"],
   [21, 7, 39.65, "dine"],
-  [22, 10.15, 39.65, "dine"],
   [2, -4.18, 43.32, "r1"],
-  [38, 4.18, 43.32, "milan"],
+  [38, MILAN.x, MILAN.d, "milan"],
 ];
+// The two columns by the aisle keep all eight rows of desks; the wing beyond the planters keeps every other row.
 rows.forEach((row, i) =>
-  row.forEach((n, j) =>
-    sites.push([n, [-3, 3, 7, 11, 15][j], 8 + 3.2 * i, j >= 3 && i >= 4 ? "oak" : j === 4 ? "round" : "desk"]),
-  ),
+  row.forEach((n, j) => {
+    if (j < 2 || i % 2 === 0) sites.push([n, [-3, 3, 7, 11, 15][j], 8 + 3.2 * i, j >= 3 && i >= 4 ? "oak" : j === 4 ? "round" : "desk"]);
+  }),
 );
-function seating(kind: Kind, count: number) {
+// The circles that are in today. The rest of the tables stand empty: the house is not full.
+const today = new Set([38, 2, 7, 41, 54, 15, 32, 6, 1, 44, 47, 50, 37, 45, 48, 51, 33, 36, 18, 12, 43, 28]);
+
+const far = 1.05,
+  end = 1.62;
+// Around the meeting table: the far side and the two ends, so nobody has their back to the camera.
+const horseshoe: [number, number][][] = [
+  [],
+  [[0, far]],
+  [
+    [-0.62, far],
+    [0.62, far],
+  ],
+  [
+    [-end, 0],
+    [0, far],
+    [end, 0],
+  ],
+  [
+    [-end, 0],
+    [-0.62, far],
+    [0.62, far],
+    [end, 0],
+  ],
+  [
+    [-end, 0],
+    [-0.9, far],
+    [0, far],
+    [0.9, far],
+    [end, 0],
+  ],
+];
+// Seats as [further in, to the right] around the place's centre; each looks at the centre.
+function seating(kind: Kind, count: number): number[][] {
   const sides = [
     [0.9, -0.51],
     [0.9, 0.51],
@@ -77,11 +112,9 @@ function seating(kind: Kind, count: number) {
     [0, -1.37],
     [0, 1.37],
   ];
-  if (kind === "round")
-    return Array.from({ length: count }, (_, i) => [
-      1.04 * Math.sin((i * Math.PI * 2) / count),
-      -1.04 * Math.cos((i * Math.PI * 2) / count),
-    ]);
+  if (kind === "milan") return [...horseshoe[Math.min(5, count - 1)], [0, -far]];
+  if (kind === "r1") return horseshoe[Math.min(5, count)].map(([dd, dx]) => [dd, -dx]);
+  if (kind === "round") return Array.from({ length: count }, (_, i) => [1.04 * Math.sin((i * Math.PI * 2) / count), -1.04 * Math.cos((i * Math.PI * 2) / count)]);
   // A newcomer can take a fourth seat on the sofa side and a fifth chair at the rear lounge; the
   // side seats of the default table would put them through the wall there.
   if (kind === "sofa")
@@ -104,15 +137,6 @@ function seating(kind: Kind, count: number) {
       [-0.7, 0.45],
       [0, 1.34],
     ];
-  if (kind === "milan")
-    return [
-      [1.05, -0.56],
-      [1.05, 0.56],
-      [-1.05, -0.56],
-      [-1.05, 0.56],
-      [0, -1.37],
-      [0, 1.37],
-    ].slice(0, count);
   if (count === 3) {
     const a = kind === "dine" ? 0.76 : 0.9;
     return [
@@ -123,40 +147,43 @@ function seating(kind: Kind, count: number) {
   }
   return sides.slice(0, count);
 }
-/** Where everyone sits, with the signed-in member's circle as the featured table. */
+
+/** Where everyone sits, with the signed-in member's circle in the meeting room. */
 export function plan(data: Data, me: { id: string; circleId: string }) {
   const id = me.id,
     target = me.circleId;
   const base = data.rooms.find((c) => c.id === target)!;
-  const ids = base.memberIds.filter((m) => m !== id);
+  const ids = base.memberIds.filter((m) => m !== id).slice(0, 5);
   const members = new Map(data.members.map((m) => [m.id, m]));
   const person = members.get(id)!;
   // The member takes the last seat, the one the walk ends on.
   const circle = { ...base, memberIds: [...ids, id] };
-  const places: Place[] = sites.map(([n, x, d, kind]) => {
-    const room = data.rooms.find((c) => c.room === n)!;
-    const featured = room.id === target;
-    const count = featured ? ids.length + 1 : room.memberIds.length + Number(room.status === "open");
+  // Whoever had the meeting room swaps tables with the member's circle.
+  const host = data.rooms.find((c) => c.room === 38);
+  const at = (n: number) => (n === 38 ? base : n === base.room ? host : data.rooms.find((c) => c.room === n));
+  const places: Place[] = [];
+  for (const [n, x, d, kind] of sites) {
+    const room = at(n);
+    if (!room) continue;
+    const featured = n === 38,
+      busy = featured || (today.has(n) && room.memberIds.length > 0 && !room.memberIds.includes(id));
+    const count = featured ? ids.length + 1 : busy ? room.memberIds.length + Number(room.status === "open") : kind === "wall" || kind === "sofa" || kind === "pallet" ? 3 : 4;
     const seats = seating(kind, count).map(([dd, dx]) => ({ x: x + dx, z: -d - dd, yaw: Math.atan2(-dx, dd) }));
-    return {
-      x,
-      z: -d,
-      kind,
-      room,
-      seats,
-      featured,
-      focus: featured || [2, 7, 41, 54, 15, 32, 6, 1, 37, 44, 45, 25, 11, 29, 3, 26].includes(n),
-    };
-  });
+    places.push({ x, z: -d, kind, room, seats, featured, busy });
+  }
+  const main = places.find((p) => p.featured)!,
+    guest = data.lobby.find((g) => g.circleId === target),
+    theirs = guest && main.seats[circle.memberIds.indexOf(guest.forMemberId)];
   return {
     data,
     members,
     person,
     circle,
     places,
-    main: places.find((p) => p.featured)!,
-    guest: data.lobby.find((g) => g.circleId === target),
-    waitingIds: data.unplaced.filter((m) => m !== id),
+    main,
+    guest,
+    guestSpot: corners[theirs && theirs.z > -MILAN.d ? 1 : 0],
+    waitingIds: data.unplaced.filter((m) => m !== id).slice(0, standing.length),
   };
 }
 export type Plan = ReturnType<typeof plan>;

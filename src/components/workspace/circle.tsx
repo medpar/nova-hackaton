@@ -13,7 +13,8 @@ import { Avatar, Button, Segmented } from "../ui";
 export type AppCopy = typeof copy.app;
 /** One link of the circle, read from the member's side. */
 export type Tie = { i: number; link: Link; role: "give" | "get" | "other"; from: Member; to: Member; kind: string };
-export type Filter = "mine" | "all";
+/** The Circle section's views: the 3D table with the member's own arrows or everyone's, or the flat diagram. */
+export type Filter = "mine" | "all" | "diagram";
 
 export const GIVE = "#087f77"; // what the member gives: Nova's teal
 export const GET = "#3b46b8"; // what the member gets
@@ -78,7 +79,12 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
     return { ...x, ...arc(a, b, Math.min(view.height / 7, Math.hypot(b.x - a.x, b.y - a.y) * 0.45)), color: colorOf(x.role) };
   });
   const need = seat && q[seat.memberId];
-  const edge = { x: 54, y: view.height * 0.56 };
+  // The open seat is labelled over the guest standing in the room; without one, at the left edge.
+  const spot = view.points.guest;
+  const edge = spot ? { x: spot.x, y: spot.y - 6 } : { x: 54, y: view.height * 0.56 };
+  // The guest stands behind the member they are for: there the tie runs round the outside of them, from the name to the tag.
+  const beside = need && spot && Math.abs(need.x - spot.x) < 70 ? (need.x > view.width / 2 ? 1 : -1) : 0;
+  const tie = !need ? null : beside && spot ? { a: { x: need.x + beside * 30, y: need.y - 40 }, b: { x: spot.x + beside * 44, y: spot.y - 26 }, bend: beside * 64 } : { a: need, b: edge, bend: 46 };
   return (
     <div className="pointer-events-none absolute inset-0 animate-fade">
       <svg className="absolute inset-0 size-full">
@@ -103,9 +109,9 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
             <path d={path} fill="none" stroke="transparent" strokeWidth="16" />
           </g>
         ))}
-        {need && (
+        {seat && tie && (
           <path
-            d={seat.invited ? arc(edge, need, -46).path : arc(need, edge, 46).path}
+            d={seat.invited ? arc(tie.b, tie.a, -tie.bend).path : arc(tie.a, tie.b, tie.bend).path}
             fill="none"
             stroke={GUEST}
             strokeWidth="2.5"
@@ -137,7 +143,7 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
       {seat && (
         <button
           onClick={onGuest}
-          style={{ left: 14, top: edge.y, transform: "translateY(-50%)" }}
+          style={spot ? { left: spot.x, top: spot.y - 28, transform: "translate(-50%, -50%)" } : { left: 14, top: edge.y, transform: "translateY(-50%)" }}
           className={cx(
             pill,
             "pointer-events-auto absolute transition-transform hover:scale-105",
@@ -148,17 +154,7 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
           {seat.invited && seat.guest ? seat.guest.profile.name : t.open_seat}
         </button>
       )}
-      <div className="pointer-events-auto absolute left-4 top-4">
-        <Segmented<Filter>
-          size="sm"
-          value={filter}
-          onChange={onFilter}
-          options={[
-            { value: "mine", label: t.mine },
-            { value: "all", label: t.everyone },
-          ]}
-        />
-      </div>
+      <ViewSwitch value={filter} onChange={onFilter} t={t} />
       <div className="absolute bottom-4 left-4 flex items-center gap-4 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-medium shadow-float">
         <span className="flex items-center gap-1.5">
           <i className="size-2 rounded-full" style={{ background: GIVE }} />
@@ -173,19 +169,28 @@ export function TableOverlay({ view, ties, members, meId, filter, onFilter, acti
   );
 }
 
-/** During the arrival's look from above: where the member's circle is, and how big the house is. */
-export function AerialOverlay({ view, circleId, numbers, t }: { view: View; circleId: string; numbers: { members: number; circles: number }; t: AppCopy["arrival"] }) {
-  const room = view.points.room;
+/** Picks the Circle section's view; it sits in the same corner over the 3D and over the diagram. */
+export function ViewSwitch({ value, onChange, t }: { value: Filter; onChange: (f: Filter) => void; t: AppCopy["circle"] }) {
+  return (
+    <div className="pointer-events-auto absolute left-4 top-4 z-10">
+      <Segmented<Filter>
+        size="sm"
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: "mine", label: t.mine },
+          { value: "all", label: t.everyone },
+          { value: "diagram", label: t.diagram },
+        ]}
+      />
+    </div>
+  );
+}
+
+/** During the arrival's look from above: how big the house is. */
+export function AerialOverlay({ numbers, t }: { numbers: { members: number; circles: number }; t: AppCopy["arrival"] }) {
   return (
     <div className="pointer-events-none absolute inset-0 animate-fade">
-      {room && (
-        <span style={anchor(room)} className="grid place-items-center">
-          <span className="absolute size-14 animate-ping rounded-full bg-nova/40" />
-          <span className={cx(pill, "relative bg-nova-deep text-sm text-white ring-4 ring-white/70")}>
-            {t.yours} · {circleId}
-          </span>
-        </span>
-      )}
       <p className="absolute bottom-10 left-1/2 -translate-x-1/2 rounded-full bg-white/95 px-5 py-2.5 text-[15px] shadow-float">
         <b>{numbers.members}</b> {t.members} · <b>{numbers.circles}</b> {t.circles}
       </p>
