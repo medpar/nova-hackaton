@@ -49,23 +49,23 @@
   "rehearsedAnswers": [
     {
       "stageId": "current_situation",
-      "answer": "Software engineer at a big company in Madrid. Want to join a startup."
+      "answer": "I'm a software engineer at a big company in Madrid, and I want to join a startup."
     },
     {
       "stageId": "need_and_goals",
-      "answer": "Two things: picking the right startup. How a seed startup runs."
+      "answer": "Two things: picking the right startup, and seeing how a seed startup runs."
     },
     {
       "stageId": "people_to_meet",
-      "answer": "Two founders: one built and sold software. One just raised a seed."
+      "answer": "Two founders: one who built and sold software, and one who just raised a seed round."
     },
     {
       "stageId": "target_companies",
-      "answer": "Two kinds: early B2B software. Seed startups in Spain."
+      "answer": "Early B2B software, and seed startups in Spain."
     },
     {
       "stageId": "what_you_give",
-      "answer": "Not much, I only know big companies. (Tessa pushes back) Well, I can review AI prototypes and tell founders why engineers join."
+      "answer": "Honestly, not much. I only know big companies. (Tessa pushes back) Well, I can review AI prototypes and tell founders why engineers join."
     }
   ],
   "transcript": [
@@ -75,7 +75,7 @@
     },
     {
       "role": "user",
-      "text": "Software engineer at a big company in Madrid. Want to join a startup."
+      "text": "I'm a software engineer at a big company in Madrid, and I want to join a startup."
     },
     {
       "role": "agent",
@@ -83,7 +83,7 @@
     },
     {
       "role": "user",
-      "text": "Two things: picking the right startup. How a seed startup runs."
+      "text": "Two things: picking the right startup, and seeing how a seed startup runs."
     },
     {
       "role": "agent",
@@ -91,7 +91,7 @@
     },
     {
       "role": "user",
-      "text": "Two founders: one built and sold software. One just raised a seed."
+      "text": "Two founders: one who built and sold software, and one who just raised a seed round."
     },
     {
       "role": "agent",
@@ -99,7 +99,7 @@
     },
     {
       "role": "user",
-      "text": "Two kinds: early B2B software. Seed startups in Spain."
+      "text": "Early B2B software, and seed startups in Spain."
     },
     {
       "role": "agent",
@@ -107,7 +107,7 @@
     },
     {
       "role": "user",
-      "text": "Not much, I only know big companies."
+      "text": "Honestly, not much. I only know big companies."
     },
     {
       "role": "agent",

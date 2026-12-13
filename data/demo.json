@@ -54,7 +54,7 @@
   },
   "row": {
     "id": "R201",
-    "fecha_respuesta": "2026-12-12",
+    "fecha_respuesta": "2026-12-13",
     "idioma_respuesta": "en",
     "nombre_ficticio": "Mario",
     "ciudad": "Madrid",
@@ -62,34 +62,34 @@
     "rol_actual": "Software engineer",
     "seniority": "",
     "p01_situacion_laboral": "Empleado/a y buscando cambio",
-    "p02_situacion_detalle": "Software engineer at a large company in Madrid who wants to join a startup.",
-    "p09_reto_profesional": "Picking the right startup and understanding how a seed-stage startup runs day to day.",
+    "p02_situacion_detalle": "Software engineer at a big company in Madrid who wants to join a startup.",
+    "p09_reto_profesional": "Choosing the right startup, and understanding how a seed-stage startup runs day to day.",
     "p10_objetivos": "Cambiar de trabajo; Aprender de gente de mi sector",
     "p11_conexiones_que_buscas": "Two founders: one who built and sold software, and one who has just raised a seed round.",
     "p22_puede_ayudar": "",
     "p22_tema_mentoria": "",
-    "p26_empresas_objetivo": "Early B2B software companies and seed-stage startups in Spain."
+    "p26_empresas_objetivo": "Early-stage B2B software companies, and seed-stage startups in Spain."
   },
   "rehearsedAnswers": [
     {
       "stageId": "current_situation",
-      "answer": "Software engineer at a big company in Madrid. Want to join a startup."
+      "answer": "I'm a software engineer at a big company in Madrid, and I want to join a startup."
     },
     {
       "stageId": "need_and_goals",
-      "answer": "Two things: picking the right startup. How a seed startup runs."
+      "answer": "Two things: picking the right startup, and seeing how a seed startup runs."
     },
     {
       "stageId": "people_to_meet",
-      "answer": "Two founders: one built and sold software. One just raised a seed."
+      "answer": "Two founders: one who built and sold software, and one who just raised a seed round."
     },
     {
       "stageId": "target_companies",
-      "answer": "Two kinds: early B2B software. Seed startups in Spain."
+      "answer": "Early B2B software, and seed startups in Spain."
     },
     {
       "stageId": "what_you_give",
-      "answer": "Not much, I only know big companies. (Tessa pushes back) Well, I can review AI prototypes and tell founders why engineers join."
+      "answer": "Honestly, not much. I only know big companies. (Tessa pushes back) Well, I can review AI prototypes and tell founders why engineers join."
     }
   ],
   "links": [
@@ -126,7 +126,7 @@
     },
     {
       "role": "user",
-      "text": "Software engineer at a big company in Madrid. Want to join a startup.",
+      "text": "I'm a software engineer at a big company in Madrid, and I want to join a startup.",
       "at": 9000
     },
     {
@@ -136,7 +136,7 @@
     },
     {
       "role": "user",
-      "text": "Two things: picking the right startup. How a seed startup runs.",
+      "text": "Two things: picking the right startup, and seeing how a seed startup runs.",
       "at": 27000
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "role": "user",
-      "text": "Two founders: one built and sold software. One just raised a seed.",
+      "text": "Two founders: one who built and sold software, and one who just raised a seed round.",
       "at": 45000
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       "role": "user",
-      "text": "Two kinds: early B2B software. Seed startups in Spain.",
+      "text": "Early B2B software, and seed startups in Spain.",
       "at": 63000
     },
     {
@@ -166,7 +166,7 @@
     },
     {
       "role": "user",
-      "text": "Not much, I only know big companies.",
+      "text": "Honestly, not much. I only know big companies.",
       "at": 81000
     },
     {

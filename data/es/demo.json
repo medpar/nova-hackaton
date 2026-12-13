@@ -73,23 +73,23 @@
   "rehearsedAnswers": [
     {
       "stageId": "current_situation",
-      "answer": "Ingeniero de software en una gran empresa en Madrid. Quiero pasarme a una startup."
+      "answer": "Soy ingeniero de software en una gran empresa en Madrid, y quiero entrar en una startup."
     },
     {
       "stageId": "need_and_goals",
-      "answer": "Dos cosas: elegir bien la startup. Cómo funciona una en fase semilla."
+      "answer": "Dos cosas: elegir bien la startup, y ver cómo funciona una startup en fase semilla."
     },
     {
       "stageId": "people_to_meet",
-      "answer": "Dos fundadores: uno creó y vendió software. Otro cerró una ronda semilla."
+      "answer": "Dos fundadores: uno que creó y vendió software, y otro que acaba de cerrar una ronda semilla."
     },
     {
       "stageId": "target_companies",
-      "answer": "Dos tipos: software B2B temprano. Startups en fase semilla en España."
+      "answer": "Software B2B temprano, y startups en fase semilla en España."
     },
     {
       "stageId": "what_you_give",
-      "answer": "No mucho, solo conozco grandes empresas. (Tessa insiste) Bueno, puedo revisar prototipos de IA y decir qué atrae a los ingenieros."
+      "answer": "La verdad, no mucho. Solo conozco grandes empresas. (Tessa insiste) Bueno, puedo revisar prototipos de IA y contar a fundadores por qué se unen ingenieros."
     }
   ],
   "links": [
@@ -126,7 +126,7 @@
     },
     {
       "role": "user",
-      "text": "Ingeniero de software en una gran empresa en Madrid. Quiero pasarme a una startup.",
+      "text": "Soy ingeniero de software en una gran empresa en Madrid, y quiero entrar en una startup.",
       "at": 9000
     },
     {
@@ -136,7 +136,7 @@
     },
     {
       "role": "user",
-      "text": "Dos cosas: elegir bien la startup. Cómo funciona una en fase semilla.",
+      "text": "Dos cosas: elegir bien la startup, y ver cómo funciona una startup en fase semilla.",
       "at": 27000
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "role": "user",
-      "text": "Dos fundadores: uno creó y vendió software. Otro cerró una ronda semilla.",
+      "text": "Dos fundadores: uno que creó y vendió software, y otro que acaba de cerrar una ronda semilla.",
       "at": 45000
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       "role": "user",
-      "text": "Dos tipos: software B2B temprano. Startups en fase semilla en España.",
+      "text": "Software B2B temprano, y startups en fase semilla en España.",
       "at": 63000
     },
     {
@@ -166,7 +166,7 @@
     },
     {
       "role": "user",
-      "text": "No mucho, solo conozco grandes empresas.",
+      "text": "La verdad, no mucho. Solo conozco grandes empresas.",
       "at": 81000
     },
     {
@@ -176,7 +176,7 @@
     },
     {
       "role": "user",
-      "text": "Bueno, puedo revisar prototipos de IA y decir qué atrae a los ingenieros.",
+      "text": "Bueno, puedo revisar prototipos de IA y contar a fundadores por qué se unen ingenieros.",
       "at": 99000
     },
     {
