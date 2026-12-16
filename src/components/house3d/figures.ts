@@ -220,6 +220,15 @@ const HIP = 0.66,
 // ---- the walk ----
 /** Metres covered by two steps. The gait is driven by distance, so a foot on the floor stays where it landed. */
 export const STRIDE = 0.92;
+/** A run's two steps cover more ground, with both feet off the floor between them. */
+const RUN_STRIDE = 1.5,
+  RUN_DUTY = 0.38,
+  RUN_LIFT = 0.17,
+  RUN_CROUCH = 0.075,
+  RUN_BOB = 0.032,
+  RUN_LEAN = 0.2;
+/** Metres covered by two steps at a blend of walk (0) and run (1): drive the step phase with it. */
+export const strideFor = (run = 0) => STRIDE + (RUN_STRIDE - STRIDE) * run;
 const TAU = 2 * PI,
   DUTY = 0.6, // the share of a cycle a foot spends on the floor
   HALF = (DUTY * STRIDE) / 2,
@@ -240,13 +249,14 @@ const frac = (v: number) => v - Math.floor(v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const foot = { z: 0, y: ANKLE, pitch: 0 };
-/** Where an ankle is and how its foot tilts, at fraction c of the leg's cycle. reach shortens the step. */
-function footfall(c: number, reach: number) {
-  const a = HALF * reach,
+/** Where an ankle is and how its foot tilts, at fraction c of the leg's cycle. reach shortens the step; run lengthens it. */
+function footfall(c: number, reach: number, run = 0) {
+  const duty = run ? lerp(DUTY, RUN_DUTY, run) : DUTY,
+    a = (run ? (duty * strideFor(run)) / 2 : HALF) * reach,
     up = TOES_UP * reach,
     off = HEEL_UP * (0.3 + 0.7 * reach);
-  if (c < DUTY) {
-    const s = c / DUTY,
+  if (c < duty) {
+    const s = c / duty,
       g = a - 2 * a * s;
     if (s < ROCK) {
       // rolling down from the heel
@@ -268,16 +278,17 @@ function footfall(c: number, reach: number) {
     return foot;
   }
   // The swing: from where the toes left to where the heel lands, leaving and arriving at the floor's own speed.
-  const u = (c - DUTY) / (1 - DUTY),
+  const u = (c - duty) / (1 - duty),
     z0 = -a + BALL - BALL * Math.cos(off) + ANKLE * Math.sin(off),
     y0 = BALL * Math.sin(off) + ANKLE * Math.cos(off),
     z1 = a - HEEL + HEEL * Math.cos(up) - ANKLE * Math.sin(up),
     y1 = HEEL * Math.sin(up) + ANKLE * Math.cos(up),
-    m = (-2 * a * (1 - DUTY)) / DUTY,
+    m = (-2 * a * (1 - duty)) / duty,
     u2 = u * u,
     u3 = u2 * u;
   foot.z = (2 * u3 - 3 * u2 + 1) * z0 + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * z1 + (u3 - u2) * m;
-  foot.y = lerp(y0, y1, u) + LIFT * (0.45 + 0.55 * reach) * Math.sin(PI * Math.pow(u, 0.8)) ** 2;
+  // running, the heel kicks up behind before the knee drives forward
+  foot.y = lerp(y0, y1, u) + (run ? lerp(LIFT, RUN_LIFT, run) : LIFT) * (0.45 + 0.55 * reach) * Math.sin(PI * Math.pow(u, run ? lerp(0.8, 0.55, run) : 0.8)) ** 2;
   foot.pitch = lerp(off, -up, smooth(Math.min(1, u / 0.75)));
   return foot;
 }
@@ -298,8 +309,15 @@ export type Drive = {
   /** Somewhere to look, and how much. */
   watch?: { x: number; z: number };
   attention?: number;
+  /** 0 to 1: from a walk to a run. Drive the step with strideFor(run). */
+  run?: number;
+  /** 0 to 1: the right hand held up in front, carrying something. */
+  hold?: number;
+  /** 0 to 1: the held hand brought up to the mouth. */
+  bite?: number;
 };
-export type Motion = (time: number, drive?: Drive) => void;
+/** Moves a figure; hand is the bone of the carrying forearm, for something held in it. */
+export type Motion = ((time: number, drive?: Drive) => void) & { hand?: T.Matrix4 };
 const REST: Drive = {};
 
 /**
@@ -402,6 +420,9 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
       walk = (drive.walk ?? 0) * (1 - sit),
       reach = drive.reach ?? 1,
       greet = drive.greet ?? 0,
+      run = (drive.run ?? 0) * walk,
+      hold = opts.mug ? 1 : (drive.hold ?? 0),
+      bite = drive.bite ?? 0,
       up = 1 - sit,
       still = 1 - walk;
     const pulse = time + phase,
@@ -416,12 +437,13 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
     root.elements[13] = position.y ?? 0;
 
     // The pelvis: lowest with both feet down, over the standing leg in between, turning with the leg that swings.
-    const bob = -BOB * Math.cos(2 * ph - 0.2 * PI) * amp,
+    // running: lowest over the standing foot, highest with both feet in the air
+    const bob = -BOB * Math.cos(2 * ph - 0.2 * PI) * amp * (1 - run) - RUN_BOB * Math.cos(2 * ph - TAU * RUN_DUTY) * run,
       sway = SWAY * Math.sin(ph - 0.1 * PI) * amp + 0.006 * Math.sin(0.63 * pulse) * still * up,
-      turn = -TWIST * Math.cos(ph) * amp,
+      turn = -TWIST * Math.cos(ph) * amp * (1 + 0.5 * run),
       list = LIST * Math.sin(ph - 0.1 * PI) * amp;
-    const tall = HIP - CROUCH * walk + bob + 0.003 * breath;
-    local.makeRotationFromEuler(euler.set(0, turn, list)).setPosition(sway, lerp(tall, PERCH + 0.003 * breath, sit), 0.07 * sit);
+    const tall = HIP - CROUCH * walk - RUN_CROUCH * run + bob + 0.003 * breath;
+    local.makeRotationFromEuler(euler.set(0.45 * RUN_LEAN * run, turn, list)).setPosition(sway, lerp(tall, PERCH + 0.003 * breath, sit), 0.07 * sit);
     pelvis.multiplyMatrices(root, local);
     const e = local.elements;
 
@@ -439,11 +461,11 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
       0,
       0.012,
       0,
-      -0.055 * walk * reach - 0.34 * Math.sin(PI * sit) + 0.035 * sit + 0.012 * breath,
+      -0.055 * walk * reach * (1 - run) + 0.55 * RUN_LEAN * run - 0.34 * Math.sin(PI * sit) + 0.035 * sit + 0.012 * breath,
       -1.75 * turn + 0.22 * gaze,
       -1.35 * list,
     );
-    const nod = 0.05 * breath + 0.075 * talk * Math.sin(8 * pulse) + 0.2 * Math.sin(PI * sit) + 0.03 * walk,
+    const nod = 0.05 * breath + 0.075 * talk * Math.sin(8 * pulse) + 0.2 * Math.sin(PI * sit) + 0.03 * walk - 0.6 * RUN_LEAN * run,
       wander = (0.26 + 0.06 * sit) * Math.sin(1.41 * pulse) * still * (1 - Math.abs(gaze) / 1.25);
     joint(head, chest, 0, HEAD, 0, nod - 0.05 * greet, 0.75 * turn + wander + 0.78 * gaze, 0.03 * breath + 0.3 * list);
 
@@ -453,6 +475,12 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
       let pitch = 0.03 + ARM * Math.cos(own) * amp,
         bend = -(0.2 + 0.22 * walk + 0.34 * amp * Math.max(0, -Math.cos(own - 0.45))),
         roll = s * 0.09;
+      if (run) {
+        // running: elbows bent square, pumping close to the body
+        pitch = lerp(pitch, -0.12 + 0.78 * Math.cos(own), run);
+        bend = lerp(bend, -1.5 - 0.22 * Math.sin(own), run);
+        roll = lerp(roll, s * 0.05, run);
+      }
       // seated: forearms to the table
       pitch = lerp(pitch, -0.55, sit);
       bend = lerp(bend, -1.45, sit);
@@ -463,10 +491,16 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
       bend -= say * (0.42 + 0.2 * Math.sin(7 * pulse + s));
       roll += s * 0.13 * say;
       let flap = 0;
-      if (opts.mug && s > 0) {
-        pitch = -0.25 - 0.04 * talk;
-        bend = -1.32 - 0.1 * talk;
-        roll = 0.03;
+      if (s > 0 && hold > 0) {
+        pitch = lerp(pitch, -0.25 - 0.04 * talk, hold);
+        bend = lerp(bend, -1.32 - 0.1 * talk, hold);
+        roll = lerp(roll, 0.03, hold);
+        if (bite > 0) {
+          // up to the mouth
+          pitch = lerp(pitch, -0.62, bite);
+          bend = lerp(bend, -2.3, bite);
+          roll = lerp(roll, -0.28, bite);
+        }
       } else if (s > 0 && greet > 0) {
         // a wave: the arm out to the side, the forearm up and going from side to side, clear of the head
         pitch = lerp(pitch, -0.25, greet);
@@ -478,7 +512,7 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
       joint(fore, upper, 0, -UPPER, 0, bend, 0, flap);
 
       // ---- leg: solved from where the ankle is ----
-      const f = footfall(s > 0 ? c : frac(c + 0.5), reach);
+      const f = footfall(s > 0 ? c : frac(c + 0.5), reach, run);
       const ax = lerp(s * FOOTX, s * 0.1, sit),
         ay = lerp(lerp(ANKLE, f.y, walk), 0.105, sit),
         az = lerp(f.z * walk, 0.37, sit),
@@ -501,6 +535,7 @@ export function figure(b: Batch, look: Look, phase: number, spot: Spot, seated: 
       joint(shoe, root, ax, ay, az, tilt);
     }
   };
+  update.hand = limbs[0].fore;
   update(0);
   return update;
 }

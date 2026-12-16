@@ -149,3 +149,105 @@ dialog[open] {
 @keyframes nav-line {
   to { border-bottom-color: var(--color-line); }
 }
+
+/* ---- /play: labels the 3D world positions over the picture every frame ---- */
+.play-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+  white-space: nowrap;
+}
+.play-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 9px 4px;
+  border-radius: 10px;
+  background: rgb(15 15 16 / 0.62);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+  backdrop-filter: blur(6px);
+}
+.play-tag b {
+  font-weight: 600;
+}
+.play-tag span {
+  font-size: 10.5px;
+  opacity: 0.72;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.play-tag.is-focus {
+  background: #0eb0a4;
+  box-shadow: 0 0 0 2px #fff, 0 6px 18px rgb(0 0 0 / 0.25);
+}
+.play-bubble {
+  max-width: 260px;
+  white-space: normal;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  color: #0f0f10;
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.18);
+  animation: fade 0.2s ease-out both;
+}
+.play-marker {
+  width: 18px;
+  height: 18px;
+  animation: play-bob 1.2s ease-in-out infinite;
+}
+/* the diamond is drawn by the pseudo-element: rotating the label itself would rotate its position too */
+.play-marker::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: #f0c24f;
+  border: 2px solid #fff;
+  rotate: 45deg;
+  box-shadow: 0 0 0 4px rgb(240 194 79 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3);
+}
+@keyframes play-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+/* a small dot over the people who matter (your circle, the guest): no text until you face them */
+.play-pin {
+  width: 12px;
+  height: 12px;
+}
+.play-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+.play-pin.is-circle::before {
+  background: #0eb0a4;
+}
+.play-pin.is-guest::before {
+  background: #f0c24f;
+}
+/* the name of the room you walk into */
+.play-zone {
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.35);
+  animation: play-zone 0.8s var(--ease-out-quint) both;
+}
+@keyframes play-zone {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

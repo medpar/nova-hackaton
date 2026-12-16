@@ -560,5 +560,415 @@
       "delete": "Delete",
       "close": "Close"
     }
+  },
+  "play": {
+    "title": "Nova House · Play",
+    "loading": "Building Nova House…",
+    "start": {
+      "kicker": "Demo mode · Play",
+      "heading": "Walk into Nova House",
+      "body": "The whole house in 3D, as a game. Walk in from Calle de Olite, talk to the members (Claude plays each one from their real Orbit card), earn business cards, play a few games, and sit at a laptop to open the real Orbit.",
+      "member": "Playing as {{name}}. Your circle meets in R2 Milan, at the far end on the right.",
+      "visitor": "You are a visitor. Step into a booth at the far end to do the real Orbit interview and get a circle.",
+      "button": "Enter the house",
+      "back": "Back to Orbit",
+      "no_webgl": "This device cannot draw the 3D house. Try a laptop with a recent browser.",
+      "tip": "Best with a keyboard and mouse. Drag or click the picture to look around; Esc opens the menu."
+    },
+    "controls_title": "Controls",
+    "controls": [
+      [
+        "W A S D",
+        "Move"
+      ],
+      [
+        "Shift",
+        "Run"
+      ],
+      [
+        "Space",
+        "Jump"
+      ],
+      [
+        "Mouse",
+        "Look around (drag, or click to lock)"
+      ],
+      [
+        "Wheel",
+        "Zoom"
+      ],
+      [
+        "E or click",
+        "Talk, sit, use"
+      ],
+      [
+        "R",
+        "Eat or drink what you carry"
+      ],
+      [
+        "F",
+        "Throw a paper ball"
+      ],
+      [
+        "1 · 2 · 3",
+        "Wave · Dance · Cheer"
+      ],
+      [
+        "H",
+        "Horn, in the car"
+      ],
+      [
+        "G",
+        "Ask Claude, your guide"
+      ],
+      [
+        "M",
+        "Map"
+      ],
+      [
+        "J",
+        "Journal"
+      ],
+      [
+        "C",
+        "Business cards"
+      ],
+      [
+        "P",
+        "Real photos of the place"
+      ],
+      [
+        "Esc",
+        "Menu"
+      ]
+    ],
+    "zones": {
+      "street": "Calle de Olite",
+      "lounge": "Lounge",
+      "lobby": "Green wall",
+      "cowork": "Coworking",
+      "library": "Library corner",
+      "dining": "Dining room",
+      "kitchen": "Kitchen",
+      "milan": "R2 · Milan",
+      "lisboa": "R1 · Lisboa",
+      "booths": "Booths"
+    },
+    "prompt": {
+      "npc": "Talk to {{name}}",
+      "guide": "Ask Claude",
+      "seat": "Take your seat",
+      "chair": "Sit down",
+      "sofa": "Sit on the sofa",
+      "pc": "Use the computer",
+      "coffee": "Make a coffee",
+      "fridge": "Open the fridge",
+      "selfie": "Take a selfie",
+      "poster": "Read the poster",
+      "pitch": "Pitch yourself",
+      "shelf": "Browse the data shelf",
+      "booth": "Step into booth {{name}}",
+      "screen": "Start the circle meeting",
+      "bell": "Ring the bell",
+      "car": "Drive the Nova car",
+      "jukebox": "Play the jukebox",
+      "jukebox_off": "Stop the music",
+      "stand": "Move to stand up"
+    },
+    "hud": {
+      "cards": "Cards",
+      "level": "Level {{n}}",
+      "boost": "Coffee rush",
+      "quests": "Journal",
+      "map": "Map",
+      "help": "Controls",
+      "guide": "Ask Claude",
+      "exit": "Back to Orbit",
+      "balls": "Paper",
+      "all_done": "Every quest done. Legend.",
+      "objective": "Objective",
+      "menu": "Menu",
+      "carry": "{{name}} · {{n}} left",
+      "eat": "Eat",
+      "drink": "Drink",
+      "gift": "or give it in a chat",
+      "drive": "W S drive · A D steer · Space brake · H horn · E get out",
+      "music": "Jukebox on"
+    },
+    "quests": {
+      "enter": "Walk into Nova House",
+      "circle": "Meet your circle in Milan ({{n}}/{{of}})",
+      "guest": "Find {{name}} and invite them to the open seat",
+      "coffee": "Make a perfect coffee at the bar",
+      "fridge": "Grab a snack from the fridge",
+      "gift": "Give someone a coffee or a snack",
+      "cards": "Collect 5 business cards ({{n}}/5)",
+      "explore": "Visit every place in Nova House ({{n}}/{{of}})",
+      "pitch": "Score 7 or more at the pitch corner",
+      "selfie": "Take a selfie at the green wall",
+      "laptop": "Sit at a desk and use its computer",
+      "toss": "Sink a paper ball in a bin",
+      "bell": "Ring the bell at the bar",
+      "drive": "Take the Nova car for a spin",
+      "music": "Start a party at the jukebox",
+      "interview": "Do the Orbit interview in a booth"
+    },
+    "toast": {
+      "quest": "Quest complete",
+      "card": "Business card from {{name}}",
+      "level": "Level {{n}}!",
+      "swish": "Swish! Right in the bin",
+      "miss": "Missed the bin",
+      "arrived": "{{name}} took the open seat in Milan",
+      "invited": "Invitation saved. {{name}} is on the way to Milan",
+      "sofa": "Comfy. Move to get up.",
+      "closer": "Walk closer to {{name}}",
+      "closer_thing": "Walk closer to use it",
+      "took": "{{name}} in hand. R to eat, or give it away",
+      "made": "{{quality}} {{name}}. R to drink, or give it away",
+      "ate": "That was a good {{name}}",
+      "rush": "Coffee rush: you move faster for a while",
+      "gift": "You gave {{name}} your {{item}}",
+      "hands": "Your hands are full",
+      "music_on": "The jukebox is playing. Press 2 to dance",
+      "music_off": "Music off",
+      "drive": "Vroom. W to drive, E to get out"
+    },
+    "bonk": [
+      "Hey!",
+      "Ow!",
+      "Seriously?",
+      "Nice aim…",
+      "Who threw that?",
+      "I'm in a call!"
+    ],
+    "fridge": {
+      "title": "The fridge",
+      "body": "Help yourself, one thing at a time.",
+      "take": "Take",
+      "close": "Close the fridge",
+      "full": "Your hands are full. Finish the {{name}} first, or give it away."
+    },
+    "ambient": [
+      "Has anyone seen the oat milk?",
+      "Five more minutes and I'll ship it.",
+      "Who booked Milan?",
+      "The Wi-Fi password is on the fridge.",
+      "Coffee run, anyone?",
+      "I just found my circle!",
+      "Is the demo at 15:30?"
+    ],
+    "chat": {
+      "placeholder": "Say something…",
+      "send": "Send",
+      "close": "Walk away",
+      "rapport": "Rapport",
+      "got_card": "You have their card",
+      "invite": "Invite to the open seat",
+      "invited": "Invited",
+      "offline": "Claude can't be reached right now; they answer from their card.",
+      "circle": "Your circle",
+      "guest": "Guest from Nova Recruiter",
+      "suggest": [
+        "What are you working on?",
+        "What do you need help with?",
+        "I think I can help with that",
+        "Shall we swap cards?"
+      ],
+      "gift": "Give your {{item}}",
+      "gift_line": "I brought you something: a {{item}}."
+    },
+    "guide": {
+      "name": "Claude",
+      "role": "Your guide",
+      "hello": "Hi! I'm Claude, your guide. Walk in through the door. Press G, or click me, to ask anything.",
+      "suggest": [
+        "What can I do here?",
+        "Where is my circle?",
+        "Where's the coffee?",
+        "What is Orbit?"
+      ],
+      "nudge": "Psst! Click me or press G if you need anything."
+    },
+    "coffee": {
+      "title": "Espresso bar",
+      "choose": "What are we making? Each one is its own little game.",
+      "pull": "Pull",
+      "perfect": "Perfect",
+      "good": "Good",
+      "bad": "Rough",
+      "again": "Make another",
+      "done": "Take it",
+      "back": "Back",
+      "games": {
+        "espresso": "Stop each shot in the crema zone. Three pulls.",
+        "cappuccino": "Steam the milk: hold to heat it and keep the needle in the sweet spot.",
+        "latte": "Pour the heart: trace the outline with the mouse or a finger, in one go.",
+        "iced": "Catch the ice: move the glass with the mouse or the arrow keys."
+      },
+      "hold": "Hold to steam",
+      "milk": "Milk",
+      "burnt": "Burnt milk",
+      "caught": "{{n}} cubes",
+      "pour": "Press and trace the heart",
+      "score": "{{n}}% on the line"
+    },
+    "pitch": {
+      "title": "Pitch corner",
+      "body": "Three judges, one pitch. Who are you, what can you give, what do you need?",
+      "placeholder": "I'm a… I can help with… I'm looking for…",
+      "button": "Pitch",
+      "judging": "The judges are conferring…",
+      "again": "Pitch again",
+      "score": "Score",
+      "close": "Done"
+    },
+    "shelf": {
+      "title": "The data shelf",
+      "body": "Orbit's real run on the 200 members of the dataset. The survey answers are simulated, so read these as hypotheses.",
+      "facts": [
+        "{{members}} members, {{circles}} circles: {{complete}} complete and {{open}} with a seat still open.",
+        "{{inCircles}} of {{members}} members sit in a circle; {{unplaced}} are not placed yet.",
+        "Claude judged {{links}} candidate links between what one person needs and another can give; {{usable}} were good enough to use.",
+        "Every circle is a loop: everyone in it gives something and receives something."
+      ],
+      "close": "Back to the house"
+    },
+    "poster": {
+      "title": "Claude Community × Nova",
+      "body": "48-hour hackathon: Reinventing Networking in the AI Era. Nova House, Madrid, 11 to 13 December. Orbit was built here.",
+      "close": "Nice"
+    },
+    "laptop": {
+      "title": "NovaOS",
+      "hint": "These are the app's real pages, running live.",
+      "close": "Stand up",
+      "apps": {
+        "dashboard": "Orbit",
+        "interview": "Interview",
+        "deck": "Pitch deck",
+        "home": "Website"
+      }
+    },
+    "selfie": {
+      "title": "Selfie with the wall",
+      "snap": "Snap",
+      "save": "Save photo",
+      "retake": "Again",
+      "close": "Done",
+      "caption": "Nova House · Madrid"
+    },
+    "cards": {
+      "title": "Business cards",
+      "empty": "Talk to people to earn their cards. Ask about them, find what you share, offer help.",
+      "gives": "Can give",
+      "needs": "Needs",
+      "count": "{{n}} of {{of}} met",
+      "close": "Close"
+    },
+    "map": {
+      "title": "Nova House",
+      "hint": "Click a place to go there.",
+      "close": "Close",
+      "you": "You"
+    },
+    "invite_note": "Do the Orbit interview first to save the invitation in your circle.",
+    "menu": {
+      "title": "Paused",
+      "resume": "Resume",
+      "map": "Map",
+      "journal": "Journal",
+      "cards": "Business cards",
+      "controls": "Controls",
+      "guide": "Ask Claude",
+      "exit": "Back to Orbit"
+    },
+    "journal": {
+      "title": "Journal",
+      "open": "To do",
+      "done": "Done",
+      "xp": "{{xp}} XP · level {{n}}"
+    },
+    "items": {
+      "espresso": "espresso",
+      "cappuccino": "cappuccino",
+      "latte": "latte",
+      "iced": "iced coffee",
+      "bocadillo": "bocadillo",
+      "tortilla": "slice of tortilla",
+      "apple": "apple",
+      "yogurt": "yogurt",
+      "juice": "orange juice",
+      "gazpacho": "gazpacho"
+    },
+    "places": {
+      "title": "Places · {{n}}/{{of}}",
+      "found": "New place · {{n}}/{{of}}",
+      "unknown": "Not visited yet. Go there to read what the real one is like.",
+      "notes": {
+        "street": "As in Street View: a white ground floor with glass blocks, under a brick block of flats from 1970.",
+        "lobby": "The real green wall: leaves up to the ceiling and the NOVA logo. Nova uses it as the backdrop for group photos.",
+        "lounge": "As in Nova's photos: a blue sofa, a big TV on the white wall beside the red brick, and a pallet table in the brick corner.",
+        "cowork": "White desks with black legs, black mesh chairs and monitors, between bare concrete pillars and black-framed windows.",
+        "library": "The real lounge has a bookshelf. Here it gets a quiet corner of its own.",
+        "dining": "A long shared table under warm wall lamps, as in a coworking video from October 2026.",
+        "kitchen": "The real kitchen has an Incapto coffee machine and a fridge for everyone.",
+        "booths": "White phone booths with glass doors. Nova has three, and the real first one reads B1 | London.",
+        "lisboa": "Named like Nova's city rooms. Where it stands here is our guess: Nova has not published an interior plan.",
+        "milan": "Nova names its glass meeting rooms after cities. R2 | Milan is a real one."
+      }
+    },
+    "real": {
+      "title": "The real Nova House",
+      "address": "C/ de Aranjuez 2 · Tetuán, Madrid",
+      "facts": [
+        "Plot 0181806VK4708A · 807 m²",
+        "Block of flats from 1970, ground floor and four more",
+        "Nova's coworking opened to the community in October 2026 with 10 desks"
+      ],
+      "plot": "Plot",
+      "building": "Building",
+      "note": "Nova has not published an interior plan, so the house in this game is a bigger version drawn from Nova's photos, with room for all 54 circles.",
+      "source": "Outline: Catastro (INSPIRE). Photos by Nova and Street View, used as reference only."
+    },
+    "photos": {
+      "title": "{{place}} · real photos",
+      "sub": "From the team's reference pack, shown from this computer only.",
+      "hint": "See the real place",
+      "open": "Photos · {{n}}",
+      "none": "No photos of this place in the pack",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "credits": {
+        "nova": "Photo: Nova",
+        "streetview": "Google Street View, May 2024",
+        "catastro": "Photo: Catastro",
+        "social": "From Nova's posts, 2026",
+        "past": "The same space in 2021, before Nova. Today it may look different."
+      },
+      "captions": {
+        "street-corner": "The corner and the front door",
+        "street-side": "The side on C/ de Aranjuez",
+        "street-catastro": "The façade in Catastro's file",
+        "lobby-tables": "The green wall and the tables",
+        "lobby-reverse": "The green wall from the other side",
+        "lobby-logo": "The NOVA logo on the leaves",
+        "lounge-tv": "The TV, with the coworking behind",
+        "lounge-brick": "The brick corner and the glass blocks",
+        "lounge-wide": "The lounge and the coworking",
+        "lounge-pitch": "A talk on the big screen",
+        "cowork-axis": "The central aisle",
+        "cowork-windows": "The aisle along the windows",
+        "cowork-side": "The desks from the side",
+        "cowork-desks": "Desks by the big windows",
+        "dining-lamp": "A wall lamp by the dining table",
+        "kitchen-bar": "The kitchen and its bar",
+        "kitchen-front": "The kitchen, front on",
+        "booths-booth": "A phone booth by the desks",
+        "lisboa-brick": "A room by the brick wall",
+        "milan-glass": "A glass meeting room",
+        "milan-rooms": "The meeting rooms"
+      }
+    }
   }
 }

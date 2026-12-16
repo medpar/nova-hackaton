@@ -444,5 +444,415 @@
       "delete": "Eliminar",
       "close": "Cerrar"
     }
+  },
+  "play": {
+    "title": "Nova House · Juego",
+    "loading": "Construyendo Nova House…",
+    "start": {
+      "kicker": "Modo demo · Juego",
+      "heading": "Entra en Nova House",
+      "body": "Toda la casa en 3D, como un videojuego. Entra desde la calle de Olite, habla con los miembros (Claude interpreta a cada uno con su ficha real de Orbit), consigue tarjetas, juega a un par de cosas y siéntate en un portátil para abrir el Orbit de verdad.",
+      "member": "Juegas como {{name}}. Tu círculo se reúne en R2 Milan, al fondo a la derecha.",
+      "visitor": "Vienes de visita. Entra en una cabina del fondo para hacer la entrevista de Orbit de verdad y conseguir un círculo.",
+      "button": "Entrar en la casa",
+      "back": "Volver a Orbit",
+      "no_webgl": "Este dispositivo no puede dibujar la casa en 3D. Prueba en un portátil con un navegador reciente.",
+      "tip": "Mejor con teclado y ratón. Arrastra o haz clic en la imagen para mirar; Esc abre el menú."
+    },
+    "controls_title": "Controles",
+    "controls": [
+      [
+        "W A S D",
+        "Moverte"
+      ],
+      [
+        "Mayús",
+        "Correr"
+      ],
+      [
+        "Espacio",
+        "Saltar"
+      ],
+      [
+        "Ratón",
+        "Mirar (arrastra, o clic para fijarlo)"
+      ],
+      [
+        "Rueda",
+        "Zoom"
+      ],
+      [
+        "E o clic",
+        "Hablar, sentarte, usar"
+      ],
+      [
+        "R",
+        "Comer o beber lo que llevas"
+      ],
+      [
+        "F",
+        "Lanzar una bola de papel"
+      ],
+      [
+        "1 · 2 · 3",
+        "Saludar · Bailar · Celebrar"
+      ],
+      [
+        "H",
+        "Claxon, en el coche"
+      ],
+      [
+        "G",
+        "Preguntar a Claude, tu guía"
+      ],
+      [
+        "M",
+        "Mapa"
+      ],
+      [
+        "J",
+        "Diario"
+      ],
+      [
+        "C",
+        "Tarjetas"
+      ],
+      [
+        "P",
+        "Fotos reales del sitio"
+      ],
+      [
+        "Esc",
+        "Menú"
+      ]
+    ],
+    "zones": {
+      "street": "Calle de Olite",
+      "lounge": "Salón",
+      "lobby": "Muro verde",
+      "cowork": "Coworking",
+      "library": "Rincón de la estantería",
+      "dining": "Comedor",
+      "kitchen": "Cocina",
+      "milan": "R2 · Milan",
+      "lisboa": "R1 · Lisboa",
+      "booths": "Cabinas"
+    },
+    "prompt": {
+      "npc": "Hablar con {{name}}",
+      "guide": "Preguntar a Claude",
+      "seat": "Sentarte en tu sitio",
+      "chair": "Sentarte",
+      "sofa": "Sentarte en el sofá",
+      "pc": "Usar el ordenador",
+      "coffee": "Preparar un café",
+      "fridge": "Abrir la nevera",
+      "selfie": "Hacerte un selfie",
+      "poster": "Leer el cartel",
+      "pitch": "Hacer tu pitch",
+      "shelf": "Mirar la estantería de datos",
+      "booth": "Entrar en la cabina {{name}}",
+      "screen": "Empezar la reunión del círculo",
+      "bell": "Tocar la campana",
+      "car": "Conducir el coche de Nova",
+      "jukebox": "Poner la jukebox",
+      "jukebox_off": "Parar la música",
+      "stand": "Muévete para levantarte"
+    },
+    "hud": {
+      "cards": "Tarjetas",
+      "level": "Nivel {{n}}",
+      "boost": "Subidón de café",
+      "quests": "Diario",
+      "map": "Mapa",
+      "help": "Controles",
+      "guide": "Preguntar a Claude",
+      "exit": "Volver a Orbit",
+      "balls": "Papel",
+      "all_done": "Todas las misiones hechas. Leyenda.",
+      "objective": "Objetivo",
+      "menu": "Menú",
+      "carry": "{{name}} · quedan {{n}}",
+      "eat": "Comer",
+      "drink": "Beber",
+      "gift": "o regálalo en una charla",
+      "drive": "W S conducir · A D girar · Espacio frenar · H claxon · E bajar",
+      "music": "Jukebox en marcha"
+    },
+    "quests": {
+      "enter": "Entra en Nova House",
+      "circle": "Conoce a tu círculo en Milan ({{n}}/{{of}})",
+      "guest": "Encuentra a {{name}} e invítale al asiento libre",
+      "coffee": "Prepara un café perfecto en la barra",
+      "fridge": "Coge algo de la nevera",
+      "gift": "Regala un café o algo de comer a alguien",
+      "cards": "Consigue 5 tarjetas ({{n}}/5)",
+      "explore": "Visita todos los rincones de Nova House ({{n}}/{{of}})",
+      "pitch": "Saca un 7 o más en el rincón del pitch",
+      "selfie": "Hazte un selfie en el muro verde",
+      "laptop": "Siéntate en una mesa y usa su ordenador",
+      "toss": "Encesta una bola de papel en una papelera",
+      "bell": "Toca la campana de la barra",
+      "drive": "Date una vuelta en el coche de Nova",
+      "music": "Monta una fiesta con la jukebox",
+      "interview": "Haz la entrevista de Orbit en una cabina"
+    },
+    "toast": {
+      "quest": "Misión completada",
+      "card": "Tarjeta de {{name}}",
+      "level": "¡Nivel {{n}}!",
+      "swish": "¡Canasta! Directa a la papelera",
+      "miss": "Fuera de la papelera",
+      "arrived": "{{name}} ha ocupado el asiento libre de Milan",
+      "invited": "Invitación guardada. {{name}} va hacia Milan",
+      "sofa": "Qué cómodo. Muévete para levantarte.",
+      "closer": "Acércate a {{name}}",
+      "closer_thing": "Acércate para usarlo",
+      "took": "{{name}} en la mano. R para comer, o regálalo",
+      "made": "{{name}}: {{quality}}. R para beber, o regálalo",
+      "ate": "{{name}}: ¡qué rico!",
+      "rush": "Subidón de café: te mueves más rápido un rato",
+      "gift": "Le has regalado tu {{item}} a {{name}}",
+      "hands": "Tienes las manos ocupadas",
+      "music_on": "Suena la jukebox. Pulsa 2 para bailar",
+      "music_off": "Música apagada",
+      "drive": "¡Brum! W para conducir, E para bajar"
+    },
+    "bonk": [
+      "¡Oye!",
+      "¡Au!",
+      "¿En serio?",
+      "Buena puntería…",
+      "¿Quién ha sido?",
+      "¡Que estoy en una llamada!"
+    ],
+    "fridge": {
+      "title": "La nevera",
+      "body": "Sírvete, de una en una.",
+      "take": "Coger",
+      "close": "Cerrar la nevera",
+      "full": "Tienes las manos ocupadas: acaba primero lo que llevas ({{name}}) o regálalo."
+    },
+    "ambient": [
+      "¿Alguien ha visto la leche de avena?",
+      "Cinco minutos más y lo subo.",
+      "¿Quién ha reservado Milan?",
+      "La clave del wifi está en la nevera.",
+      "¿Alguien se apunta a un café?",
+      "¡Acabo de encontrar mi círculo!",
+      "¿La demo es a las 15:30?"
+    ],
+    "chat": {
+      "placeholder": "Di algo…",
+      "send": "Enviar",
+      "close": "Despedirte",
+      "rapport": "Sintonía",
+      "got_card": "Tienes su tarjeta",
+      "invite": "Invitar al asiento libre",
+      "invited": "Invitado",
+      "offline": "Ahora mismo no se llega a Claude; responde con su ficha.",
+      "circle": "Tu círculo",
+      "guest": "Invitado de Nova Recruiter",
+      "suggest": [
+        "¿En qué estás trabajando?",
+        "¿Con qué necesitas ayuda?",
+        "Creo que puedo ayudarte con eso",
+        "¿Nos intercambiamos tarjetas?"
+      ],
+      "gift": "Regalar tu {{item}}",
+      "gift_line": "Te he traído algo: {{item}}."
+    },
+    "guide": {
+      "name": "Claude",
+      "role": "Tu guía",
+      "hello": "¡Hola! Soy Claude, tu guía. Entra por la puerta. Pulsa G, o haz clic en mí, para preguntarme lo que sea.",
+      "suggest": [
+        "¿Qué puedo hacer aquí?",
+        "¿Dónde está mi círculo?",
+        "¿Dónde está el café?",
+        "¿Qué es Orbit?"
+      ],
+      "nudge": "¡Psst! Haz clic en mí o pulsa G si necesitas algo."
+    },
+    "coffee": {
+      "title": "Barra de café",
+      "choose": "¿Qué preparamos? Cada uno es un minijuego.",
+      "pull": "Extraer",
+      "perfect": "Perfecto",
+      "good": "Bien",
+      "bad": "Regular",
+      "again": "Preparar otro",
+      "done": "Llevártelo",
+      "back": "Atrás",
+      "games": {
+        "espresso": "Para cada extracción en la zona de crema. Tres intentos.",
+        "cappuccino": "Calienta la leche: mantén pulsado y deja la aguja en la zona buena.",
+        "latte": "Dibuja el corazón: repasa el contorno con el ratón o el dedo, de un trazo.",
+        "iced": "Atrapa el hielo: mueve el vaso con el ratón o las flechas."
+      },
+      "hold": "Mantén para calentar",
+      "milk": "Leche",
+      "burnt": "Leche quemada",
+      "caught": "{{n}} cubitos",
+      "pour": "Pulsa y repasa el corazón",
+      "score": "{{n}} % sobre la línea"
+    },
+    "pitch": {
+      "title": "Rincón del pitch",
+      "body": "Tres jueces, un pitch. ¿Quién eres, qué puedes dar y qué necesitas?",
+      "placeholder": "Soy… Puedo ayudar con… Busco…",
+      "button": "Hacer el pitch",
+      "judging": "Los jueces deliberan…",
+      "again": "Otro pitch",
+      "score": "Nota",
+      "close": "Hecho"
+    },
+    "shelf": {
+      "title": "La estantería de datos",
+      "body": "La ejecución real de Orbit con los 200 miembros del dataset. Las respuestas de la encuesta son simuladas, así que tómalo como hipótesis.",
+      "facts": [
+        "{{members}} miembros, {{circles}} círculos: {{complete}} completos y {{open}} con un asiento aún libre.",
+        "{{inCircles}} de {{members}} miembros están en un círculo; {{unplaced}} aún sin colocar.",
+        "Claude evaluó {{links}} enlaces posibles entre lo que una persona necesita y otra puede dar; {{usable}} eran lo bastante buenos.",
+        "Cada círculo es un bucle: todos dan algo y todos reciben algo."
+      ],
+      "close": "Volver a la casa"
+    },
+    "poster": {
+      "title": "Claude Community × Nova",
+      "body": "Hackatón de 48 horas: Reinventing Networking in the AI Era. Nova House, Madrid, del 11 al 13 de diciembre. Orbit se construyó aquí.",
+      "close": "Genial"
+    },
+    "laptop": {
+      "title": "NovaOS",
+      "hint": "Son las páginas reales de la app, en directo.",
+      "close": "Levantarte",
+      "apps": {
+        "dashboard": "Orbit",
+        "interview": "Entrevista",
+        "deck": "Presentación",
+        "home": "Web"
+      }
+    },
+    "selfie": {
+      "title": "Selfie con el muro",
+      "snap": "Disparar",
+      "save": "Guardar foto",
+      "retake": "Otra",
+      "close": "Hecho",
+      "caption": "Nova House · Madrid"
+    },
+    "cards": {
+      "title": "Tarjetas",
+      "empty": "Habla con la gente para conseguir sus tarjetas. Pregúntales, busca lo que compartís, ofrece ayuda.",
+      "gives": "Puede dar",
+      "needs": "Necesita",
+      "count": "{{n}} de {{of}} conocidos",
+      "close": "Cerrar"
+    },
+    "map": {
+      "title": "Nova House",
+      "hint": "Haz clic en un sitio para ir allí.",
+      "close": "Cerrar",
+      "you": "Tú"
+    },
+    "invite_note": "Haz primero la entrevista de Orbit para guardar la invitación en tu círculo.",
+    "menu": {
+      "title": "Pausa",
+      "resume": "Seguir",
+      "map": "Mapa",
+      "journal": "Diario",
+      "cards": "Tarjetas",
+      "controls": "Controles",
+      "guide": "Preguntar a Claude",
+      "exit": "Volver a Orbit"
+    },
+    "journal": {
+      "title": "Diario",
+      "open": "Pendiente",
+      "done": "Hecho",
+      "xp": "{{xp}} XP · nivel {{n}}"
+    },
+    "items": {
+      "espresso": "café solo",
+      "cappuccino": "capuchino",
+      "latte": "latte",
+      "iced": "café con hielo",
+      "bocadillo": "bocadillo",
+      "tortilla": "pincho de tortilla",
+      "apple": "manzana",
+      "yogurt": "yogur",
+      "juice": "zumo de naranja",
+      "gazpacho": "gazpacho"
+    },
+    "places": {
+      "title": "Lugares · {{n}}/{{of}}",
+      "found": "Lugar nuevo · {{n}}/{{of}}",
+      "unknown": "Aún no has estado. Ve para leer cómo es el de verdad.",
+      "notes": {
+        "street": "Como en Street View: planta baja blanca con pavés, bajo un bloque de ladrillo de 1970.",
+        "lobby": "La pared verde de verdad: hojas hasta el techo y el logo de NOVA. Nova la usa de fondo para las fotos de grupo.",
+        "lounge": "Como en las fotos de Nova: un sofá azul, una tele grande en la pared blanca junto al ladrillo y una mesa de palés en el rincón.",
+        "cowork": "Mesas blancas de patas negras, sillas negras de malla y monitores, entre pilares de hormigón y ventanales negros.",
+        "library": "El lounge de verdad tiene una estantería de libros. Aquí tiene su propio rincón tranquilo.",
+        "dining": "Una mesa larga compartida bajo apliques cálidos, como en un vídeo del coworking de octubre de 2026.",
+        "kitchen": "La cocina de verdad tiene una cafetera Incapto y una nevera para todos.",
+        "booths": "Cabinas blancas con puerta de cristal. Nova tiene tres, y la primera de verdad pone B1 | London.",
+        "lisboa": "Se llama como las salas de Nova. Dónde está aquí es una suposición: Nova no ha publicado un plano interior.",
+        "milan": "Nova pone nombres de ciudades a sus salas de cristal. R2 | Milan existe de verdad."
+      }
+    },
+    "real": {
+      "title": "La Nova House de verdad",
+      "address": "C/ de Aranjuez 2 · Tetuán, Madrid",
+      "facts": [
+        "Parcela 0181806VK4708A · 807 m²",
+        "Bloque de viviendas de 1970, planta baja y cuatro más",
+        "El coworking de Nova abrió a la comunidad en octubre de 2026 con 10 puestos"
+      ],
+      "plot": "Parcela",
+      "building": "Edificio",
+      "note": "Nova no ha publicado un plano interior, así que la casa del juego es una versión más grande dibujada a partir de sus fotos, con sitio para los 54 círculos.",
+      "source": "Contorno: Catastro (INSPIRE). Fotos de Nova y Street View, solo como referencia."
+    },
+    "photos": {
+      "title": "{{place}} · fotos reales",
+      "sub": "Del dossier de referencia del equipo, solo desde este ordenador.",
+      "hint": "Ver el sitio real",
+      "open": "Fotos · {{n}}",
+      "none": "No hay fotos de este sitio en el dossier",
+      "prev": "Foto anterior",
+      "next": "Foto siguiente",
+      "credits": {
+        "nova": "Foto: Nova",
+        "streetview": "Google Street View, mayo de 2024",
+        "catastro": "Foto: Catastro",
+        "social": "De las publicaciones de Nova, 2026",
+        "past": "El mismo espacio en 2021, antes de Nova. Hoy puede ser distinto."
+      },
+      "captions": {
+        "street-corner": "La esquina y la puerta",
+        "street-side": "El lateral en la C/ de Aranjuez",
+        "street-catastro": "La fachada en la ficha del Catastro",
+        "lobby-tables": "La pared verde y las mesas",
+        "lobby-reverse": "La pared verde desde el otro lado",
+        "lobby-logo": "El logo de NOVA entre las hojas",
+        "lounge-tv": "La tele, con el coworking detrás",
+        "lounge-brick": "El rincón de ladrillo y los pavés",
+        "lounge-wide": "El lounge y el coworking",
+        "lounge-pitch": "Una charla en la pantalla grande",
+        "cowork-axis": "El pasillo central",
+        "cowork-windows": "El pasillo junto a los ventanales",
+        "cowork-side": "Los puestos de lado",
+        "cowork-desks": "Puestos junto a los ventanales",
+        "dining-lamp": "Un aplique junto a la mesa del comedor",
+        "kitchen-bar": "La cocina y su barra",
+        "kitchen-front": "La cocina, de frente",
+        "booths-booth": "Una cabina junto a los puestos",
+        "lisboa-brick": "Una sala junto al ladrillo",
+        "milan-glass": "Una sala de cristal",
+        "milan-rooms": "Las salas de reuniones"
+      }
+    }
   }
 }
