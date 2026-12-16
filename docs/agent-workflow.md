@@ -123,7 +123,7 @@ Why it is not Vercel's own Git integration: the Vercel team is on the Hobby plan
 One-time setup (Mario, since the token is his): create a token at https://vercel.com/account/tokens, then set it as a repo secret. The command prompts for the value, so it never lands in shell history:
 
 ```bash
-gh secret set VERCEL_TOKEN -R medpar/nova-hackaton
+gh secret set VERCEL_TOKEN -R medpar/orbit-networking
 ```
 
 Until the secret exists the job fails on its first step with the exact fix, and nothing deploys from `main`. Branch pushes other than `main` still use Vercel's Git integration and are Blocked when Alonso authors them. Deploy by hand with `vercel deploy --prod` from a clone only when a human asks.
